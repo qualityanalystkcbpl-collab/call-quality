@@ -5301,6 +5301,11 @@ body.light-theme #loginScreen .login-brand-scrim{ background:radial-gradient(ell
       <div class="nav-item nav-leadform-glow" data-tab="LEADFORM" onclick="switchTab('LEADFORM')"><span class="dot"></span><span class="nav-leadform-text">📝 Lead Entry Form</span></div>
       </div>
 
+      <div class="nav-section">
+      <div class="nav-label">REPORT ISSUE</div>
+      <div class="nav-item" data-tab="WRONGDISPO" onclick="switchTab('WRONGDISPO')"><span class="dot"></span>🚨 Submit wrong dispo</div>
+      </div>
+
 
       <div class="nav-section">
       <div class="nav-label">NOTEPAD</div>
@@ -5449,6 +5454,7 @@ body.light-theme #loginScreen .login-brand-scrim{ background:radial-gradient(ell
       <!-- LOB Wise Data — one Google Sheet, three LOB tabs (CATV / BB Tech Support / BB Renewal), each with a chart -->
       <div class="panel" id="panel-LOBDATA"></div>
       <div class="panel" id="panel-LEADFORM"></div>
+      <div class="panel" id="panel-WRONGDISPO"></div>
       <div class="panel" id="panel-NOTEPAD"></div>
       <!-- Updates panel -->
       
@@ -8926,6 +8932,8 @@ async function switchTab(tab){
       await renderLobDataPanel();
     } else if (tab === 'LEADFORM') {
       renderLeadFormPanel();
+    } else if (tab === 'WRONGDISPO') {
+      renderWrongDispoPanel();
     } else if (tab === 'NOTEPAD') {
       renderNotepadPanel();
  } else if (tab === 'HELP') {
@@ -10524,6 +10532,185 @@ function statusFor(score){
   if(score>=85) return {cls:'average', label:'🟠 AVERAGE'};
   return {cls:'need', label:'🔴 NEED IMPROVEMENT'};
 }
+/* ===================== SUBMIT WRONG DISPO / CALL ISSUE =====================
+   Form -> new Google Sheet + auto mail (Apps Script: wrong-dispo-apps-script.gs).
+   Deploy that script as a Web App and paste its /exec URL below. */
+const WRONGDISPO_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx7t5ugwtemtGVeJpdKY9Qpm2mQPv7HQFoDyxPG5pN4oXfKN6Ljqy7QxqeuWVQgFKsRug/exec";
+const WD_PROCESS_OPTIONS = ['CATV', 'BB TECH SUPPORT', 'BB RENEWAL'];
+let wdSubmitInFlight = false;
+let wdClockTimer = null;
+
+function wdGetProcess(){
+  let p = '';
+  try{ p = (typeof empProcess !== 'undefined' && empProcess) ? empProcess : ''; }catch(e){}
+  if(!p){ try{ p = localStorage.getItem('qa_emp_process') || ''; }catch(e){} }
+  if(!p){ try{ p = (typeof aaMyProcess !== 'undefined' && aaMyProcess) ? aaMyProcess : ''; }catch(e){} }
+  return String(p || '').replace(/\s+/g, ' ').trim();
+}
+function wdGetName(){
+  let n = '';
+  try{ n = (typeof empAgentName !== 'undefined' && empAgentName) ? empAgentName : ''; }catch(e){}
+  if(!n){ try{ n = localStorage.getItem('qa_emp_name') || ''; }catch(e){} }
+  return String(n || '').trim();
+}
+function wdIstParts(){
+  const f = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Kolkata', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
+  const o = {}; f.formatToParts(new Date()).forEach(p => { o[p.type] = p.value; });
+  if(o.hour === '24') o.hour = '00';
+  return o;
+}
+function wdSubmitStamp(){
+  const o = wdIstParts();
+  const h = Number(o.hour), ap = h >= 12 ? 'PM' : 'AM', h12 = (h % 12) || 12;
+  const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(o.month) - 1];
+  return `${o.day} ${mon} ${o.year}, ${String(h12).padStart(2,'0')}:${o.minute}:${o.second} ${ap}`;
+}
+function wdSetMsg(text, isErr){
+  const box = document.getElementById('wdMsg'); if(!box) return;
+  box.textContent = text || '';
+  box.style.color = isErr ? '#C93C34' : '#1E8A55';
+  box.style.display = text ? 'block' : 'none';
+}
+
+function renderWrongDispoPanel(){
+  const panel = document.getElementById('panel-WRONGDISPO');
+  if(!panel) return;
+  if(wdClockTimer){ clearInterval(wdClockTimer); wdClockTimer = null; }
+
+  const name = wdGetName();
+  const proc = wdGetProcess();
+  const procIsKnown = !!proc;
+  const todayIst = (() => { const o = wdIstParts(); return `${o.year}-${o.month}-${o.day}`; })();
+
+  const procField = procIsKnown
+    ? `<input type="text" id="wdProcess" value="${escapeAttr(proc)}" readonly>`
+    : `<select id="wdProcess"><option value="">-- Select process --</option>${WD_PROCESS_OPTIONS.map(p => `<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`).join('')}</select>`;
+
+  panel.innerHTML = `
+    <style>
+      .wd-card{ background:linear-gradient(180deg,#FFF4F2 0%,#FFFFFF 38%); color:#182233; border-radius:18px;
+        box-shadow:0 12px 34px rgba(15,25,45,.16), 0 2px 6px rgba(15,25,45,.08); padding:0 0 28px; max-width:720px; margin:0 auto; overflow:hidden; }
+      .wd-head{ background:linear-gradient(120deg,#E0524A,#E3A857); color:#fff; padding:22px 30px; }
+      .wd-head h1{ font-family:'Space Grotesk',sans-serif; font-size:22px; line-height:1.3; margin:0 0 4px; color:#fff; }
+      .wd-head p{ margin:0; font-size:13px; opacity:.95; }
+      .wd-body{ padding:24px 30px 0; }
+      .wd-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
+      .wd-grid .wd-field.full{ grid-column:1 / -1; }
+      .wd-field{ margin-bottom:16px; }
+      .wd-field label{ display:block; font-size:12px; color:#6B7A90; margin-bottom:6px; text-transform:uppercase; letter-spacing:1px; font-weight:600; }
+      .wd-field .req{ color:#E0524A; }
+      .wd-field input, .wd-field select, .wd-field textarea{
+        width:100%; padding:11px 13px; border:1px solid #D9E1EA; border-radius:10px; font-size:14px; background:#fff;
+        color:#182233; font-family:inherit; outline:none; box-sizing:border-box; }
+      .wd-field textarea{ min-height:120px; resize:vertical; }
+      .wd-field input:focus, .wd-field select:focus, .wd-field textarea:focus{ border-color:#E0524A; box-shadow:0 0 0 3px rgba(224,82,74,.15); }
+      .wd-field input[readonly]{ background:#F1F5F9; color:#44546A; font-weight:600; cursor:not-allowed; }
+      .wd-auto-tag{ display:inline-block; margin-left:6px; padding:1px 7px; border-radius:20px; background:#DCF5EF; color:#0E7C6A; font-size:10px; letter-spacing:.5px; font-weight:700; text-transform:uppercase; }
+      .wd-submit{ width:100%; padding:13px; border:0; border-radius:12px; font-size:15px; font-weight:700; color:#fff; cursor:pointer;
+        background:linear-gradient(120deg,#E0524A,#E3A857); box-shadow:0 6px 16px rgba(224,82,74,.28); }
+      .wd-submit:disabled{ opacity:.6; cursor:not-allowed; }
+      #wdMsg{ display:none; margin-top:14px; font-size:13.5px; font-weight:600; text-align:center; }
+      @media (max-width:640px){ .wd-grid{ grid-template-columns:1fr; } .wd-body{ padding:20px 18px 0; } .wd-head{ padding:18px; } }
+    </style>
+
+    <div class="wd-card">
+      <div class="wd-head">
+        <h1>🚨 Submit wrong dispo or call issue</h1>
+        <p>Fill in the details below. The Quality Team and your Team Leader will be notified automatically.</p>
+      </div>
+      <div class="wd-body">
+        <div class="wd-grid">
+          <div class="wd-field">
+            <label>Name <span class="wd-auto-tag">auto</span></label>
+            <input type="text" id="wdName" value="${escapeAttr(name)}" ${name ? 'readonly' : 'placeholder="Enter your name"'}>
+          </div>
+          <div class="wd-field">
+            <label>Process <span class="wd-auto-tag">${procIsKnown ? 'auto' : 'select'}</span></label>
+            ${procField}
+          </div>
+          <div class="wd-field">
+            <label>Call Date <span class="req">*</span></label>
+            <input type="date" id="wdCallDate" value="${todayIst}" max="${todayIst}">
+          </div>
+          <div class="wd-field">
+            <label>Call Time <span class="req">*</span></label>
+            <input type="time" id="wdCallTime">
+          </div>
+          <div class="wd-field full">
+            <label>Customer / LCO / LBO Mobile Number <span class="req">*</span></label>
+            <input type="tel" id="wdMobile" maxlength="10" inputmode="numeric" placeholder="10 digit mobile number" oninput="this.value=this.value.replace(/\\D/g,'')">
+          </div>
+          <div class="wd-field full">
+            <label>Submit Date &amp; Time <span class="wd-auto-tag">auto</span></label>
+            <input type="text" id="wdSubmitAt" readonly>
+          </div>
+          <div class="wd-field full">
+            <label>Describe Issue <span class="req">*</span></label>
+            <textarea id="wdIssue" placeholder="Explain what went wrong (wrong dispo selected, call issue, etc.)"></textarea>
+          </div>
+        </div>
+        <button class="wd-submit" id="wdSubmitBtn" onclick="submitWrongDispo()">Submit</button>
+        <div id="wdMsg"></div>
+      </div>
+    </div>`;
+
+  const tick = () => {
+    const el = document.getElementById('wdSubmitAt');
+    if(!el){ if(wdClockTimer){ clearInterval(wdClockTimer); wdClockTimer = null; } return; }
+    el.value = wdSubmitStamp();
+  };
+  tick();
+  wdClockTimer = setInterval(tick, 1000);
+}
+
+async function submitWrongDispo(){
+  if(wdSubmitInFlight) return;
+  const g = id => (document.getElementById(id) || {}).value || '';
+  const agentName = g('wdName').trim();
+  const process = g('wdProcess').trim();
+  const callDate = g('wdCallDate');
+  const callTime = g('wdCallTime');
+  const mobile = g('wdMobile').trim();
+  const issue = g('wdIssue').trim();
+  const todayIst = (() => { const o = wdIstParts(); return `${o.year}-${o.month}-${o.day}`; })();
+
+  if(!agentName){ wdSetMsg('Name is required.', true); return; }
+  if(!process){ wdSetMsg('Please select a Process.', true); return; }
+  if(!callDate){ wdSetMsg('Please select the Call Date.', true); return; }
+  if(callDate > todayIst){ wdSetMsg('Call Date cannot be in the future.', true); return; }
+  if(!callTime){ wdSetMsg('Please select the Call Time.', true); return; }
+  if(!/^\d{10}$/.test(mobile)){ wdSetMsg('Please enter a valid 10-digit mobile number.', true); return; }
+  if(issue.length < 10){ wdSetMsg('Please describe the issue (at least 10 characters).', true); return; }
+  if(!WRONGDISPO_WEB_APP_URL || WRONGDISPO_WEB_APP_URL.indexOf('PASTE_') === 0){
+    wdSetMsg('Apps Script URL is not set yet (WRONGDISPO_WEB_APP_URL).', true); return;
+  }
+
+  wdSubmitInFlight = true;
+  const btn = document.getElementById('wdSubmitBtn');
+  btn.disabled = true; btn.textContent = 'Submitting...';
+  wdSetMsg('', false);
+  try{
+    const res = await fetch(`${WRONGDISPO_WEB_APP_URL}?action=submitWrongDispo`, {
+      method: 'POST',
+      body: JSON.stringify({ agentName, process, callDate, callTime, mobile, issue })
+    });
+    const data = await res.json();
+    btn.disabled = false; btn.textContent = 'Submit';
+    if(!data || data.ok !== true){
+      wdSetMsg((data && data.error) || 'Submit failed, please try again.', true);
+      return;
+    }
+    wdSetMsg('✅ Submitted successfully' + (data.ticketId ? ' (Ref: ' + data.ticketId + ')' : '') + '. Your Team Leader has been notified by mail.', false);
+    ['wdCallTime','wdMobile','wdIssue'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  }catch(e){
+    console.error('Wrong dispo submit failed', e);
+    btn.disabled = false; btn.textContent = 'Submit';
+    wdSetMsg('Server is temporarily unavailable, please try again shortly.', true);
+  }finally{
+    wdSubmitInFlight = false;
+  }
+}
+
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function escapeAttr(s){ return escapeHtml(s); }
 
