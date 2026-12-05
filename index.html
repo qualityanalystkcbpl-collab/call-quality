@@ -4108,12 +4108,10 @@ transform:translateY(0);
   50%{ transform:scale(1.5); box-shadow:0 0 12px #ff8a3d, 0 0 18px #e056fd; }
 }
 @keyframes leadFormShine{ 0%,55%{ left:-60%; } 100%{ left:140%; } }
-/* Submit wrong dispo/any issue — blinking sidebar item */
-.nav-wd-blink .nav-wd-text{ font-weight:800; color:#E0524A; animation:wdNavBlink 1s steps(2,start) infinite; }
-.nav-wd-blink .dot{ background:#E0524A !important; animation:wdNavBlink 1s steps(2,start) infinite; }
-.nav-wd-blink.active .nav-wd-text{ color:inherit; }
+/* Submit wrong dispo/any issue — small blinking red NEW tag */
+.nav-wd-new{ margin-left:6px; font-size:9px; font-weight:800; letter-spacing:.6px; color:#E0524A; vertical-align:middle; animation:wdNavBlink 1s steps(2,start) infinite; }
 @keyframes wdNavBlink{ 0%,100%{ opacity:1; } 50%{ opacity:.15; } }
-@media (prefers-reduced-motion: reduce){ .nav-wd-blink .nav-wd-text, .nav-wd-blink .dot{ animation:none; } }
+@media (prefers-reduced-motion: reduce){ .nav-wd-new{ animation:none; } }
 
 @media (prefers-reduced-motion:reduce){
   .nav-item.nav-leadform-glow,.nav-item.nav-leadform-glow .nav-leadform-text,
@@ -5310,7 +5308,7 @@ body.light-theme #loginScreen .login-brand-scrim{ background:radial-gradient(ell
 
       <div class="nav-section">
       <div class="nav-label">REPORT ISSUE</div>
-      <div class="nav-item nav-wd-blink" data-tab="WRONGDISPO" onclick="switchTab('WRONGDISPO')"><span class="dot"></span><span class="nav-wd-text">🚨 Submit wrong dispo/any issue</span></div>
+      <div class="nav-item" data-tab="WRONGDISPO" onclick="switchTab('WRONGDISPO')"><span class="dot"></span>🚨 Submit wrong dispo/any issue<span class="nav-wd-new">NEW</span></div>
       </div>
 
 
