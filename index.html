@@ -10701,11 +10701,11 @@ function renderWrongDispoPanel(){
       <div class="wd-body">
         <div class="wd-grid">
           <div class="wd-field">
-            <label>Name <span class="wd-auto-tag">auto</span></label>
+            <label>Name</label>
             <input type="text" id="wdName" value="${escapeAttr(name)}" ${name ? 'readonly' : 'placeholder="Enter your name"'}>
           </div>
           <div class="wd-field">
-            <label>Process <span class="wd-auto-tag">${procIsKnown ? 'auto' : 'select'}</span></label>
+            <label>Process${procIsKnown ? '' : ' <span class="wd-auto-tag">select</span>'}</label>
             ${procField}
           </div>
           <div class="wd-field">
@@ -10721,7 +10721,7 @@ function renderWrongDispoPanel(){
             <input type="tel" id="wdMobile" maxlength="10" inputmode="numeric" placeholder="10 digit mobile number" oninput="this.value=this.value.replace(/\\D/g,'')">
           </div>
           <div class="wd-field full">
-            <label>Submit Date &amp; Time <span class="wd-auto-tag">auto</span></label>
+            <label>Submit Date &amp; Time</label>
             <input type="text" id="wdSubmitAt" readonly>
           </div>
           <div class="wd-field full">
