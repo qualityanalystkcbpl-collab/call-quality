@@ -48,6 +48,7 @@ h1,.bar{animation:drop .7s cubic-bezier(.22,.61,.36,1) both}.bar{animation-delay
  <label>Direction<select id="dir" onchange="render()"><option value="">Inbound + Outbound</option><option>INBOUND</option><option>OUTBOUND</option></select></label>
  <label>Short call ≤<select id="thr" onchange="render()"><option value="5">5 sec</option><option value="10" selected>10 sec</option><option value="15">15 sec</option><option value="20">20 sec</option><option value="30">30 sec</option></select></label>
  <label>Agent<input id="q" placeholder="agent name / mobile" oninput="dq()"></label>
+ <label>Call list type<select id="dty" onchange="render()"><option value="">All</option><option value="UNATTENDED">Inbound unattended</option><option value="OPEN_CALL">Excluded (call open)</option></select></label>
  <button class="go" onclick="render(1)">🔄 Apply</button><button class="xl" onclick="xls(false)">⬇ Excel (this tab)</button><button class="xl" onclick="xls(true)">⬇ Excel (all reports)</button>
 </div>
 <div class="tabs" id="tabs"></div>
@@ -56,10 +57,10 @@ h1,.bar{animation:drop .7s cubic-bezier(.22,.61,.36,1) both}.bar{animation-delay
 <div class="card t" id="tc"><div class="w" id="tb"></div></div>
 <script>
 const API="https://script.google.com/macros/s/AKfycbyElQPB8yXEqwuMgb33ZBjGYX7YLHSQPJGJCSbQLoJPQp33kwc5YhYf-O_LScq9QdVC/exec", READ_KEY="KALYAN", START="2026-12-01";
-const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Answer 60/90s – LOB","🎯","#059669"],["Answer 60/90s – Group","⏳","#0891b2"],["Answer 60/90s – Date","🗓️","#6366f1"],["Customer (Mobile)","📱","#db2777"],["Data Coverage","✅","#10b981"]];
+const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Answer 60/90s – LOB","🎯","#059669"],["Answer 60/90s – Group","⏳","#0891b2"],["Answer 60/90s – Date","🗓️","#6366f1"],["Customer (Mobile)","📱","#db2777"],["Call Details","🔎","#f43f5e"],["Data Coverage","✅","#10b981"]];
 const KC=["#2563eb","#7c3aed","#0d9488","#f59e0b","#ec4899","#ef4444","#10b981","#0891b2"],LOBS=["CATV","BB RENEWAL","BB TECH SUPPORT","BB OTHER"];
 let _t;const dq=()=>{clearTimeout(_t);_t=setTimeout(render,250)};
-let RID=0,ANIM=true,tab=0,S=[],SH=[],LOG=[],CU=[],cuErr="",SL=[],slErr="",chart,cur;
+let RID=0,ANIM=true,tab=0,S=[],SH=[],LOG=[],CU=[],cuErr="",DE=[],deErr="",SL=[],slErr="",chart,cur;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mmss=s=>{s=Math.round(s);return s?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):"–"};
 const T=s=>s?{v:Math.round(s),d:mmss(s)}:{v:"",d:"–"},AV=(t,w,c)=>T(c?(t+w)/c:0);
@@ -74,6 +75,7 @@ async function init(){
   [S,SH,LOG]=(await Promise.all([get("summary",{from:START,to:"9"}),get("short",{from:START,to:"9"}),get("log")])).map(r=>r.rows);
   try{SL=(await get("sla",{from:START,to:"9"})).rows;SL.forEach(r=>{for(let i=3;i<7;i++)r[i]=+r[i]})}catch(e){slErr=e.message}
   try{CU=(await get("customer",{from:START,to:"9"})).rows;CU.forEach(r=>{for(let i=6;i<9;i++)r[i]=+r[i]})}catch(e){cuErr=e.message}
+  try{DE=(await get("detail",{from:START,to:"9"})).rows;DE.forEach(r=>{for(let i=10;i<13;i++)r[i]=+r[i]})}catch(e){deErr=e.message}
   S.forEach(r=>{for(let i=8;i<18;i++)r[i]=+r[i]});SH.forEach(r=>r[7]=+r[7]);
   const ds=S.map(r=>r[0]).sort();if(ds.length)$("t").value=ds[ds.length-1];
   render(1);$("st").textContent="Updated "+new Date().toLocaleTimeString()+" • "+S.length+" summary rows"}
@@ -128,11 +130,20 @@ function build(t){
   const cs=Object.keys(dc).sort((a,b)=>dc[b]-dc[a]).slice(0,10),ks=Object.keys(m).sort((a,b)=>m[b].c-m[a].c),mx=Math.max(1,...ks.map(k=>m[k].c));
   return{h:["Mobile","Calls","Connected","Inbound","Outbound","Days","Last call",...cs],rows:ks.map(k=>{const a=m[k];return[k,HM(a.c,mx,col),a.n,a.i,a.o,a.d.size,a.l,...cs.map(c=>a.dp[c]||"")]}),lim:500,
    chart:bars(cs,[{label:"Calls by dispo (top 10)",data:cs.map(c=>dc[c]),backgroundColor:"#db2777"}]),note:ks.length+" customers, "+R.length+" rows"}}
+ if(t==10){if(deErr||!DE.length)return{h:["Info"],rows:[[deErr?"Call detail data not available: "+deErr+" (update Code.gs and deploy a new version)":"No call detail rows yet - update Code.gs, then run: python call_report_pipeline.py --force 2026-12-01:<yesterday> --reuse"]],kpis:[]};
+  const x=FL(),ty=$("dty").value,R=DE.filter(r=>{const d=String(r[0]).slice(0,10);return d>=x.f&&d<=x.t&&(!x.l||r[2]==x.l)&&(!x.d||r[3]==x.d)&&(!ty||r[4]==ty)&&(!x.q||String(r[5]).toLowerCase().includes(x.q)||String(r[13]).includes(x.q))}).sort((a,b)=>a[0]<b[0]?1:-1);
+  const D={};R.forEach(r=>{const d=String(r[0]).slice(0,10),a=D[d]=D[d]||{u:0,o:0};r[4]=="UNATTENDED"?a.u++:a.o++});const ds=Object.keys(D).sort(),nu=R.filter(r=>r[4]=="UNATTENDED").length;
+  return{h:["Time","Server","LOB","Dir","Type","Agent","Login","Campaign","Status","Status name","Length (sec)","Queue (sec)","Wrap (sec)","Phone","Recording"],
+   rows:R.map(r=>[r[0],r[1],r[2],r[3],r[4]=="UNATTENDED"?"Inbound unattended":"Excluded (call open)",r[5],r[6],r[7],r[8],r[9],r[10],r[11],r[12],r[13],r[14]?{v:r[14],d:`<a href="${esc(r[14])}" target=_blank>▶ play</a>`}:""]),lim:500,
+   kpis:[["Calls in list",R.length,""],["Inbound unattended",nu,""],["Excluded bad timers",R.length-nu,""]],
+   chart:bars(ds,[{label:"Inbound unattended",data:ds.map(d=>D[d].u),backgroundColor:"#ef4444"},{label:"Excluded (call open)",data:ds.map(d=>D[d].o),backgroundColor:"#f59e0b"}]),note:R.length+" calls listed (use the 'Call list type' filter; Excel has all rows)"}}
  const have={};LOG.forEach(r=>have[r[1]+"|"+String(r[0]).slice(0,10)]=r);const ds=[];
  for(let d=new Date(START);d<=new Date(Date.now()-864e5);d.setDate(d.getDate()+1))ds.push(d.toISOString().slice(0,10));
  return{h:["Date","CATV","BB"],rows:ds.map(d=>[d,...["CATV","BB"].map(s=>{const r=have[s+"|"+d];return r?{v:`OK ${r[3]}/${r[2]}`,d:`<span class=${r[2]==r[3]?"g":"r"}>✔ ${r[3]}/${r[2]} rows</span>`}:{v:"MISSING",d:'<span class=r>✖ missing</span>'}})])}}
 const DESC=[["Agent calls","Total calls recorded against agents"],["Inbound handled","Inbound calls answered by an agent"],["Outbound dialed","Outbound calls made by agents"],["Connected","Calls where a conversation took place"],["AHT","Average handle time = talk + wrap-up"],["Inbound AHT","Average talk + wrap-up time of inbound calls"],["Outbound AHT","Average talk + wrap-up time of outbound calls"],["Short calls","Very short calls, ended within the selected seconds"],["Inbound unattended","Customer called but no agent answered (dropped in queue / disconnected by system)"],["Excluded bad timers","Call was still open at export time (INCALL / DISPO / QUEUE), so left out of AHT"],["Total calls","All calls received by the in-groups"],["Answered ≤60s","Calls answered within 60 seconds"],["Answered ≤90s","Calls answered within 90 seconds"],["Answered","Total calls answered"],["≤60s % of calls","% of all calls answered within 60s"],["≤60s % of answered","% of answered calls picked up within 60s"],["≤90s % of calls","% of all calls answered within 90s"],["≤90s % of answered","% of answered calls picked up within 90s"]];
-const DS=l=>{const d=DESC.find(x=>l===x[0]||l.startsWith(x[0]));return d?d[1]:""};
+const CL={"Inbound unattended":"UNATTENDED","Excluded bad timers":"OPEN_CALL"};
+function goD(t){$("dty").value=t;tab=10;render(1)}
+const DS=l=>{const d=DESC.find(x=>l===x[0]||l.startsWith(x[0]));return d?d[1]+(CL[l]&&tab!=10?" ▸ Click this card for the full call list":""):""};
 const NF=new Intl.NumberFormat("en-IN");
 function cnt(el,to,suf){if(!ANIM){el.textContent=NF.format(to)+suf;return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);el.textContent=NF.format(Math.round(to*e))+suf;if(p<1)requestAnimationFrame(f)})(t0)}
 function render(a){
@@ -149,10 +160,10 @@ function render(a){
  const rs=B.lim?B.rows.slice(0,B.lim):B.rows,td=c=>c&&typeof c==="object"?`<td style="${c.s||""}" class="${c.c||""}">${c.d}</td>`:`<td>${esc(c)}</td>`;
  $("tb").innerHTML="<table><tr>"+B.h.map(h=>`<th>${esc(h)}</th>`).join("")+"</tr>"+rs.map(r=>"<tr>"+r.map(td).join("")+"</tr>").join("")+(B.tot?'<tr class=tot>'+B.tot.map(td).join("")+"</tr>":"")+"</table>";
  if(B.note)$("st").textContent=B.note+(B.lim&&B.rows.length>B.lim?" (screen shows "+B.lim+", Excel has all)":"");
- kp.className=tab==10?"h":"kpis";
+ kp.className=tab==11?"h":"kpis";
  // 2) then start every animation together on a clean frame
  const paint=()=>{if(id!==RID)return;
-  kp.innerHTML=K.map((k,i)=>`<div class=k style="--k:${KC[i%8]};animation-delay:${i*110}ms"><b>${k[1]===null?k[2]:""}</b><span>${k[0]}</span><small>${DS(k[0])}</small></div>`).join("");
+  kp.innerHTML=K.map((k,i)=>`<div class=k style="--k:${KC[i%8]};animation-delay:${i*110}ms${CL[k[0]]&&tab!=10?";cursor:pointer":""}"${CL[k[0]]&&tab!=10?` onclick="goD('${CL[k[0]]}')"`:""}><b>${k[1]===null?k[2]:""}</b><span>${k[0]}</span><small>${DS(k[0])}</small></div>`).join("");
   [...kp.children].forEach((e,i)=>{if(K[i][1]!==null)cnt(e.firstChild,K[i][1],K[i][2])});
   cc.className=B.chart?"card t"+(ANIM?" fade":""):"h";tc.className="card t"+(ANIM?" fade":"");
   if(B.chart)B.chart()};
