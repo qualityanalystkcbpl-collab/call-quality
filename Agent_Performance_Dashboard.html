@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--c:#2563eb;--m:#64748b;--b:#e2e8f0}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:linear-gradient(120deg,#0f172a,#1e1b4b 40%,#4c1d95 70%,#831843);background-size:200% 200%;animation:bg 25s ease infinite;background-attachment:fixed;color:#0f172a;padding:14px}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#1e1b4b;color:#0f172a;padding:14px}body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(120deg,#0f172a,#1e1b4b 40%,#4c1d95 70%,#831843)}
 @keyframes bg{50%{background-position:100% 50%}}@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #ffffffaa}50%{box-shadow:0 0 0 7px #ffffff00}}@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 #st{display:inline-block;max-width:100%;word-break:break-word}h1{color:#fff;margin:4px 0 12px;font-size:21px}#st{color:#c4b5fd;font-size:12px;margin-left:8px}
@@ -15,19 +15,20 @@
 select,input,button{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--b);border-radius:8px}
 .go{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;border:0;font-weight:700;cursor:pointer}.xl{background:linear-gradient(135deg,#059669,#10b981);color:#fff;border:0;font-weight:700;cursor:pointer}.go:hover,.xl:hover{filter:brightness(1.1)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:#ffffff1f;color:#fff;border:0;border-left:5px solid var(--c);font-weight:700;padding:9px 14px;cursor:pointer;transition:.2s}
-.tabs button:hover{background:#ffffff40;transform:translateY(-2px)}.tabs button.on{background:var(--c);border-left-color:#fff;animation:pulse 1.6s 1}
+.tabs button:hover{background:#ffffff40;transform:translateY(-2px)}.tabs button.on{background:var(--c);border-left-color:#fff;}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.k{background:#fff;border-radius:12px;padding:12px;border-top:5px solid var(--k);animation:up 1s cubic-bezier(.22,.61,.36,1) both;transition:.2s}.k:hover{transform:translateY(-4px)}
 .k b{font-size:24px;display:block;color:var(--k)}.k span{font-size:11px;color:var(--m);font-weight:700}
 .w{overflow:auto;max-height:560px}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:6px 9px;border-bottom:1px solid var(--b);text-align:right;white-space:nowrap}
 th:first-child,td:first-child,td.l,th.l{text-align:left}th{position:sticky;top:0;background:var(--c);color:#fff;font-weight:800}tr:nth-child(even) td{background:#f8fafc}tr:hover td{background:#eef2ff!important}tr.tot td{font-weight:800;background:#e0e7ff!important}
 .r{color:#dc2626;font-weight:800}.o{color:#d97706;font-weight:800}.g{color:#059669;font-weight:800}.bw{display:flex;align-items:center;gap:6px;min-width:130px}.bw div{flex:1;background:#eef2f7;border-radius:6px;height:10px;overflow:hidden}
-.bf{height:100%;transform-origin:left;animation:grow 1.8s cubic-bezier(.22,.61,.36,1) both}.bw span{font-weight:700;min-width:44px;text-align:right}.h{display:none}
+.bf{height:100%;transform-origin:left}tr:nth-child(-n+25) .bf{animation:grow 1.4s cubic-bezier(.22,.61,.36,1) both}.bw span{font-weight:700;min-width:44px;text-align:right}.h{display:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}.pre{opacity:0}.fade{animation:fade .9s ease both}.kpis{min-height:84px}.k{will-change:transform,opacity}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes dots{0%,20%{content:""}40%{content:"."}60%{content:".."}80%,100%{content:"..."}}
 .sp{width:56px;height:56px;border-radius:50%;background:conic-gradient(from 0deg,#0000 8%,#a78bfa 45%,#ec4899);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,#0000 calc(100% - 7px),#000 calc(100% - 6px));animation:spin .9s linear infinite}
 .mini{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-2px;border-radius:50%;border:2.5px solid #c4b5fd55;border-top-color:#fff;animation:spin .7s linear infinite}
-#ld{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0f172ab8;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);transition:opacity .45s,visibility .45s}
+#ld{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0f172af0;transition:opacity .45s,visibility .45s}
 #ld.off{opacity:0;visibility:hidden}#ld p{margin:0;color:#fff;font-weight:700;letter-spacing:.3px}#ld p:after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.4s steps(1) infinite}
-.na .k,.na .bf,.na .anim,.na .tabs button.on{animation:none!important}
+.na .k,.na .bf,.na .anim,.na .fade,.na .tabs button.on{animation:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <div id="ld"><div class="sp"></div><p>Loading call data</p></div>
@@ -49,7 +50,7 @@ const API="https://script.google.com/macros/s/AKfycbyElQPB8yXEqwuMgb33ZBjGYX7YLH
 const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Customer (Mobile)","📱","#db2777"],["Data Coverage","✅","#10b981"]];
 const KC=["#2563eb","#7c3aed","#0d9488","#f59e0b","#ec4899","#ef4444","#10b981","#0891b2"],LOBS=["CATV","BB RENEWAL","BB TECH SUPPORT","BB OTHER"];
 let _t;const dq=()=>{clearTimeout(_t);_t=setTimeout(render,250)};
-let ANIM=true,tab=0,S=[],SH=[],LOG=[],CU=[],cuErr="",chart,cur;
+let RID=0,ANIM=true,tab=0,S=[],SH=[],LOG=[],CU=[],cuErr="",chart,cur;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mmss=s=>{s=Math.round(s);return s?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):"–"};
 const T=s=>s?{v:Math.round(s),d:mmss(s)}:{v:"",d:"–"},AV=(t,w,c)=>T(c?(t+w)/c:0);
@@ -71,7 +72,7 @@ const FL=()=>({f:$("f").value,t:$("t").value,l:$("lob").value,d:$("dir").value,q
 function flt(){const x=FL();return S.filter(r=>r[0]>=x.f&&r[0]<=x.t&&(!x.l||r[2]==x.l)&&(!x.d||r[3]==x.d)&&(!x.q||r[4].toLowerCase().includes(x.q)))}
 function agg(rows,kf){const m={},i=[5,10,15,20,30].indexOf(FL().T);rows.forEach(r=>{const k=kf(r),a=m[k]=m[k]||{calls:0,conn:0,talk:0,wrap:0,bad:0,sh:0,inb:0,out:0,ci:0,co:0,ti:0,to:0,wi:0,wo:0};
  a.calls+=r[8];a.conn+=r[9];a.talk+=r[10];a.wrap+=r[11];a.bad+=r[12];for(let j=0;j<=i;j++)a.sh+=r[13+j];const I=r[3]=="INBOUND";if(I)a.inb+=r[8];else a.out+=r[8];a[I?"ci":"co"]+=r[9];a[I?"ti":"to"]+=r[10];a[I?"wi":"wo"]+=r[11]});return m}
-const bars=(lb,sets,h)=>()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:lb,datasets:sets},options:{indexAxis:h?"y":"x",responsive:true,maintainAspectRatio:false,animation:{duration:ANIM?1800:0,easing:"easeOutCubic"},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true}}}})};
+const bars=(lb,sets,h)=>()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:lb,datasets:sets},options:{indexAxis:h?"y":"x",responsive:true,maintainAspectRatio:false,animation:{duration:ANIM?1200:0,easing:"easeOutCubic"},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true}}}})};
 function build(t){
  const rows=flt(),ag=rows.filter(r=>r[4]!="(SYSTEM)"),col=TABS[t][2],A=agg(ag,()=>"x").x||{calls:0,conn:0,talk:0,sh:0,bad:0,inb:0,out:0,ci:0,co:0,ti:0,to:0,wi:0,wo:0};
  if(t==0){const D=agg(ag,r=>r[0]),ds=Object.keys(D).sort(),L=agg(ag,r=>r[2]+"|"+r[3]);
@@ -84,13 +85,13 @@ function build(t){
   const ks=Object.keys(m).sort((a,b)=>m[b].c-m[a].c),top=ks.slice(0,12);
   return{h:["Dispo","Dispo name","Calls","Share","Inbound","Outbound",...LOBS,"AHT"],rows:ks.map((k,i)=>{const a=m[k];return[k,a.n||"",a.c,BAR(100*a.c/(tot||1),KC[i%8]),a.i,a.o,...LOBS.map(l=>a.l[l]||""),T(a.conn?a.talk/a.conn:0)]}),
    tot:["TOTAL","",tot,"",rows.filter(r=>r[3]=="INBOUND").reduce((s,r)=>s+r[8],0),rows.filter(r=>r[3]=="OUTBOUND").reduce((s,r)=>s+r[8],0),...LOBS.map(l=>rows.filter(r=>r[2]==l).reduce((s,r)=>s+r[8],0)),""],
-   chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:top.map(k=>k+(m[k].n?" – "+m[k].n:"")),datasets:[{label:"Calls",data:top.map(k=>m[k].c),backgroundColor:top.map((k,i)=>KC[i%8])}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,animation:{duration:ANIM?1800:0,easing:"easeOutCubic"},plugins:{legend:{display:false},title:{display:true,text:"Top 12 dispositions (all calls incl. system/abandon)"}}}})},note:"Dispo Summary counts all calls, including auto-dialer/abandoned"}}
+   chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:top.map(k=>k+(m[k].n?" – "+m[k].n:"")),datasets:[{label:"Calls",data:top.map(k=>m[k].c),backgroundColor:top.map((k,i)=>KC[i%8])}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,animation:{duration:ANIM?1200:0,easing:"easeOutCubic"},plugins:{legend:{display:false},title:{display:true,text:"Top 12 dispositions (all calls incl. system/abandon)"}}}})},note:"Dispo Summary counts all calls, including auto-dialer/abandoned"}}
  if(t==3){const c={},nm={},m={};ag.forEach(r=>{c[r[6]]=(c[r[6]]||0)+r[8];nm[r[6]]=r[7];const k=r[4]+"|"+r[2];(m[k]=m[k]||{})[r[6]]=(m[k][r[6]]||0)+r[8]});
   const cs=Object.keys(c).sort((a,b)=>c[b]-c[a]),mx=Math.max(1,...Object.values(m).flatMap(o=>Object.values(o)));
   return{h:["Agent","LOB",...cs.map(x=>x+(nm[x]?" ("+nm[x]+")":"")),"Total"],rows:Object.keys(m).sort().map(k=>{const[n,l]=k.split("|");return[n,l,...cs.map(x=>HM(m[k][x]||0,mx,col)),cs.reduce((s,x)=>s+(m[k][x]||0),0)]}),tot:["TOTAL","",...cs.map(x=>c[x]),A.calls]}}
  if(t==4){const ds=[...new Set(ag.map(r=>r[0]))].sort(),m={};ag.forEach(r=>{const k=r[4]+"|"+r[2];(m[k]=m[k]||{})[r[0]]=(m[k][r[0]]||0)+r[8]});const D=agg(ag,r=>r[0]),mx=Math.max(1,...Object.values(m).flatMap(o=>Object.values(o)));
   return{h:["Agent","LOB",...ds.map(d=>d.slice(5)),"Total"],rows:Object.keys(m).sort().map(k=>{const[n,l]=k.split("|");return[n,l,...ds.map(d=>HM(m[k][d]||0,mx,col)),Object.values(m[k]).reduce((a,b)=>a+b,0)]}),tot:["TOTAL","",...ds.map(d=>D[d].calls),A.calls],
-   chart:()=>{chart=new Chart($("ch"),{type:"line",data:{labels:ds,datasets:[{label:"Calls",data:ds.map(d=>D[d].calls),borderColor:col,backgroundColor:col+"33",fill:true,tension:.3,pointRadius:5}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:ANIM?1800:0,easing:"easeOutCubic"}}})}}}
+   chart:()=>{chart=new Chart($("ch"),{type:"line",data:{labels:ds,datasets:[{label:"Calls",data:ds.map(d=>D[d].calls),borderColor:col,backgroundColor:col+"33",fill:true,tension:.3,pointRadius:5}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:ANIM?1200:0,easing:"easeOutCubic"}}})}}}
  if(t==5){const x=FL(),L=SH.filter(r=>r[0].slice(0,10)>=x.f&&r[0].slice(0,10)<=x.t&&(!x.l||r[2]==x.l)&&(!x.d||r[3]==x.d)&&(!x.q||r[4].toLowerCase().includes(x.q))&&r[7]<=x.T).sort((a,b)=>a[0]<b[0]?1:-1);
   const M=agg(ag,r=>r[4]),top=Object.keys(M).sort((a,b)=>M[b].sh-M[a].sh).slice(0,15);
   return{h:["Time","LOB","Dir","Agent","Campaign","Dispo","Sec","Phone","Recording"],rows:L.map(r=>[r[0],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[9]?{v:r[9],d:`<a href="${esc(r[9])}" target=_blank>▶ play</a>`}:""]),lim:500,
@@ -105,21 +106,30 @@ function build(t){
  const have={};LOG.forEach(r=>have[r[1]+"|"+String(r[0]).slice(0,10)]=r);const ds=[];
  for(let d=new Date(START);d<=new Date(Date.now()-864e5);d.setDate(d.getDate()+1))ds.push(d.toISOString().slice(0,10));
  return{h:["Date","CATV","BB"],rows:ds.map(d=>[d,...["CATV","BB"].map(s=>{const r=have[s+"|"+d];return r?{v:`OK ${r[3]}/${r[2]}`,d:`<span class=${r[2]==r[3]?"g":"r"}>✔ ${r[3]}/${r[2]} rows</span>`}:{v:"MISSING",d:'<span class=r>✖ missing</span>'}})])}}
-function cnt(el,to,suf){if(!ANIM){el.textContent=to.toLocaleString("en-IN")+suf;return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1500);el.textContent=Math.round(to*p).toLocaleString("en-IN")+suf;if(p<1)requestAnimationFrame(f)})(t0)}
+const NF=new Intl.NumberFormat("en-IN");
+function cnt(el,to,suf){if(!ANIM){el.textContent=NF.format(to)+suf;return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);el.textContent=NF.format(Math.round(to*e))+suf;if(p<1)requestAnimationFrame(f)})(t0)}
 function render(a){
- ANIM=!!a;document.body.classList.toggle("na",!ANIM);
+ ANIM=!!a;document.body.classList.toggle("na",!ANIM);const id=++RID;
  if(!S.length&&!LOG.length)return;
  [...$("tabs").children].forEach((b,i)=>b.className=i==tab?"on":"");document.documentElement.style.setProperty("--c",TABS[tab][2]);
- const B=cur=build(tab),rows=flt(),ag=rows.filter(r=>r[4]!="(SYSTEM)"),A=agg(ag,()=>"x").x||{calls:0,conn:0,talk:0,sh:0,bad:0,inb:0,out:0,ci:0,co:0,ti:0,to:0,wi:0,wo:0},
-  ab=rows.filter(r=>r[4]=="(SYSTEM)"&&r[3]=="INBOUND").reduce((s,r)=>s+r[8],0),x=FL();
+ const B=cur=build(tab),rows=flt(),ag=rows.filter(r=>r[4]!="(SYSTEM)"),A=agg(ag,()=>"x").x||{calls:0,conn:0,talk:0,wrap:0,sh:0,bad:0,inb:0,out:0,ci:0,co:0,ti:0,to:0,wi:0,wo:0},
+  ab=rows.filter(r=>r[4]=="(SYSTEM)"&&r[3]=="INBOUND").reduce((s,r)=>s+r[8],0),x=FL(),cc=$("chc"),tc=$("tc"),kp=$("kp");
  const K=[["Agent calls",A.calls,""],["Inbound handled",A.inb,""],["Outbound dialed",A.out,""],["Connected",A.conn,""],["AHT (talk+wrap)",null,mmss((A.talk+A.wrap)/(A.conn||1))],["Inbound AHT",null,mmss((A.ti+A.wi)/(A.ci||1))],["Outbound AHT",null,mmss((A.to+A.wo)/(A.co||1))],
   ["Short calls ≤"+x.T+"s",A.sh," ("+(A.conn?(100*A.sh/A.conn).toFixed(1):0)+"%)"],["Inbound unattended",ab," ("+(A.inb+ab?(100*ab/(A.inb+ab)).toFixed(1):0)+"%)"],["Excluded bad timers",A.bad,""]];
- $("kp").className=tab==7?"h":"kpis";$("kp").innerHTML=K.map((k,i)=>`<div class=k style="--k:${KC[i%8]};animation-delay:${i*130}ms"><b>${k[1]===null?k[2]:""}</b><span>${k[0]}</span></div>`).join("");
- [...$("kp").children].forEach((e,i)=>{if(K[i][1]!==null)cnt(e.firstChild,K[i][1],K[i][2])});
- if(chart){chart.destroy();chart=null}$("chc").className=B.chart?"card t anim":"h";if(B.chart)B.chart();
- const rs=B.lim?B.rows.slice(0,B.lim):B.rows,td=c=>c&&typeof c=="object"?`<td style="${c.s||""}" class="${c.c||""}">${c.d}</td>`:`<td>${esc(c)}</td>`;
+ // 1) heavy work FIRST (table HTML) while everything is still hidden, so no animation frame is lost to it
+ if(ANIM){kp.innerHTML="";cc.className=B.chart?"card t pre":"h";tc.className="card t pre"}
+ if(chart){chart.destroy();chart=null}
+ const rs=B.lim?B.rows.slice(0,B.lim):B.rows,td=c=>c&&typeof c==="object"?`<td style="${c.s||""}" class="${c.c||""}">${c.d}</td>`:`<td>${esc(c)}</td>`;
  $("tb").innerHTML="<table><tr>"+B.h.map(h=>`<th>${esc(h)}</th>`).join("")+"</tr>"+rs.map(r=>"<tr>"+r.map(td).join("")+"</tr>").join("")+(B.tot?'<tr class=tot>'+B.tot.map(td).join("")+"</tr>":"")+"</table>";
- $("tc").className="card t anim";if(B.note)$("st").textContent=B.note+(B.lim&&B.rows.length>B.lim?" (screen shows "+B.lim+", Excel has all)":"")}
+ if(B.note)$("st").textContent=B.note+(B.lim&&B.rows.length>B.lim?" (screen shows "+B.lim+", Excel has all)":"");
+ kp.className=tab==7?"h":"kpis";
+ // 2) then start every animation together on a clean frame
+ const paint=()=>{if(id!==RID)return;
+  kp.innerHTML=K.map((k,i)=>`<div class=k style="--k:${KC[i%8]};animation-delay:${i*130}ms"><b>${k[1]===null?k[2]:""}</b><span>${k[0]}</span></div>`).join("");
+  [...kp.children].forEach((e,i)=>{if(K[i][1]!==null)cnt(e.firstChild,K[i][1],K[i][2])});
+  cc.className=B.chart?"card t"+(ANIM?" fade":""):"h";tc.className="card t"+(ANIM?" fade":"");
+  if(B.chart)B.chart()};
+ ANIM?requestAnimationFrame(()=>requestAnimationFrame(paint)):paint()}
 function sheet(B){const a=[B.h,...B.rows.map(r=>r.map(raw))];if(B.tot)a.push(B.tot.map(raw));const w=XLSX.utils.aoa_to_sheet(a);
  w["!cols"]=B.h.map((_,i)=>({wch:Math.min(42,Math.max(String(B.h[i]).length,...a.slice(1,80).map(r=>String(r[i]==null?"":r[i]).length))+2)}));w["!freeze"]={ySplit:1};return w}
 function xls(all){const x=FL(),wb=XLSX.utils.book_new(),save=tab;
