@@ -16,19 +16,25 @@ select,input,button{font:inherit;font-size:13px;padding:6px 8px;border:1px solid
 .go{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;border:0;font-weight:700;cursor:pointer}.xl{background:linear-gradient(135deg,#059669,#10b981);color:#fff;border:0;font-weight:700;cursor:pointer}.go:hover,.xl:hover{filter:brightness(1.1)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:#ffffff1f;color:#fff;border:0;border-left:5px solid var(--c);font-weight:700;padding:9px 14px;cursor:pointer;transition:.2s}
 .tabs button:hover{background:#ffffff40;transform:translateY(-2px)}.tabs button.on{background:var(--c);border-left-color:#fff;}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.k{background:#fff;border-radius:12px;padding:12px;border-top:5px solid var(--k);animation:up 1s cubic-bezier(.22,.61,.36,1) both;transition:.2s}.k:hover{transform:translateY(-4px)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.k{background:#fff;border-radius:12px;padding:12px;border-top:5px solid var(--k);animation:pop .8s cubic-bezier(.34,1.56,.64,1) both;transition:.2s}.k:hover{transform:translateY(-4px)}
 .k b{font-size:24px;display:block;color:var(--k)}.k span{font-size:11px;color:var(--m);font-weight:700}
 .w{overflow:auto;max-height:560px}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:6px 9px;border-bottom:1px solid var(--b);text-align:right;white-space:nowrap}
 th:first-child,td:first-child,td.l,th.l{text-align:left}th{position:sticky;top:0;background:var(--c);color:#fff;font-weight:800}tr:nth-child(even) td{background:#f8fafc}tr:hover td{background:#eef2ff!important}tr.tot td{font-weight:800;background:#e0e7ff!important}
 .r{color:#dc2626;font-weight:800}.o{color:#d97706;font-weight:800}.g{color:#059669;font-weight:800}.bw{display:flex;align-items:center;gap:6px;min-width:130px}.bw div{flex:1;background:#eef2f7;border-radius:6px;height:10px;overflow:hidden}
 .bf{height:100%;transform-origin:left}tr:nth-child(-n+25) .bf{animation:grow 1.4s cubic-bezier(.22,.61,.36,1) both}.bw span{font-weight:700;min-width:44px;text-align:right}.h{display:none}
-@keyframes fade{from{opacity:0}to{opacity:1}}.pre{opacity:0}.fade{animation:fade .9s ease both}.kpis{min-height:84px}.k{will-change:transform,opacity}
+@keyframes fade{from{opacity:0}to{opacity:1}}.pre{opacity:0}.fade{animation:fade .6s ease both}.kpis{min-height:84px}.k{will-change:transform,opacity}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes rowin{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+.fade tr{animation:rowin .6s cubic-bezier(.22,.61,.36,1) both}.fade tr:first-child{animation:none}.fade tr:nth-child(2){animation-delay:55ms}.fade tr:nth-child(3){animation-delay:110ms}.fade tr:nth-child(4){animation-delay:165ms}.fade tr:nth-child(5){animation-delay:220ms}.fade tr:nth-child(6){animation-delay:275ms}.fade tr:nth-child(7){animation-delay:330ms}.fade tr:nth-child(8){animation-delay:385ms}.fade tr:nth-child(9){animation-delay:440ms}.fade tr:nth-child(10){animation-delay:495ms}.fade tr:nth-child(11){animation-delay:550ms}.fade tr:nth-child(12){animation-delay:605ms}.fade tr:nth-child(13){animation-delay:660ms}.fade tr:nth-child(14){animation-delay:715ms}.fade tr:nth-child(15){animation-delay:770ms}.fade tr:nth-child(16){animation-delay:825ms}
+.tabs button{animation:drop .6s cubic-bezier(.22,.61,.36,1) both}.tabs button:nth-child(2){animation-delay:.07s}.tabs button:nth-child(3){animation-delay:.14s}.tabs button:nth-child(4){animation-delay:.21s}.tabs button:nth-child(5){animation-delay:.28s}.tabs button:nth-child(6){animation-delay:.35s}.tabs button:nth-child(7){animation-delay:.42s}.tabs button:nth-child(8){animation-delay:.49s}
+h1,.bar{animation:drop .7s cubic-bezier(.22,.61,.36,1) both}.bar{animation-delay:.1s}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes dots{0%,20%{content:""}40%{content:"."}60%{content:".."}80%,100%{content:"..."}}
 .sp{width:56px;height:56px;border-radius:50%;background:conic-gradient(from 0deg,#0000 8%,#a78bfa 45%,#ec4899);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,#0000 calc(100% - 7px),#000 calc(100% - 6px));animation:spin .9s linear infinite}
 .mini{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-2px;border-radius:50%;border:2.5px solid #c4b5fd55;border-top-color:#fff;animation:spin .7s linear infinite}
 #ld{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0f172af0;transition:opacity .45s,visibility .45s}
 #ld.off{opacity:0;visibility:hidden}#ld p{margin:0;color:#fff;font-weight:700;letter-spacing:.3px}#ld p:after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.4s steps(1) infinite}
-.na .k,.na .bf,.na .anim,.na .fade,.na .tabs button.on{animation:none!important}
+.na .k,.na .bf,.na .anim,.na .fade{animation:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <div id="ld"><div class="sp"></div><p>Loading call data</p></div>
@@ -72,7 +78,7 @@ const FL=()=>({f:$("f").value,t:$("t").value,l:$("lob").value,d:$("dir").value,q
 function flt(){const x=FL();return S.filter(r=>r[0]>=x.f&&r[0]<=x.t&&(!x.l||r[2]==x.l)&&(!x.d||r[3]==x.d)&&(!x.q||r[4].toLowerCase().includes(x.q)))}
 function agg(rows,kf){const m={},i=[5,10,15,20,30].indexOf(FL().T);rows.forEach(r=>{const k=kf(r),a=m[k]=m[k]||{calls:0,conn:0,talk:0,wrap:0,bad:0,sh:0,inb:0,out:0,ci:0,co:0,ti:0,to:0,wi:0,wo:0};
  a.calls+=r[8];a.conn+=r[9];a.talk+=r[10];a.wrap+=r[11];a.bad+=r[12];for(let j=0;j<=i;j++)a.sh+=r[13+j];const I=r[3]=="INBOUND";if(I)a.inb+=r[8];else a.out+=r[8];a[I?"ci":"co"]+=r[9];a[I?"ti":"to"]+=r[10];a[I?"wi":"wo"]+=r[11]});return m}
-const bars=(lb,sets,h)=>()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:lb,datasets:sets},options:{indexAxis:h?"y":"x",responsive:true,maintainAspectRatio:false,animation:{duration:ANIM?1200:0,easing:"easeOutCubic"},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true}}}})};
+const bars=(lb,sets,h)=>()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:lb,datasets:sets},options:{indexAxis:h?"y":"x",responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart",delay:c=>c.type==="data"&&c.mode==="default"?c.dataIndex*60:0}:false,scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true}}}})};
 function build(t){
  const rows=flt(),ag=rows.filter(r=>r[4]!="(SYSTEM)"),col=TABS[t][2],A=agg(ag,()=>"x").x||{calls:0,conn:0,talk:0,sh:0,bad:0,inb:0,out:0,ci:0,co:0,ti:0,to:0,wi:0,wo:0};
  if(t==0){const D=agg(ag,r=>r[0]),ds=Object.keys(D).sort(),L=agg(ag,r=>r[2]+"|"+r[3]);
@@ -85,13 +91,13 @@ function build(t){
   const ks=Object.keys(m).sort((a,b)=>m[b].c-m[a].c),top=ks.slice(0,12);
   return{h:["Dispo","Dispo name","Calls","Share","Inbound","Outbound",...LOBS,"AHT"],rows:ks.map((k,i)=>{const a=m[k];return[k,a.n||"",a.c,BAR(100*a.c/(tot||1),KC[i%8]),a.i,a.o,...LOBS.map(l=>a.l[l]||""),T(a.conn?a.talk/a.conn:0)]}),
    tot:["TOTAL","",tot,"",rows.filter(r=>r[3]=="INBOUND").reduce((s,r)=>s+r[8],0),rows.filter(r=>r[3]=="OUTBOUND").reduce((s,r)=>s+r[8],0),...LOBS.map(l=>rows.filter(r=>r[2]==l).reduce((s,r)=>s+r[8],0)),""],
-   chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:top.map(k=>k+(m[k].n?" – "+m[k].n:"")),datasets:[{label:"Calls",data:top.map(k=>m[k].c),backgroundColor:top.map((k,i)=>KC[i%8])}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,animation:{duration:ANIM?1200:0,easing:"easeOutCubic"},plugins:{legend:{display:false},title:{display:true,text:"Top 12 dispositions (all calls incl. system/abandon)"}}}})},note:"Dispo Summary counts all calls, including auto-dialer/abandoned"}}
+   chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:top.map(k=>k+(m[k].n?" – "+m[k].n:"")),datasets:[{label:"Calls",data:top.map(k=>m[k].c),backgroundColor:top.map((k,i)=>KC[i%8])}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart",delay:c=>c.type==="data"&&c.mode==="default"?c.dataIndex*60:0}:false,plugins:{legend:{display:false},title:{display:true,text:"Top 12 dispositions (all calls incl. system/abandon)"}}}})},note:"Dispo Summary counts all calls, including auto-dialer/abandoned"}}
  if(t==3){const c={},nm={},m={};ag.forEach(r=>{c[r[6]]=(c[r[6]]||0)+r[8];nm[r[6]]=r[7];const k=r[4]+"|"+r[2];(m[k]=m[k]||{})[r[6]]=(m[k][r[6]]||0)+r[8]});
   const cs=Object.keys(c).sort((a,b)=>c[b]-c[a]),mx=Math.max(1,...Object.values(m).flatMap(o=>Object.values(o)));
   return{h:["Agent","LOB",...cs.map(x=>x+(nm[x]?" ("+nm[x]+")":"")),"Total"],rows:Object.keys(m).sort().map(k=>{const[n,l]=k.split("|");return[n,l,...cs.map(x=>HM(m[k][x]||0,mx,col)),cs.reduce((s,x)=>s+(m[k][x]||0),0)]}),tot:["TOTAL","",...cs.map(x=>c[x]),A.calls]}}
  if(t==4){const ds=[...new Set(ag.map(r=>r[0]))].sort(),m={};ag.forEach(r=>{const k=r[4]+"|"+r[2];(m[k]=m[k]||{})[r[0]]=(m[k][r[0]]||0)+r[8]});const D=agg(ag,r=>r[0]),mx=Math.max(1,...Object.values(m).flatMap(o=>Object.values(o)));
   return{h:["Agent","LOB",...ds.map(d=>d.slice(5)),"Total"],rows:Object.keys(m).sort().map(k=>{const[n,l]=k.split("|");return[n,l,...ds.map(d=>HM(m[k][d]||0,mx,col)),Object.values(m[k]).reduce((a,b)=>a+b,0)]}),tot:["TOTAL","",...ds.map(d=>D[d].calls),A.calls],
-   chart:()=>{chart=new Chart($("ch"),{type:"line",data:{labels:ds,datasets:[{label:"Calls",data:ds.map(d=>D[d].calls),borderColor:col,backgroundColor:col+"33",fill:true,tension:.3,pointRadius:5}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:ANIM?1200:0,easing:"easeOutCubic"}}})}}}
+   chart:()=>{chart=new Chart($("ch"),{type:"line",data:{labels:ds,datasets:[{label:"Calls",data:ds.map(d=>D[d].calls),borderColor:col,backgroundColor:col+"33",fill:true,tension:.3,pointRadius:5}]},options:{responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart",delay:c=>c.type==="data"&&c.mode==="default"?c.dataIndex*60:0}:false}})}}}
  if(t==5){const x=FL(),L=SH.filter(r=>r[0].slice(0,10)>=x.f&&r[0].slice(0,10)<=x.t&&(!x.l||r[2]==x.l)&&(!x.d||r[3]==x.d)&&(!x.q||r[4].toLowerCase().includes(x.q))&&r[7]<=x.T).sort((a,b)=>a[0]<b[0]?1:-1);
   const M=agg(ag,r=>r[4]),top=Object.keys(M).sort((a,b)=>M[b].sh-M[a].sh).slice(0,15);
   return{h:["Time","LOB","Dir","Agent","Campaign","Dispo","Sec","Phone","Recording"],rows:L.map(r=>[r[0],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[9]?{v:r[9],d:`<a href="${esc(r[9])}" target=_blank>▶ play</a>`}:""]),lim:500,
@@ -125,7 +131,7 @@ function render(a){
  kp.className=tab==7?"h":"kpis";
  // 2) then start every animation together on a clean frame
  const paint=()=>{if(id!==RID)return;
-  kp.innerHTML=K.map((k,i)=>`<div class=k style="--k:${KC[i%8]};animation-delay:${i*130}ms"><b>${k[1]===null?k[2]:""}</b><span>${k[0]}</span></div>`).join("");
+  kp.innerHTML=K.map((k,i)=>`<div class=k style="--k:${KC[i%8]};animation-delay:${i*110}ms"><b>${k[1]===null?k[2]:""}</b><span>${k[0]}</span></div>`).join("");
   [...kp.children].forEach((e,i)=>{if(K[i][1]!==null)cnt(e.firstChild,K[i][1],K[i][2])});
   cc.className=B.chart?"card t"+(ANIM?" fade":""):"h";tc.className="card t"+(ANIM?" fade":"");
   if(B.chart)B.chart()};
