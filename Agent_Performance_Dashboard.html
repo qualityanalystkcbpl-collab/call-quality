@@ -81,13 +81,13 @@ h1,.bar{animation:drop .7s cubic-bezier(.22,.61,.36,1) both}.bar{animation-delay
 </div>
 <div class="card bar">
  <label>Month<select id="mo" onchange="setM()"><option value="">All months</option></select></label>
- <label>From<input type="date" id="f" onchange="$('mo').value='';render()"></label><label>To<input type="date" id="t" onchange="$('mo').value='';render()"></label>
+ <label>From<input type="date" id="f" onchange="$('mo').value='';go()"></label><label>To<input type="date" id="t" onchange="$('mo').value='';go()"></label>
  <label>LOB<select id="lob" onchange="render()"><option value="">All</option><option>CATV</option><option>BB RENEWAL</option><option>BB TECH SUPPORT</option><option>BB OTHER</option></select></label>
  <label>Direction<select id="dir" onchange="render()"><option value="">Inbound + Outbound</option><option>INBOUND</option><option>OUTBOUND</option></select></label>
  <label>Short call ≤<select id="thr" onchange="render()"><option value="5">5 sec</option><option value="10" selected>10 sec</option><option value="15">15 sec</option><option value="20">20 sec</option><option value="30">30 sec</option></select></label>
  <label>Agent<input id="q" placeholder="agent name / mobile" oninput="dq()"></label>
  <label>Call list type<select id="dty" onchange="render()"><option value="">All</option><option value="UNATTENDED">Inbound unattended</option><option value="OPEN_CALL">Excluded (call open)</option></select></label>
- <button class="go" onclick="render(1)">🔄 Apply</button><button class="xl" onclick="xls(false)">⬇ Excel (this tab)</button><button class="xl" onclick="xls(true)">⬇ Excel (all reports)</button>
+ <button class="go" onclick="go(1,true)">🔄 Apply</button><button class="xl" onclick="xls(false)">⬇ Excel (this tab)</button><button class="xl" onclick="xls(true)">⬇ Excel (all reports)</button>
 </div>
 <div class="tabs" id="tabs"></div>
 <div id="kp" class="kpis"></div>
@@ -107,21 +107,45 @@ const HM=(n,mx,col)=>({v:n||"",d:n||"",s:n?`background:${col}${(25+Math.round(13
 const BAR=(p,col)=>({v:+p.toFixed(1),d:`<div class=bw><div><div class=bf style="width:${Math.min(p,100)}%;background:${col}"></div></div><span>${p.toFixed(1)}%</span></div>`});
 const raw=c=>c&&typeof c=="object"?(c.v!==undefined?c.v:String(c.d).replace(/<[^>]+>/g,"")):c;
 async function get(a,p={}){const u=new URL(API);Object.entries({action:a,key:READ_KEY,...p}).forEach(([k,v])=>u.searchParams.set(k,v));const r=await(await fetch(u)).json();if(!r.ok)throw new Error(r.error);return r}
-function fillM(){const ds=S.map(r=>String(r[0]).slice(0,7)).sort(),last=ds.length?ds[ds.length-1]:START.slice(0,7),now=new Date().toISOString().slice(0,7),end=last>now?last:now;let[y,m]=START.slice(0,7).split("-").map(Number);const o=[];
- for(;;){const k=y+"-"+String(m).padStart(2,"0");o.push(`<option value="${k}">${new Date(y,m-1,1).toLocaleString("en-GB",{month:"long",year:"numeric"})}</option>`);if(k>=end)break;if(++m>12){m=1;y++}}
- $("mo").innerHTML='<option value="">All months</option>'+o.reverse().join("")}
-function setM(){const v=$("mo").value;if(v){const[y,m]=v.split("-").map(Number);$("f").value=v+"-01";$("t").value=v+"-"+String(new Date(y,m,0).getDate()).padStart(2,"0")}else{$("f").value=START;const ds=S.map(r=>r[0]).sort();if(ds.length)$("t").value=ds[ds.length-1]}render(1)}
+const todayL=()=>new Date().toLocaleDateString("sv-SE"),
+ mLab=m=>new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleString("en-GB",{month:"short",year:"numeric"}),
+ mEnd=m=>m+"-"+String(new Date(+m.slice(0,4),+m.slice(5,7),0).getDate()).padStart(2,"0");
+function allMonths(){let[y,m]=START.slice(0,7).split("-").map(Number);const end=todayL().slice(0,7),o=[];for(;;){const k=y+"-"+String(m).padStart(2,"0");o.push(k);if(k>=end)break;if(++m>12){m=1;y++}}return o}
+const monthsBetween=(f,t)=>f&&t?allMonths().filter(m=>m>=f.slice(0,7)&&m<=t.slice(0,7)):[];
+// ---- month-wise loading: only the months you look at are fetched from the Google Sheet (then kept in memory) ----
+const LA={summary:[8,18],short:[7,8],sla:[3,7],customer:[6,9],detail:[10,13]},LD={summary:new Set,short:new Set,sla:new Set,customer:new Set,detail:new Set};
+const getArr=a=>({summary:S,short:SH,sla:SL,customer:CU,detail:DE})[a];
+function setArr(a,v){if(a=="summary")S=v;else if(a=="short")SH=v;else if(a=="sla")SL=v;else if(a=="customer")CU=v;else DE=v}
+async function loadA(a,m){
+ try{const rows=(await get(a,{from:m+"-01",to:mEnd(m)})).rows,[lo,hi]=LA[a];rows.forEach(r=>{for(let i=lo;i<hi;i++)r[i]=+r[i]});
+  setArr(a,getArr(a).filter(r=>String(r[0]).slice(0,7)!=m).concat(rows));LD[a].add(m);
+  if(a=="sla")slErr="";else if(a=="customer")cuErr="";else if(a=="detail")deErr=""}
+ catch(e){if(a=="sla")slErr=e.message;else if(a=="customer")cuErr=e.message;else if(a=="detail")deErr=e.message;else throw e}}
+async function ensure(months,sets,force){
+ const jobs=[];months.forEach(m=>sets.forEach(a=>{if(force||!LD[a].has(m))jobs.push([a,m])}));
+ if(!jobs.length)return;
+ const ld=$("ld");ld.querySelector("p").textContent="Loading "+(months.length>2?months.length+" months":months.map(mLab).join(", "));ld.classList.remove("off");
+ try{for(let i=0;i<jobs.length;i+=4)await Promise.all(jobs.slice(i,i+4).map(([a,m])=>loadA(a,m)))}finally{ld.classList.add("off")}}
+const need=t=>["summary","sla"].concat(t==5?["short"]:t==9?["customer"]:t==10?["detail"]:[]);
+async function go(a,force){
+ try{const x=FL();await ensure(tab==11?allMonths():monthsBetween(x.f,x.t),need(tab),force)}catch(e){$("st").textContent="⚠ "+e.message;return}
+ render(a)}
+function goT(i){tab=i;$("ts").value="";go(1)}
+function fillM(){$("mo").innerHTML='<option value="">All months (slower)</option>'+allMonths().reverse().map(k=>`<option value="${k}">${new Date(+k.slice(0,4),+k.slice(5,7)-1,1).toLocaleString("en-GB",{month:"long",year:"numeric"})}</option>`).join("")}
+async function setM(){const v=$("mo").value;
+ if(v){$("f").value=v+"-01";$("t").value=mEnd(v);return go(1)}
+ $("f").value=START;$("t").value=todayL();
+ try{await ensure(allMonths(),need(tab))}catch(e){$("st").textContent="⚠ "+e.message;return}
+ const ds=S.map(r=>r[0]).sort();if(ds.length)$("t").value=ds[ds.length-1];render(1)}
 async function init(){
  if(LOGO){const dl=$("lgw").innerHTML;$("lgw").innerHTML=`<img src="${esc(LOGO)}" alt="logo" style="height:48px;border-radius:10px">`;$("lgw").firstChild.onerror=()=>{$("lgw").innerHTML=dl}}
- $("tabs").innerHTML=TABS.map((t,i)=>`<button style="--c:${t[2]}" onclick="tab=${i};$('ts').value='';render(1)">${t[1]} ${t[0]}</button>`).join("");
- try{$("f").value=START;$("t").value=new Date(Date.now()-864e5).toISOString().slice(0,10);
-  [S,SH,LOG]=(await Promise.all([get("summary",{from:START,to:"9"}),get("short",{from:START,to:"9"}),get("log")])).map(r=>r.rows);
-  try{SL=(await get("sla",{from:START,to:"9"})).rows;SL.forEach(r=>{for(let i=3;i<7;i++)r[i]=+r[i]})}catch(e){slErr=e.message}
-  try{CU=(await get("customer",{from:START,to:"9"})).rows;CU.forEach(r=>{for(let i=6;i<9;i++)r[i]=+r[i]})}catch(e){cuErr=e.message}
-  try{DE=(await get("detail",{from:START,to:"9"})).rows;DE.forEach(r=>{for(let i=10;i<13;i++)r[i]=+r[i]})}catch(e){deErr=e.message}
-  S.forEach(r=>{for(let i=8;i<18;i++)r[i]=+r[i]});SH.forEach(r=>r[7]=+r[7]);
-  const ds=S.map(r=>r[0]).sort();if(ds.length)$("t").value=ds[ds.length-1];
-  fillM();render(1);$("st").textContent="Updated "+new Date().toLocaleTimeString()+" • "+S.length+" summary rows"}
+ $("tabs").innerHTML=TABS.map((t,i)=>`<button style="--c:${t[2]}" onclick="goT(${i})">${t[1]} ${t[0]}</button>`).join("");
+ fillM();
+ try{LOG=(await get("log")).rows;
+  const am=allMonths(),m=am[am.length-1];   // default = current month (others, or "All months", can be picked from the Month filter)
+  await ensure([m],["summary","sla"]);$("mo").value=m;$("f").value=m+"-01";
+  const ds=S.map(r=>r[0]).sort();$("t").value=ds.length?ds[ds.length-1]:mEnd(m);
+  render(1);$("st").textContent=S.length?"Updated "+new Date().toLocaleTimeString()+" • "+mLab(m)+" loaded ("+S.length+" rows) – pick another month to load it":"No data yet for "+mLab(m)+" – pick another month from the Month filter"}
  catch(e){$("st").textContent="⚠ "+e.message+" (check API URL / READ_KEY)"}finally{$("ld").classList.add("off")}}
 const FL=()=>({f:$("f").value,t:$("t").value,l:$("lob").value,d:$("dir").value,q:$("q").value.toLowerCase(),T:+$("thr").value});
 function flt(){const x=FL();return S.filter(r=>r[0]>=x.f&&r[0]<=x.t&&(!x.l||r[2]==x.l)&&(!x.d||r[3]==x.d)&&(!x.q||r[4].toLowerCase().includes(x.q)))}
@@ -201,7 +225,7 @@ function build(t){
  return{h:["Date","CATV","BB"],rows:ds.map(d=>[d,...["CATV","BB"].map(s=>{const r=have[s+"|"+d];return r?{v:`OK ${r[3]}/${r[2]}`,d:`<span class=${r[2]==r[3]?"g":"r"}>✔ ${r[3]}/${r[2]} rows</span>`}:{v:"MISSING",d:'<span class=r>✖ missing</span>'}})])}}
 const DESC=[["SLA ≤60s %","% of answered calls picked up within 60 seconds"],["Avg calls / day","Average agent calls per day in the selected period"],["Busiest day","Day with the most agent calls (calls in brackets)"],["Agent calls","Total calls recorded against agents"],["Inbound handled","Inbound calls answered by an agent"],["Outbound dialed","Outbound calls made by agents"],["Connected","Calls where a conversation took place"],["AHT","Average handle time = talk + wrap-up"],["Inbound AHT","Average talk + wrap-up time of inbound calls"],["Outbound AHT","Average talk + wrap-up time of outbound calls"],["Short calls","Very short calls, ended within the selected seconds"],["Inbound unattended","Customer called but no agent answered (dropped in queue / disconnected by system)"],["Excluded bad timers","Call was still open at export time (INCALL / DISPO / QUEUE), so left out of AHT"],["Total calls","All calls received by the in-groups"],["Answered ≤60s","Calls answered within 60 seconds"],["Answered ≤90s","Calls answered within 90 seconds"],["Answered","Total calls answered"],["≤60s % of calls","% of all calls answered within 60s"],["≤60s % of answered","% of answered calls picked up within 60s"],["≤90s % of calls","% of all calls answered within 90s"],["≤90s % of answered","% of answered calls picked up within 90s"]];
 const CL={"Inbound unattended":"UNATTENDED","Excluded bad timers":"OPEN_CALL"};
-function goD(t){$("dty").value=t;$("ts").value="";tab=10;render(1)}
+function goD(t){$("dty").value=t;$("ts").value="";tab=10;go(1)}
 const DS=l=>{const d=DESC.find(x=>l===x[0]||l.startsWith(x[0]));return d?d[1]+(CL[l]&&tab!=10?" ▸ Click this card for the full call list":""):""};
 const NF=new Intl.NumberFormat("en-IN");
 function cnt(el,to,suf){if(!ANIM){el.textContent=NF.format(to)+suf;return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);el.textContent=NF.format(Math.round(to*e))+suf;if(p<1)requestAnimationFrame(f)})(t0)}
@@ -238,7 +262,8 @@ function render(a){
  ANIM?requestAnimationFrame(()=>requestAnimationFrame(paint)):paint()}
 function sheet(B){const a=[B.h,...B.rows.map(r=>r.map(raw))];if(B.tot)a.push(B.tot.map(raw));const w=XLSX.utils.aoa_to_sheet(a);
  w["!cols"]=B.h.map((_,i)=>({wch:Math.min(42,Math.max(String(B.h[i]).length,...a.slice(1,80).map(r=>String(r[i]==null?"":r[i]).length))+2)}));w["!freeze"]={ySplit:1};return w}
-function xls(all){const x=FL(),wb=XLSX.utils.book_new(),save=tab;
+async function xls(all){const x=FL(),wb=XLSX.utils.book_new(),save=tab;
+ try{if(all){await ensure(monthsBetween(x.f,x.t),["summary","sla","short","customer","detail"]);await ensure(allMonths(),["summary","sla"])}}catch(e){alert("Load error: "+e.message);return}
  const info=[["KCBPL Call Report"],["From",x.f],["To",x.t],["LOB",x.l||"All"],["Direction",x.d||"All"],["Short call ≤ (sec)",x.T],["Agent filter",x.q||"-"],["Generated",new Date().toLocaleString()]];
  try{if(all){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(info),"Info");TABS.forEach((t,i)=>XLSX.utils.book_append_sheet(wb,sheet(build(i)),t[0].slice(0,31)))}
  else XLSX.utils.book_append_sheet(wb,sheet(cur||build(tab)),TABS[tab][0].slice(0,31));
