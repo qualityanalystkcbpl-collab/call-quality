@@ -49,8 +49,9 @@ select,input,button{font:inherit;font-size:13px;padding:6px 8px;border:1px solid
 @keyframes clkin{from{opacity:0;transform:scale(.6) translateY(-10px)}to{opacity:1;transform:none}}
 @keyframes tick{50%{transform:scale(1.1)}}
 @keyframes mq{to{transform:translateX(-100%)}}
-.w{overflow:auto;max-height:560px}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:6px 9px;border-bottom:1px solid var(--b);text-align:right;white-space:nowrap}
-th:first-child,td:first-child,td.l,th.l{text-align:left}th{position:sticky;top:0;background:var(--c);color:#fff;font-weight:800}tr:nth-child(even) td{background:#f8fafc}tr:hover td{background:#eef2ff!important}tr.tot td{font-weight:800;background:#e0e7ff!important}
+.ts{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.ts input{flex:1 1 260px;max-width:440px}.ts span{font-size:12px;color:var(--m);font-weight:700}
+.w{overflow:auto;max-height:70vh;min-height:120px}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:6px 9px;border-bottom:1px solid var(--b);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,td.l,th.l{text-align:left}th{position:sticky;top:0;z-index:5;background:var(--c);color:#fff;font-weight:800;box-shadow:0 2px 4px rgba(0,0,0,.25)}tr:nth-child(even) td{background:#f8fafc}tr:hover td{background:#eef2ff!important}tr.tot td{font-weight:800;background:#e0e7ff!important}
 .r{color:#dc2626;font-weight:800}.o{color:#d97706;font-weight:800}.g{color:#059669;font-weight:800}.bw{display:flex;align-items:center;gap:6px;min-width:130px}.bw div{flex:1;background:#eef2f7;border-radius:6px;height:10px;overflow:hidden}
 .bf{height:100%;transform-origin:left}tr:nth-child(-n+25) .bf{animation:grow 1.4s cubic-bezier(.22,.61,.36,1) both}.bw span{font-weight:700;min-width:44px;text-align:right}.h{display:none}
 @keyframes fade{from{opacity:0}to{opacity:1}}.pre{opacity:0}.fade{animation:fade .6s ease both}.k{will-change:transform,opacity}
@@ -91,7 +92,7 @@ h1,.bar{animation:drop .7s cubic-bezier(.22,.61,.36,1) both}.bar{animation-delay
 <div class="tabs" id="tabs"></div>
 <div id="kp" class="kpis"></div>
 <div class="card t" id="chc"><div style="height:290px"><canvas id="ch"></canvas></div></div>
-<div class="card t" id="tc"><div class="w" id="tb"></div></div>
+<div class="card t" id="tc"><div class="ts"><input id="ts" type="search" placeholder="🔍 Search in this table (agent, dispo, date, phone ...)" oninput="dts()"><button class="go" onclick="clr()">✕ Clear</button><span id="tn"></span></div><div class="w" id="tb"></div></div>
 <script>
 const API="https://script.google.com/macros/s/AKfycbyElQPB8yXEqwuMgb33ZBjGYX7YLHSQPJGJCSbQLoJPQp33kwc5YhYf-O_LScq9QdVC/exec", READ_KEY="KALYAN", START="2026-12-01", LOGO="logo2.png";   // logo image (keep logo2.png in the same folder as this html). If missing, the built-in K logo is shown.
 const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Answer 60/90s – LOB","🎯","#059669"],["Answer 60/90s – Group","⏳","#0891b2"],["Answer 60/90s – Date","🗓️","#6366f1"],["Customer (Mobile)","📱","#db2777"],["Call Details","🔎","#f43f5e"],["Month Wise","📆","#8b5cf6"],["Data Coverage","✅","#10b981"]];
@@ -112,7 +113,7 @@ function fillM(){const ds=S.map(r=>String(r[0]).slice(0,7)).sort(),last=ds.lengt
 function setM(){const v=$("mo").value;if(v){const[y,m]=v.split("-").map(Number);$("f").value=v+"-01";$("t").value=v+"-"+String(new Date(y,m,0).getDate()).padStart(2,"0")}else{$("f").value=START;const ds=S.map(r=>r[0]).sort();if(ds.length)$("t").value=ds[ds.length-1]}render(1)}
 async function init(){
  if(LOGO){const dl=$("lgw").innerHTML;$("lgw").innerHTML=`<img src="${esc(LOGO)}" alt="logo" style="height:48px;border-radius:10px">`;$("lgw").firstChild.onerror=()=>{$("lgw").innerHTML=dl}}
- $("tabs").innerHTML=TABS.map((t,i)=>`<button style="--c:${t[2]}" onclick="tab=${i};render(1)">${t[1]} ${t[0]}</button>`).join("");
+ $("tabs").innerHTML=TABS.map((t,i)=>`<button style="--c:${t[2]}" onclick="tab=${i};$('ts').value='';render(1)">${t[1]} ${t[0]}</button>`).join("");
  try{$("f").value=START;$("t").value=new Date(Date.now()-864e5).toISOString().slice(0,10);
   [S,SH,LOG]=(await Promise.all([get("summary",{from:START,to:"9"}),get("short",{from:START,to:"9"}),get("log")])).map(r=>r.rows);
   try{SL=(await get("sla",{from:START,to:"9"})).rows;SL.forEach(r=>{for(let i=3;i<7;i++)r[i]=+r[i]})}catch(e){slErr=e.message}
@@ -200,10 +201,17 @@ function build(t){
  return{h:["Date","CATV","BB"],rows:ds.map(d=>[d,...["CATV","BB"].map(s=>{const r=have[s+"|"+d];return r?{v:`OK ${r[3]}/${r[2]}`,d:`<span class=${r[2]==r[3]?"g":"r"}>✔ ${r[3]}/${r[2]} rows</span>`}:{v:"MISSING",d:'<span class=r>✖ missing</span>'}})])}}
 const DESC=[["SLA ≤60s %","% of answered calls picked up within 60 seconds"],["Avg calls / day","Average agent calls per day in the selected period"],["Busiest day","Day with the most agent calls (calls in brackets)"],["Agent calls","Total calls recorded against agents"],["Inbound handled","Inbound calls answered by an agent"],["Outbound dialed","Outbound calls made by agents"],["Connected","Calls where a conversation took place"],["AHT","Average handle time = talk + wrap-up"],["Inbound AHT","Average talk + wrap-up time of inbound calls"],["Outbound AHT","Average talk + wrap-up time of outbound calls"],["Short calls","Very short calls, ended within the selected seconds"],["Inbound unattended","Customer called but no agent answered (dropped in queue / disconnected by system)"],["Excluded bad timers","Call was still open at export time (INCALL / DISPO / QUEUE), so left out of AHT"],["Total calls","All calls received by the in-groups"],["Answered ≤60s","Calls answered within 60 seconds"],["Answered ≤90s","Calls answered within 90 seconds"],["Answered","Total calls answered"],["≤60s % of calls","% of all calls answered within 60s"],["≤60s % of answered","% of answered calls picked up within 60s"],["≤90s % of calls","% of all calls answered within 90s"],["≤90s % of answered","% of answered calls picked up within 90s"]];
 const CL={"Inbound unattended":"UNATTENDED","Excluded bad timers":"OPEN_CALL"};
-function goD(t){$("dty").value=t;tab=10;render(1)}
+function goD(t){$("dty").value=t;$("ts").value="";tab=10;render(1)}
 const DS=l=>{const d=DESC.find(x=>l===x[0]||l.startsWith(x[0]));return d?d[1]+(CL[l]&&tab!=10?" ▸ Click this card for the full call list":""):""};
 const NF=new Intl.NumberFormat("en-IN");
 function cnt(el,to,suf){if(!ANIM){el.textContent=NF.format(to)+suf;return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);el.textContent=NF.format(Math.round(to*e))+suf;if(p<1)requestAnimationFrame(f)})(t0)}
+// table with in-table search (searches every row of the current tab, not only the rows on screen)
+function drawT(){const B=cur,qq=$("ts").value.trim().toLowerCase(),all=qq?B.rows.filter(r=>r.map(raw).join(" ").toLowerCase().includes(qq)):B.rows,rs=B.lim?all.slice(0,B.lim):all,
+ td=c=>c&&typeof c==="object"?`<td style="${c.s||""}" class="${c.c||""}">${c.d}</td>`:`<td>${esc(c)}</td>`;
+ $("tb").innerHTML="<table><tr>"+B.h.map(h=>`<th>${esc(h)}</th>`).join("")+"</tr>"+(rs.length?rs.map(r=>"<tr>"+r.map(td).join("")+"</tr>").join(""):`<tr><td class=l colspan=${B.h.length}>No rows match "${esc(qq)}"</td></tr>`)+(B.tot&&!qq?'<tr class=tot>'+B.tot.map(td).join("")+"</tr>":"")+"</table>";
+ $("tn").textContent=qq?all.length+" of "+B.rows.length+" rows match":""}
+function dts(){clearTimeout(window._ts);window._ts=setTimeout(()=>{$("tc").classList.remove("fade");drawT()},200)}
+function clr(){$("ts").value="";dts()}
 function render(a){
  ANIM=!!a;document.body.classList.toggle("na",!ANIM);const id=++RID;
  if(!S.length&&!LOG.length)return;
@@ -218,8 +226,7 @@ function render(a){
  // 1) heavy work FIRST (table HTML) while everything is still hidden, so no animation frame is lost to it
  if(ANIM){kp.innerHTML="";cc.className=B.chart?"card t pre":"h";tc.className="card t pre"}
  if(chart){chart.destroy();chart=null}
- const rs=B.lim?B.rows.slice(0,B.lim):B.rows,td=c=>c&&typeof c==="object"?`<td style="${c.s||""}" class="${c.c||""}">${c.d}</td>`:`<td>${esc(c)}</td>`;
- $("tb").innerHTML="<table><tr>"+B.h.map(h=>`<th>${esc(h)}</th>`).join("")+"</tr>"+rs.map(r=>"<tr>"+r.map(td).join("")+"</tr>").join("")+(B.tot?'<tr class=tot>'+B.tot.map(td).join("")+"</tr>":"")+"</table>";
+ drawT();
  if(B.note)$("st").textContent=B.note+(B.lim&&B.rows.length>B.lim?" (screen shows "+B.lim+", Excel has all)":"");
  kp.className=tab==12?"h":"kpis";
  // 2) then start every animation together on a clean frame
