@@ -20,6 +20,7 @@ select,input,button{font:inherit;font-size:13px;padding:6px 8px;border:1px solid
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:14px;min-height:130px}
 .k{background:#fff;border-radius:14px;padding:22px 18px;border-top:6px solid var(--k);animation:pop .8s cubic-bezier(.34,1.56,.64,1) both;transition:.2s}.k:hover{transform:translateY(-4px)}
 .k b{font-size:36px;line-height:1.15;display:block;color:var(--k);margin-bottom:4px}.k span{font-size:14px;color:var(--m);font-weight:700}
+.k small{display:block;margin-top:8px;font-size:12px;line-height:1.45;color:#475569;font-weight:600}
 .w{overflow:auto;max-height:560px}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:6px 9px;border-bottom:1px solid var(--b);text-align:right;white-space:nowrap}
 th:first-child,td:first-child,td.l,th.l{text-align:left}th{position:sticky;top:0;background:var(--c);color:#fff;font-weight:800}tr:nth-child(even) td{background:#f8fafc}tr:hover td{background:#eef2ff!important}tr.tot td{font-weight:800;background:#e0e7ff!important}
 .r{color:#dc2626;font-weight:800}.o{color:#d97706;font-weight:800}.g{color:#059669;font-weight:800}.bw{display:flex;align-items:center;gap:6px;min-width:130px}.bw div{flex:1;background:#eef2f7;border-radius:6px;height:10px;overflow:hidden}
@@ -130,6 +131,8 @@ function build(t){
  const have={};LOG.forEach(r=>have[r[1]+"|"+String(r[0]).slice(0,10)]=r);const ds=[];
  for(let d=new Date(START);d<=new Date(Date.now()-864e5);d.setDate(d.getDate()+1))ds.push(d.toISOString().slice(0,10));
  return{h:["Date","CATV","BB"],rows:ds.map(d=>[d,...["CATV","BB"].map(s=>{const r=have[s+"|"+d];return r?{v:`OK ${r[3]}/${r[2]}`,d:`<span class=${r[2]==r[3]?"g":"r"}>✔ ${r[3]}/${r[2]} rows</span>`}:{v:"MISSING",d:'<span class=r>✖ missing</span>'}})])}}
+const DESC=[["Agent calls","এজেন্টের নামে ওঠা মোট কল"],["Inbound handled","এজেন্ট যে ইনবাউন্ড কল ধরেছে"],["Outbound dialed","এজেন্ট যে আউটবাউন্ড কল করেছে"],["Connected","যে কলে আসলে কথা হয়েছে"],["AHT","গড় সময় = কথা + র‍্যাপ-আপ"],["Inbound AHT","ইনবাউন্ড কলের গড় সময় (কথা + র‍্যাপ-আপ)"],["Outbound AHT","আউটবাউন্ড কলের গড় সময় (কথা + র‍্যাপ-আপ)"],["Short calls","খুব ছোট কল, বাছা সেকেন্ডের মধ্যে শেষ"],["Inbound unattended","কাস্টমার ফোন করেছে কিন্তু কোনো এজেন্ট ধরেনি (কিউতে কেটে গেছে / সিস্টেম কেটেছে)"],["Excluded bad timers","এক্সপোর্টের সময় কল চলছিল (INCALL / DISPO / QUEUE), তাই AHT-র হিসাবে ধরা হয়নি"],["Total calls","in-group-এ আসা মোট কল"],["Answered ≤60s","৬০ সেকেন্ডের মধ্যে ধরা কল"],["Answered ≤90s","৯০ সেকেন্ডের মধ্যে ধরা কল"],["Answered","মোট ধরা কল"],["≤60s % of calls","মোট কলের কত % ৬০s-এ ধরা"],["≤60s % of answered","ধরা কলের কত % ৬০s-এ ধরা"],["≤90s % of calls","মোট কলের কত % ৯০s-এ ধরা"],["≤90s % of answered","ধরা কলের কত % ৯০s-এ ধরা"]];
+const DS=l=>{const d=DESC.find(x=>l===x[0]||l.startsWith(x[0]));return d?d[1]:""};
 const NF=new Intl.NumberFormat("en-IN");
 function cnt(el,to,suf){if(!ANIM){el.textContent=NF.format(to)+suf;return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);el.textContent=NF.format(Math.round(to*e))+suf;if(p<1)requestAnimationFrame(f)})(t0)}
 function render(a){
@@ -149,7 +152,7 @@ function render(a){
  kp.className=tab==10?"h":"kpis";
  // 2) then start every animation together on a clean frame
  const paint=()=>{if(id!==RID)return;
-  kp.innerHTML=K.map((k,i)=>`<div class=k style="--k:${KC[i%8]};animation-delay:${i*110}ms"><b>${k[1]===null?k[2]:""}</b><span>${k[0]}</span></div>`).join("");
+  kp.innerHTML=K.map((k,i)=>`<div class=k style="--k:${KC[i%8]};animation-delay:${i*110}ms"><b>${k[1]===null?k[2]:""}</b><span>${k[0]}</span><small>${DS(k[0])}</small></div>`).join("");
   [...kp.children].forEach((e,i)=>{if(K[i][1]!==null)cnt(e.firstChild,K[i][1],K[i][2])});
   cc.className=B.chart?"card t"+(ANIM?" fade":""):"h";tc.className="card t"+(ANIM?" fade":"");
   if(B.chart)B.chart()};
