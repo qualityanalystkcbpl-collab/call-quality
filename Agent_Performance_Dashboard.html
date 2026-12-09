@@ -16,13 +16,15 @@ select,input,button{font:inherit;font-size:13px;padding:6px 8px;border:1px solid
 .go{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;border:0;font-weight:700;cursor:pointer}.xl{background:linear-gradient(135deg,#059669,#10b981);color:#fff;border:0;font-weight:700;cursor:pointer}.go:hover,.xl:hover{filter:brightness(1.1)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:#ffffff1f;color:#fff;border:0;border-left:5px solid var(--c);font-weight:700;padding:9px 14px;cursor:pointer;transition:.2s}
 .tabs button:hover{background:#ffffff40;transform:translateY(-2px)}.tabs button.on{background:var(--c);border-left-color:#fff;}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.k{background:#fff;border-radius:12px;padding:12px;border-top:5px solid var(--k);animation:pop .8s cubic-bezier(.34,1.56,.64,1) both;transition:.2s}.k:hover{transform:translateY(-4px)}
-.k b{font-size:24px;display:block;color:var(--k)}.k span{font-size:11px;color:var(--m);font-weight:700}
+/* ===== KPI cards (bigger) ===== */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:14px;min-height:130px}
+.k{background:#fff;border-radius:14px;padding:22px 18px;border-top:6px solid var(--k);animation:pop .8s cubic-bezier(.34,1.56,.64,1) both;transition:.2s}.k:hover{transform:translateY(-4px)}
+.k b{font-size:36px;line-height:1.15;display:block;color:var(--k);margin-bottom:4px}.k span{font-size:14px;color:var(--m);font-weight:700}
 .w{overflow:auto;max-height:560px}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:6px 9px;border-bottom:1px solid var(--b);text-align:right;white-space:nowrap}
 th:first-child,td:first-child,td.l,th.l{text-align:left}th{position:sticky;top:0;background:var(--c);color:#fff;font-weight:800}tr:nth-child(even) td{background:#f8fafc}tr:hover td{background:#eef2ff!important}tr.tot td{font-weight:800;background:#e0e7ff!important}
 .r{color:#dc2626;font-weight:800}.o{color:#d97706;font-weight:800}.g{color:#059669;font-weight:800}.bw{display:flex;align-items:center;gap:6px;min-width:130px}.bw div{flex:1;background:#eef2f7;border-radius:6px;height:10px;overflow:hidden}
 .bf{height:100%;transform-origin:left}tr:nth-child(-n+25) .bf{animation:grow 1.4s cubic-bezier(.22,.61,.36,1) both}.bw span{font-weight:700;min-width:44px;text-align:right}.h{display:none}
-@keyframes fade{from{opacity:0}to{opacity:1}}.pre{opacity:0}.fade{animation:fade .6s ease both}.kpis{min-height:84px}.k{will-change:transform,opacity}
+@keyframes fade{from{opacity:0}to{opacity:1}}.pre{opacity:0}.fade{animation:fade .6s ease both}.k{will-change:transform,opacity}
 @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.85)}to{opacity:1;transform:none}}
 @keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
 @keyframes rowin{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
