@@ -23,6 +23,14 @@ select,input,button{font:inherit;font-size:13px;padding:6px 8px;border:1px solid
 .k b{font-size:36px;line-height:1.15;display:block;color:var(--k);margin-bottom:4px}.k span{font-size:14px;color:var(--m);font-weight:700}
 .k small{display:block;margin-top:8px;font-size:12px;line-height:1.45;color:#475569;font-weight:600}
 #top{position:sticky;top:0;z-index:60;margin:-14px -14px 12px;padding:10px 14px 2px;background:rgba(15,23,42,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.home{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#fff;font-weight:800;font-size:13px;padding:11px 16px;border-radius:12px;white-space:nowrap;background:linear-gradient(135deg,#f59e0b,#ef4444,#ec4899,#8b5cf6);background-size:300% 300%;animation:hgrad 4s ease infinite,hpulse 1.8s ease-in-out infinite;transition:transform .2s}
+.home:before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffffaa,transparent);transform:skewX(-20deg);animation:hshine 2.6s ease-in-out infinite}
+.home i{font-style:normal;display:inline-block;animation:hbounce 1.1s ease-in-out infinite}
+.home:hover{transform:scale(1.07)}
+@keyframes hgrad{50%{background-position:100% 50%}}
+@keyframes hpulse{0%,100%{box-shadow:0 0 0 0 #f59e0b99}50%{box-shadow:0 0 0 10px #f59e0b00}}
+@keyframes hshine{0%{left:-60%}60%,100%{left:140%}}
+@keyframes hbounce{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
 #top .hd{flex-wrap:wrap}
 #top .hd .mq{flex:1 1 320px;min-width:0;margin:0 0 0 14px}
 #bt{position:fixed;left:18px;bottom:18px;z-index:70;border:0;border-radius:999px;padding:11px 16px;font-weight:800;font-size:13px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#2563eb,#ec4899);box-shadow:0 8px 20px rgba(0,0,0,.45);
@@ -31,7 +39,15 @@ select,input,button{font:inherit;font-size:13px;padding:6px 8px;border:1px solid
 .hd{display:flex;align-items:center;gap:14px;margin:2px 0 10px}.hd h1{margin:0}.brand{color:#c4b5fd;font-weight:800;letter-spacing:3px;font-size:12px;margin-bottom:2px}
 #lgw{display:flex;align-items:center;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
 .mq{overflow:hidden;white-space:nowrap;background:#ffffff14;border:1px solid #ffffff22;border-radius:10px;margin-bottom:12px;padding:8px 0}
-.mqi{display:inline-block;padding-left:100%;animation:mq 80s linear infinite;color:#e9d5ff;font-size:12.5px;font-weight:600}.mq:hover .mqi{animation-play-state:paused}
+.mq{min-height:36px}
+.mqi{display:inline-block;padding-left:100%;animation:mq 70s linear 1;color:#e9d5ff;font-size:12.5px;font-weight:600}.mq:hover .mqi{animation-play-state:paused}
+.clk{display:none;text-align:center;font-size:15px;line-height:20px;letter-spacing:.5px}
+.mq.ck .mqi{display:none}.mq.ck .clk{display:block;animation:clkin .8s cubic-bezier(.34,1.56,.64,1) both}
+.clk b{font-weight:800;background:linear-gradient(90deg,#fbbf24,#f472b6,#a78bfa,#38bdf8,#4ade80,#fbbf24);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:clkc 3s linear infinite}
+.clk .tm{display:inline-block;margin-left:18px;font-variant-numeric:tabular-nums;animation:clkc 3s linear infinite,tick 1s ease-in-out infinite}
+@keyframes clkc{to{background-position:-300% 0}}
+@keyframes clkin{from{opacity:0;transform:scale(.6) translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes tick{50%{transform:scale(1.1)}}
 @keyframes mq{to{transform:translateX(-100%)}}
 .w{overflow:auto;max-height:560px}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:6px 9px;border-bottom:1px solid var(--b);text-align:right;white-space:nowrap}
 th:first-child,td:first-child,td.l,th.l{text-align:left}th{position:sticky;top:0;background:var(--c);color:#fff;font-weight:800}tr:nth-child(even) td{background:#f8fafc}tr:hover td{background:#eef2ff!important}tr.tot td{font-weight:800;background:#e0e7ff!important}
@@ -58,7 +74,8 @@ h1,.bar{animation:drop .7s cubic-bezier(.22,.61,.36,1) both}.bar{animation-delay
 <div class="hd">
  <div id="lgw"><svg viewBox="0 0 48 48" width="48" height="48" aria-label="KCBPL logo"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lgg)"/><text x="24" y="33" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="24" fill="#fff">K</text></svg></div>
  <div><div class="brand">KCBPL</div><h1>📞 Call Report Analytics <span id="st"><i class="mini"></i>loading…</span></h1></div>
-<div class="mq"><div class="mqi">📊 Overview – daily inbound / outbound calls &amp; AHT by LOB &nbsp;•&nbsp; 👤 Agent Report – calls, talk, wrap &amp; AHT per agent &nbsp;•&nbsp; 🏷️ Dispo Summary – call outcomes &nbsp;•&nbsp; 🧩 Agent x Dispo – outcomes of each agent &nbsp;•&nbsp; 📅 Date Wise – agent calls by date &nbsp;•&nbsp; ⏱️ Short Calls – very short calls with recording &nbsp;•&nbsp; 🎯 Answer 60/90s – % of calls answered within 60 / 90 sec (by LOB, Group, Date) &nbsp;•&nbsp; 📱 Customer (Mobile) – calls per customer number &nbsp;•&nbsp; 🔎 Call Details – list of unattended &amp; open calls &nbsp;•&nbsp; 📆 Month Wise – month-by-month comparison &nbsp;•&nbsp; ✅ Data Coverage – which days are loaded &nbsp;•&nbsp; Tip: use the Month filter to jump to any month</div></div>
+<div class="mq"><div class="mqi">📊 Overview – daily inbound / outbound calls &amp; AHT by LOB &nbsp;•&nbsp; 👤 Agent Report – calls, talk, wrap &amp; AHT per agent &nbsp;•&nbsp; 🏷️ Dispo Summary – call outcomes &nbsp;•&nbsp; 🧩 Agent x Dispo – outcomes of each agent &nbsp;•&nbsp; 📅 Date Wise – agent calls by date &nbsp;•&nbsp; ⏱️ Short Calls – very short calls with recording &nbsp;•&nbsp; 🎯 Answer 60/90s – % of calls answered within 60 / 90 sec (by LOB, Group, Date) &nbsp;•&nbsp; 📱 Customer (Mobile) – calls per customer number &nbsp;•&nbsp; 🔎 Call Details – list of unattended &amp; open calls &nbsp;•&nbsp; 📆 Month Wise – month-by-month comparison &nbsp;•&nbsp; ✅ Data Coverage – which days are loaded &nbsp;•&nbsp; Tip: use the Month filter to jump to any month</div><div class="clk"><b id="cd"></b><b id="ct" class="tm"></b></div></div>
+<a class="home" href="https://qualityanalystkcbpl-collab.github.io/call-quality/" title="Back to the Call Quality home page"><i>←</i> 🏠 Back to Home</a>
 </div>
 </div>
 <div class="card bar">
@@ -219,6 +236,10 @@ function xls(all){const x=FL(),wb=XLSX.utils.book_new(),save=tab;
  try{if(all){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(info),"Info");TABS.forEach((t,i)=>XLSX.utils.book_append_sheet(wb,sheet(build(i)),t[0].slice(0,31)))}
  else XLSX.utils.book_append_sheet(wb,sheet(cur||build(tab)),TABS[tab][0].slice(0,31));
  XLSX.writeFile(wb,`call_report_${all?"ALL":TABS[tab][0].replace(/\W+/g,"_")}_${x.f}_to_${x.t}.xlsx`)}catch(e){alert("Excel error: "+e.message)}}
+// header bar loop: text scrolls once -> live date & time shown for 15 sec -> text scrolls again -> ...
+{const mq=document.querySelector(".mq"),mi=mq.querySelector(".mqi"),cd=$("cd"),ct=$("ct");let iv;
+ const tick=()=>{const n=new Date();cd.textContent="📅 "+n.toLocaleDateString("en-GB",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});ct.textContent="🕒 "+n.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})};
+ mi.addEventListener("animationend",()=>{tick();mq.classList.add("ck");iv=setInterval(tick,1000);setTimeout(()=>{clearInterval(iv);mq.classList.remove("ck")},15000)})}
 // browser-tab icon: logo2.png, falls back to a built-in K icon if the file is missing
 {const im=new Image();im.onerror=()=>{$("fav").type="image/svg+xml";$("fav").href="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#g)"/><text x="24" y="33" text-anchor="middle" font-family="Arial" font-weight="800" font-size="24" fill="#fff">K</text></svg>')};im.src="logo2.png"}
 // back-to-top: flies in slowly from the top after scrolling down; on click it flies back up slowly while the page scrolls to the top
