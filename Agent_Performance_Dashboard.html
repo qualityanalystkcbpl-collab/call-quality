@@ -9,7 +9,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:linear-gradient(120deg,#0f172a,#1e1b4b 40%,#4c1d95 70%,#831843);background-size:200% 200%;animation:bg 25s ease infinite;background-attachment:fixed;color:#0f172a;padding:14px}
 @keyframes bg{50%{background-position:100% 50%}}@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #ffffffaa}50%{box-shadow:0 0 0 7px #ffffff00}}@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-h1{color:#fff;margin:4px 0 12px;font-size:21px}#st{color:#c4b5fd;font-size:12px;margin-left:8px}
+#st{display:inline-block;max-width:100%;word-break:break-word}h1{color:#fff;margin:4px 0 12px;font-size:21px}#st{color:#c4b5fd;font-size:12px;margin-left:8px}
 .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 10px 24px rgba(0,0,0,.2)}.card.t{border-top:5px solid var(--c)}.anim{animation:up .45s ease both}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.bar label{font-size:11px;font-weight:700;color:var(--m);display:flex;flex-direction:column;gap:3px}
 select,input,button{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--b);border-radius:8px}
@@ -46,10 +46,8 @@ th:first-child,td:first-child,td.l,th.l{text-align:left}th{position:sticky;top:0
 <div class="card t" id="tc"><div class="w" id="tb"></div></div>
 <script>
 const API="https://script.google.com/macros/s/AKfycbyElQPB8yXEqwuMgb33ZBjGYX7YLHSQPJGJCSbQLoJPQp33kwc5YhYf-O_LScq9QdVC/exec", READ_KEY="KALYAN", START="2026-12-01";
-const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Team (Mktg/FE)","🏢","#0891b2"],["Customer (Mobile)","📱","#db2777"],["Data Coverage","✅","#10b981"]];
+const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Customer (Mobile)","📱","#db2777"],["Data Coverage","✅","#10b981"]];
 const KC=["#2563eb","#7c3aed","#0d9488","#f59e0b","#ec4899","#ef4444","#10b981","#0891b2"],LOBS=["CATV","BB RENEWAL","BB TECH SUPPORT","BB OTHER"];
-// ===== MARKETING / FE: decided from the AGENT NAME - a separate word "MKT" or "FE" anywhere in the name (e.g. "Ravi Das MKT", "Anita FE", "Raj-FE") =====
-const teamOf=r=>{const w=String(r[4]).toUpperCase().split(/[^A-Z0-9]+/);return w.includes("MKT")||w.includes("MARKETING")?"Marketing":w.includes("FE")?"FE":"Other (no MKT/FE in name)"};
 let _t;const dq=()=>{clearTimeout(_t);_t=setTimeout(render,250)};
 let ANIM=true,tab=0,S=[],SH=[],LOG=[],CU=[],cuErr="",chart,cur;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -98,12 +96,7 @@ function build(t){
   return{h:["Time","LOB","Dir","Agent","Campaign","Dispo","Sec","Phone","Recording"],rows:L.map(r=>[r[0],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[9]?{v:r[9],d:`<a href="${esc(r[9])}" target=_blank>▶ play</a>`}:""]),lim:500,
    chart:bars(top,[{label:"Short calls ≤"+x.T+"s",data:top.map(k=>M[k].sh),backgroundColor:"#ef4444"}],1),note:L.length+" short calls"}}
 
- if(t==6){const TT=agg(ag,teamOf),TD=agg(ag,r=>teamOf(r)+"|"+r[3]),TC=agg(ag,r=>teamOf(r)+"|"+r[5]+"|"+r[3]),tn=Object.keys(TT).sort();
-  const ln=(a,p)=>[...p,a.calls,a.conn,P(a.conn,a.calls),T(a.conn?a.talk/a.conn:0),T(a.conn?a.wrap/a.conn:0),AV(a.talk,a.wrap,a.conn),a.sh,P(a.sh,a.conn,1)];
-  return{h:["Team","Campaign","Direction","Calls","Connected","Connect %","Talk avg","Wrap avg","AHT","Short","Short %"],
-   rows:[...tn.map(k=>ln(TT[k],[k,"— ALL CAMPAIGNS —","IN+OUT"])),...Object.keys(TD).sort().map(k=>{const[m,d]=k.split("|");return ln(TD[k],[m,"— ALL CAMPAIGNS —",d])}),...Object.keys(TC).sort().map(k=>{const[m,c,d]=k.split("|");return ln(TC[k],[m,c,d])})],
-   chart:bars(tn,[{label:"Inbound",data:tn.map(k=>TT[k].inb),backgroundColor:"#2563eb"},{label:"Outbound",data:tn.map(k=>TT[k].out),backgroundColor:"#f59e0b"}]),note:"Team = MKT / FE written in agent name. 'Other' = agents without MKT/FE in name"}}
- if(t==7){if(cuErr||!CU.length)return{h:["Info"],rows:[[cuErr?"Customer data not available: "+cuErr:"No customer rows yet – Python uploader must send b.customer (see Code.gs)"]]};
+ if(t==6){if(cuErr||!CU.length)return{h:["Info"],rows:[[cuErr?"Customer data not available: "+cuErr:"No customer rows yet – Python uploader must send b.customer (see Code.gs)"]]};
   const x=FL(),R=CU.filter(r=>r[0].slice(0,10)>=x.f&&r[0].slice(0,10)<=x.t&&(!x.l||r[2]==x.l)&&(!x.d||r[3]==x.d)&&(!x.q||String(r[4]).includes(x.q))),m={},dc={};
   R.forEach(r=>{const a=m[r[4]]=m[r[4]]||{c:0,n:0,i:0,o:0,d:new Set,l:"",dp:{}};a.c+=r[6];a.n+=r[7];r[3]=="INBOUND"?a.i+=r[6]:a.o+=r[6];a.d.add(r[0].slice(0,10));if(r[0].slice(0,10)>=a.l)a.l=r[0].slice(0,10);a.dp[r[5]]=(a.dp[r[5]]||0)+r[6];dc[r[5]]=(dc[r[5]]||0)+r[6]});
   const cs=Object.keys(dc).sort((a,b)=>dc[b]-dc[a]).slice(0,10),ks=Object.keys(m).sort((a,b)=>m[b].c-m[a].c),mx=Math.max(1,...ks.map(k=>m[k].c));
@@ -121,7 +114,7 @@ function render(a){
   ab=rows.filter(r=>r[4]=="(SYSTEM)"&&r[3]=="INBOUND").reduce((s,r)=>s+r[8],0),x=FL();
  const K=[["Agent calls",A.calls,""],["Inbound handled",A.inb,""],["Outbound dialed",A.out,""],["Connected",A.conn,""],["AHT (talk+wrap)",null,mmss((A.talk+A.wrap)/(A.conn||1))],["Inbound AHT",null,mmss((A.ti+A.wi)/(A.ci||1))],["Outbound AHT",null,mmss((A.to+A.wo)/(A.co||1))],
   ["Short calls ≤"+x.T+"s",A.sh," ("+(A.conn?(100*A.sh/A.conn).toFixed(1):0)+"%)"],["Inbound unattended",ab," ("+(A.inb+ab?(100*ab/(A.inb+ab)).toFixed(1):0)+"%)"],["Excluded bad timers",A.bad,""]];
- $("kp").className=tab==8?"h":"kpis";$("kp").innerHTML=K.map((k,i)=>`<div class=k style="--k:${KC[i%8]};animation-delay:${i*70}ms"><b>${k[1]===null?k[2]:""}</b><span>${k[0]}</span></div>`).join("");
+ $("kp").className=tab==7?"h":"kpis";$("kp").innerHTML=K.map((k,i)=>`<div class=k style="--k:${KC[i%8]};animation-delay:${i*70}ms"><b>${k[1]===null?k[2]:""}</b><span>${k[0]}</span></div>`).join("");
  [...$("kp").children].forEach((e,i)=>{if(K[i][1]!==null)cnt(e.firstChild,K[i][1],K[i][2])});
  if(chart){chart.destroy();chart=null}$("chc").className=B.chart?"card t anim":"h";if(B.chart)B.chart();
  const rs=B.lim?B.rows.slice(0,B.lim):B.rows,td=c=>c&&typeof c=="object"?`<td style="${c.s||""}" class="${c.c||""}">${c.d}</td>`:`<td>${esc(c)}</td>`;
