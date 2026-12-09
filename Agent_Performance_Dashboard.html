@@ -2,84 +2,112 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KCBPL | Call Report Analytics</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--m:#64748b;--b:#e2e8f0;--g:linear-gradient(135deg,#2563eb,#7c3aed,#d946ef)}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:linear-gradient(120deg,#0f172a,#1e1b4b 40%,#4c1d95 70%,#831843);background-attachment:fixed;color:#0f172a;padding:14px}
-h1{color:#fff;margin:4px 0 12px;font-size:21px}.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+:root{--c:#2563eb;--m:#64748b;--b:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:linear-gradient(120deg,#0f172a,#1e1b4b 40%,#4c1d95 70%,#831843);background-size:200% 200%;animation:bg 25s ease infinite;background-attachment:fixed;color:#0f172a;padding:14px}
+@keyframes bg{50%{background-position:100% 50%}}@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #ffffffaa}50%{box-shadow:0 0 0 7px #ffffff00}}@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+h1{color:#fff;margin:4px 0 12px;font-size:21px}#st{color:#c4b5fd;font-size:12px;margin-left:8px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 10px 24px rgba(0,0,0,.2)}.card.t{border-top:5px solid var(--c)}.anim{animation:up .45s ease both}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.bar label{font-size:11px;font-weight:700;color:var(--m);display:flex;flex-direction:column;gap:3px}
-select,input,button{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--b);border-radius:8px}button{background:var(--g);color:#fff;border:0;font-weight:700;cursor:pointer}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:#ffffff22;color:#fff}.tabs button.on{background:#fff;color:#4c1d95}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.k{background:#fff;border-radius:12px;padding:12px;border-top:4px solid #7c3aed}
-.k b{font-size:24px;display:block}.k span{font-size:11px;color:var(--m);font-weight:700}
+select,input,button{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--b);border-radius:8px}
+.go{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;border:0;font-weight:700;cursor:pointer}.xl{background:linear-gradient(135deg,#059669,#10b981);color:#fff;border:0;font-weight:700;cursor:pointer}.go:hover,.xl:hover{filter:brightness(1.1)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:#ffffff1f;color:#fff;border:0;border-left:5px solid var(--c);font-weight:700;padding:9px 14px;cursor:pointer;transition:.2s}
+.tabs button:hover{background:#ffffff40;transform:translateY(-2px)}.tabs button.on{background:var(--c);border-left-color:#fff;animation:pulse 1.8s infinite}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.k{background:#fff;border-radius:12px;padding:12px;border-top:5px solid var(--k);animation:up .5s both;transition:.2s}.k:hover{transform:translateY(-4px)}
+.k b{font-size:24px;display:block;color:var(--k)}.k span{font-size:11px;color:var(--m);font-weight:700}
 .w{overflow:auto;max-height:560px}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:6px 9px;border-bottom:1px solid var(--b);text-align:right;white-space:nowrap}
-th:first-child,td:first-child,th.l,td.l{text-align:left}th{position:sticky;top:0;background:#f1f5f9;font-weight:800}tr.t td{font-weight:800;background:#f8fafc}
-.bad{color:#dc2626;font-weight:700}.ok{color:#059669;font-weight:700}#st{color:#c4b5fd;font-size:12px;margin-left:8px}.h{display:none}
+th:first-child,td:first-child,td.l,th.l{text-align:left}th{position:sticky;top:0;background:var(--c);color:#fff;font-weight:800}tr:nth-child(even) td{background:#f8fafc}tr:hover td{background:#eef2ff!important}tr.tot td{font-weight:800;background:#e0e7ff!important}
+.r{color:#dc2626;font-weight:800}.o{color:#d97706;font-weight:800}.g{color:#059669;font-weight:800}.bw{display:flex;align-items:center;gap:6px;min-width:130px}.bw div{flex:1;background:#eef2f7;border-radius:6px;height:10px;overflow:hidden}
+.bf{height:100%;transform-origin:left;animation:grow .9s ease both}.bw span{font-weight:700;min-width:44px;text-align:right}.h{display:none}
 </style></head><body>
 <h1>📞 Call Report Analytics <span id="st">loading…</span></h1>
 <div class="card bar">
- <label>From<input type="date" id="f"></label><label>To<input type="date" id="t"></label>
- <label>LOB<select id="lob"><option value="">All</option><option>CATV</option><option>BB RENEWAL</option><option>BB TECH SUPPORT</option><option>BB OTHER</option></select></label>
- <label>Direction<select id="dir"><option value="">Inbound + Outbound</option><option>INBOUND</option><option>OUTBOUND</option></select></label>
- <label>Short call ≤<select id="thr"><option value="5">5 sec</option><option value="10" selected>10 sec</option><option value="15">15 sec</option><option value="20">20 sec</option><option value="30">30 sec</option></select></label>
- <label>Agent<input id="q" placeholder="search name"></label><button onclick="render()">Apply</button><button onclick="csv()">⬇ CSV</button>
+ <label>From<input type="date" id="f" onchange="render()"></label><label>To<input type="date" id="t" onchange="render()"></label>
+ <label>LOB<select id="lob" onchange="render()"><option value="">All</option><option>CATV</option><option>BB RENEWAL</option><option>BB TECH SUPPORT</option><option>BB OTHER</option></select></label>
+ <label>Direction<select id="dir" onchange="render()"><option value="">Inbound + Outbound</option><option>INBOUND</option><option>OUTBOUND</option></select></label>
+ <label>Short call ≤<select id="thr" onchange="render()"><option value="5">5 sec</option><option value="10" selected>10 sec</option><option value="15">15 sec</option><option value="20">20 sec</option><option value="30">30 sec</option></select></label>
+ <label>Agent<input id="q" placeholder="search name" oninput="render()"></label>
+ <button class="go" onclick="render()">🔄 Apply</button><button class="xl" onclick="xls(false)">⬇ Excel (this tab)</button><button class="xl" onclick="xls(true)">⬇ Excel (all reports)</button>
 </div>
 <div class="tabs" id="tabs"></div>
 <div id="kp" class="kpis"></div>
-<div class="card" id="chc"><div style="height:280px"><canvas id="ch"></canvas></div></div>
-<div class="card"><div class="w" id="tb"></div></div>
+<div class="card t" id="chc"><div style="height:290px"><canvas id="ch"></canvas></div></div>
+<div class="card t" id="tc"><div class="w" id="tb"></div></div>
 <script>
 const API="https://script.google.com/macros/s/AKfycbyElQPB8yXEqwuMgb33ZBjGYX7YLHSQPJGJCSbQLoJPQp33kwc5YhYf-O_LScq9QdVC/exec", READ_KEY="KALYAN", START="2026-12-01";
-const TABS=["Overview","Agent Report","Dispo Wise","Date Wise","Short Calls","Data Coverage"];
-let tab=0,S=[],SH=[],LOG=[],chart,last=[];
-const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-const mmss=s=>s?Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0"):"–",pc=(a,b)=>b?(100*a/b).toFixed(1)+"%":"–";
+const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Data Coverage","✅","#10b981"]];
+const KC=["#2563eb","#7c3aed","#0d9488","#f59e0b","#ec4899","#ef4444","#10b981","#0891b2"],LOBS=["CATV","BB RENEWAL","BB TECH SUPPORT","BB OTHER"];
+let tab=0,S=[],SH=[],LOG=[],chart,cur;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mmss=s=>s?Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0"):"–";
+const T=s=>s?{v:Math.round(s),d:mmss(s)}:{v:"",d:"–"};
+const P=(a,b,w)=>{if(!b)return{v:"",d:"–"};const p=100*a/b;return{v:+p.toFixed(1),d:p.toFixed(1)+"%",c:w?(p>=20?"r":p>=10?"o":"g"):""}};
+const HM=(n,mx,col)=>({v:n||"",d:n||"",s:n?`background:${col}${(25+Math.round(130*n/mx)).toString(16).padStart(2,"0")}`:""});
+const BAR=(p,col)=>({v:+p.toFixed(1),d:`<div class=bw><div><div class=bf style="width:${Math.min(p,100)}%;background:${col}"></div></div><span>${p.toFixed(1)}%</span></div>`});
+const raw=c=>c&&typeof c=="object"?(c.v!==undefined?c.v:String(c.d).replace(/<[^>]+>/g,"")):c;
 async function get(a,p={}){const u=new URL(API);Object.entries({action:a,key:READ_KEY,...p}).forEach(([k,v])=>u.searchParams.set(k,v));const r=await(await fetch(u)).json();if(!r.ok)throw new Error(r.error);return r}
 async function init(){
- $("tabs").innerHTML=TABS.map((t,i)=>`<button onclick="tab=${i};render()">${t}</button>`).join("");
- try{const y=new Date(Date.now()-864e5).toISOString().slice(0,10);$("f").value=START;$("t").value=y;
+ $("tabs").innerHTML=TABS.map((t,i)=>`<button style="--c:${t[2]}" onclick="tab=${i};render()">${t[1]} ${t[0]}</button>`).join("");
+ try{$("f").value=START;$("t").value=new Date(Date.now()-864e5).toISOString().slice(0,10);
   [S,SH,LOG]=(await Promise.all([get("summary",{from:START,to:"9"}),get("short",{from:START,to:"9"}),get("log")])).map(r=>r.rows);
   S.forEach(r=>{for(let i=8;i<18;i++)r[i]=+r[i]});SH.forEach(r=>r[7]=+r[7]);
   const ds=S.map(r=>r[0]).sort();if(ds.length)$("t").value=ds[ds.length-1];
-  $("st").textContent="Updated "+new Date().toLocaleTimeString()+" • "+S.length+" summary rows";render()}
+  render();$("st").textContent="Updated "+new Date().toLocaleTimeString()+" • "+S.length+" summary rows"}
  catch(e){$("st").textContent="⚠ "+e.message+" (check API URL / READ_KEY)"}}
-function flt(){const f=$("f").value,t=$("t").value,l=$("lob").value,d=$("dir").value,q=$("q").value.toLowerCase();
- return S.filter(r=>r[0]>=f&&r[0]<=t&&(!l||r[2]==l)&&(!d||r[3]==d)&&(!q||r[4].toLowerCase().includes(q)))}
-function agg(rows,keyf){const m={};rows.forEach(r=>{const k=keyf(r),a=m[k]=m[k]||{calls:0,conn:0,talk:0,wrap:0,bad:0,sh:0,inb:0,out:0};
- const T=+$("thr").value,i=[5,10,15,20,30].indexOf(T);a.calls+=r[8];a.conn+=r[9];a.talk+=r[10];a.wrap+=r[11];a.bad+=r[12];
- for(let j=0;j<=i;j++)a.sh+=r[13+j];if(r[3]=="INBOUND")a.inb+=r[8];else a.out+=r[8]});return m}
-function table(h,rows,tot){last=[h,...rows];$("tb").innerHTML="<table><tr>"+h.map(x=>`<th>${esc(x)}</th>`).join("")+"</tr>"+rows.map(r=>"<tr>"+r.map(c=>`<td>${c}</td>`).join("")+"</tr>").join("")+(tot?"<tr class=t>"+tot.map(c=>`<td>${c}</td>`).join("")+"</tr>":"")+"</table>"}
-function draw(labels,sets,type="bar"){if(chart)chart.destroy();chart=new Chart($("ch"),{type,data:{labels,datasets:sets},options:{responsive:true,maintainAspectRatio:false,scales:{x:{stacked:type=="bar"},y:{stacked:type=="bar",beginAtZero:true}}}})}
+const FL=()=>({f:$("f").value,t:$("t").value,l:$("lob").value,d:$("dir").value,q:$("q").value.toLowerCase(),T:+$("thr").value});
+function flt(){const x=FL();return S.filter(r=>r[0]>=x.f&&r[0]<=x.t&&(!x.l||r[2]==x.l)&&(!x.d||r[3]==x.d)&&(!x.q||r[4].toLowerCase().includes(x.q)))}
+function agg(rows,kf){const m={},i=[5,10,15,20,30].indexOf(FL().T);rows.forEach(r=>{const k=kf(r),a=m[k]=m[k]||{calls:0,conn:0,talk:0,wrap:0,bad:0,sh:0,inb:0,out:0};
+ a.calls+=r[8];a.conn+=r[9];a.talk+=r[10];a.wrap+=r[11];a.bad+=r[12];for(let j=0;j<=i;j++)a.sh+=r[13+j];if(r[3]=="INBOUND")a.inb+=r[8];else a.out+=r[8]});return m}
+const bars=(lb,sets,h)=>()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:lb,datasets:sets},options:{indexAxis:h?"y":"x",responsive:true,maintainAspectRatio:false,animation:{duration:900},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true}}}})};
+function build(t){
+ const rows=flt(),ag=rows.filter(r=>r[4]!="(SYSTEM)"),col=TABS[t][2],A=agg(ag,()=>"x").x||{calls:0,conn:0,talk:0,sh:0,bad:0,inb:0,out:0};
+ if(t==0){const D=agg(ag,r=>r[0]),ds=Object.keys(D).sort(),L=agg(ag,r=>r[2]+"|"+r[3]);
+  return{h:["LOB","Direction","Calls","Connected","AHT","Short","Short %"],rows:Object.keys(L).sort().map(k=>{const a=L[k],[l,d]=k.split("|");return[l,d,a.calls,a.conn,T(a.conn?a.talk/a.conn:0),a.sh,P(a.sh,a.conn,1)]}),
+   chart:bars(ds,[{label:"Inbound",data:ds.map(d=>D[d].inb),backgroundColor:"#2563eb"},{label:"Outbound",data:ds.map(d=>D[d].out),backgroundColor:"#f59e0b"}])}}
+ if(t==1){const M=agg(ag,r=>r[4]+"|"+r[2]),ks=Object.keys(M).sort((a,b)=>M[b].calls-M[a].calls),top=ks.slice(0,15),mx=Math.max(1,...ks.map(k=>M[k].calls));
+  return{h:["Agent","LOB","Inbound","Outbound","Total","Connected","AHT","Avg wrap","Short","Short %"],rows:ks.map(k=>{const a=M[k],[n,l]=k.split("|");return[n,l,a.inb,a.out,HM(a.calls,mx,col),a.conn,T(a.conn?a.talk/a.conn:0),T(a.conn?a.wrap/a.conn:0),a.sh,P(a.sh,a.conn,1)]}),
+   chart:bars(top.map(k=>k.split("|")[0]),[{label:"Inbound",data:top.map(k=>M[k].inb),backgroundColor:"#2563eb"},{label:"Outbound",data:top.map(k=>M[k].out),backgroundColor:"#f59e0b"}],1)}}
+ if(t==2){const m={},tot=rows.reduce((s,r)=>s+r[8],0);rows.forEach(r=>{const a=m[r[6]]=m[r[6]]||{n:r[7],c:0,i:0,o:0,conn:0,talk:0,l:{}};a.c+=r[8];a.conn+=r[9];a.talk+=r[10];r[3]=="INBOUND"?a.i+=r[8]:a.o+=r[8];a.l[r[2]]=(a.l[r[2]]||0)+r[8]});
+  const ks=Object.keys(m).sort((a,b)=>m[b].c-m[a].c),top=ks.slice(0,12);
+  return{h:["Dispo","Dispo name","Calls","Share","Inbound","Outbound",...LOBS,"AHT"],rows:ks.map((k,i)=>{const a=m[k];return[k,a.n||"",a.c,BAR(100*a.c/(tot||1),KC[i%8]),a.i,a.o,...LOBS.map(l=>a.l[l]||""),T(a.conn?a.talk/a.conn:0)]}),
+   tot:["TOTAL","",tot,"",rows.filter(r=>r[3]=="INBOUND").reduce((s,r)=>s+r[8],0),rows.filter(r=>r[3]=="OUTBOUND").reduce((s,r)=>s+r[8],0),...LOBS.map(l=>rows.filter(r=>r[2]==l).reduce((s,r)=>s+r[8],0)),""],
+   chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:top.map(k=>k+(m[k].n?" – "+m[k].n:"")),datasets:[{label:"Calls",data:top.map(k=>m[k].c),backgroundColor:top.map((k,i)=>KC[i%8])}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,animation:{duration:900},plugins:{legend:{display:false},title:{display:true,text:"Top 12 dispositions (all calls incl. system/abandon)"}}}})},note:"Dispo Summary counts all calls, including auto-dialer/abandoned"}}
+ if(t==3){const c={},nm={},m={};ag.forEach(r=>{c[r[6]]=(c[r[6]]||0)+r[8];nm[r[6]]=r[7];const k=r[4]+"|"+r[2];(m[k]=m[k]||{})[r[6]]=(m[k][r[6]]||0)+r[8]});
+  const cs=Object.keys(c).sort((a,b)=>c[b]-c[a]),mx=Math.max(1,...Object.values(m).flatMap(o=>Object.values(o)));
+  return{h:["Agent","LOB",...cs.map(x=>x+(nm[x]?" ("+nm[x]+")":"")),"Total"],rows:Object.keys(m).sort().map(k=>{const[n,l]=k.split("|");return[n,l,...cs.map(x=>HM(m[k][x]||0,mx,col)),cs.reduce((s,x)=>s+(m[k][x]||0),0)]}),tot:["TOTAL","",...cs.map(x=>c[x]),A.calls]}}
+ if(t==4){const ds=[...new Set(ag.map(r=>r[0]))].sort(),m={};ag.forEach(r=>{const k=r[4]+"|"+r[2];(m[k]=m[k]||{})[r[0]]=(m[k][r[0]]||0)+r[8]});const D=agg(ag,r=>r[0]),mx=Math.max(1,...Object.values(m).flatMap(o=>Object.values(o)));
+  return{h:["Agent","LOB",...ds.map(d=>d.slice(5)),"Total"],rows:Object.keys(m).sort().map(k=>{const[n,l]=k.split("|");return[n,l,...ds.map(d=>HM(m[k][d]||0,mx,col)),Object.values(m[k]).reduce((a,b)=>a+b,0)]}),tot:["TOTAL","",...ds.map(d=>D[d].calls),A.calls],
+   chart:()=>{chart=new Chart($("ch"),{type:"line",data:{labels:ds,datasets:[{label:"Calls",data:ds.map(d=>D[d].calls),borderColor:col,backgroundColor:col+"33",fill:true,tension:.3,pointRadius:5}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:900}}})}}}
+ if(t==5){const x=FL(),L=SH.filter(r=>r[0].slice(0,10)>=x.f&&r[0].slice(0,10)<=x.t&&(!x.l||r[2]==x.l)&&(!x.d||r[3]==x.d)&&(!x.q||r[4].toLowerCase().includes(x.q))&&r[7]<=x.T).sort((a,b)=>a[0]<b[0]?1:-1);
+  const M=agg(ag,r=>r[4]),top=Object.keys(M).sort((a,b)=>M[b].sh-M[a].sh).slice(0,15);
+  return{h:["Time","LOB","Dir","Agent","Campaign","Dispo","Sec","Phone","Recording"],rows:L.map(r=>[r[0],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[9]?{v:r[9],d:`<a href="${esc(r[9])}" target=_blank>▶ play</a>`}:""]),lim:500,
+   chart:bars(top,[{label:"Short calls ≤"+x.T+"s",data:top.map(k=>M[k].sh),backgroundColor:"#ef4444"}],1),note:L.length+" short calls"}}
+ const have={};LOG.forEach(r=>have[r[1]+"|"+String(r[0]).slice(0,10)]=r);const ds=[];
+ for(let d=new Date(START);d<=new Date(Date.now()-864e5);d.setDate(d.getDate()+1))ds.push(d.toISOString().slice(0,10));
+ return{h:["Date","CATV","BB"],rows:ds.map(d=>[d,...["CATV","BB"].map(s=>{const r=have[s+"|"+d];return r?{v:`OK ${r[3]}/${r[2]}`,d:`<span class=${r[2]==r[3]?"g":"r"}>✔ ${r[3]}/${r[2]} rows</span>`}:{v:"MISSING",d:'<span class=r>✖ missing</span>'}})])}}
+function cnt(el,to,suf){const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/700);el.textContent=Math.round(to*p).toLocaleString("en-IN")+suf;if(p<1)requestAnimationFrame(f)})(t0)}
 function render(){
- [...$("tabs").children].forEach((b,i)=>b.className=i==tab?"on":"");
- const rows=flt(),ag=rows.filter(r=>r[4]!="(SYSTEM)"),sys=rows.filter(r=>r[4]=="(SYSTEM)"),A=agg(ag,()=>"x").x||{calls:0,conn:0,talk:0,sh:0,bad:0};
- const ab=sys.filter(r=>r[3]=="INBOUND").reduce((t,r)=>t+r[8],0),off=A.inb+ab;
- const K=[["Agent calls",A.calls],["Inbound handled",A.inb],["Outbound dialed",A.out],["Connected",A.conn],["Avg handling time",mmss(A.conn?A.talk/A.conn:0)],
-  [`Short calls ≤${$("thr").value}s`,A.sh+" ("+pc(A.sh,A.conn)+")"],["Inbound unattended",ab+" ("+pc(ab,off)+")"],["Excluded bad timers",A.bad]];
- $("kp").innerHTML=K.map(([a,b])=>`<div class=k><b>${b}</b><span>${a}</span></div>`).join("");
- $("kp").className=tab==5?"h":"kpis";$("chc").className=tab==0||tab==3?"card":"h";
- if(tab==0){const D=agg(ag,r=>r[0]),ds=Object.keys(D).sort();
-  draw(ds,[{label:"Inbound",data:ds.map(d=>D[d].inb),backgroundColor:"#2563eb"},{label:"Outbound",data:ds.map(d=>D[d].out),backgroundColor:"#f59e0b"}]);
-  const L=agg(rows.filter(r=>r[4]!="(SYSTEM)"),r=>r[2]+"|"+r[3]);
-  table(["LOB","Direction","Calls","Connected","AHT","Short","Short %"],Object.keys(L).sort().map(k=>{const a=L[k],[l,d]=k.split("|");return[l,d,a.calls,a.conn,mmss(a.conn?a.talk/a.conn:0),a.sh,pc(a.sh,a.conn)]}))}
- if(tab==1){const M=agg(ag,r=>r[4]+"|"+r[2]);table(["Agent","LOB","Inbound","Outbound","Total","Connected","AHT","Avg wrap","Short","Short %"],
-  Object.keys(M).sort((a,b)=>M[b].calls-M[a].calls).map(k=>{const a=M[k],[n,l]=k.split("|");return[n,l,a.inb,a.out,a.calls,a.conn,mmss(a.conn?a.talk/a.conn:0),mmss(a.conn?a.wrap/a.conn:0),a.sh,pc(a.sh,a.conn)]}))}
- if(tab==2){const nm={},cols={};ag.forEach(r=>{cols[r[6]]=(cols[r[6]]||0)+r[8];nm[r[6]]=r[7]});const cs=Object.keys(cols).sort((a,b)=>cols[b]-cols[a]),m={};
-  ag.forEach(r=>{const k=r[4]+"|"+r[2];(m[k]=m[k]||{})[r[6]]=(m[k][r[6]]||0)+r[8]});
-  table(["Agent","LOB",...cs.map(c=>c+(nm[c]?" ("+nm[c]+")":"")),"Total"],Object.keys(m).sort().map(k=>{const [n,l]=k.split("|");return[n,l,...cs.map(c=>m[k][c]||""),cs.reduce((t,c)=>t+(m[k][c]||0),0)]}),
-  ["TOTAL","",...cs.map(c=>cols[c]),A.calls])}
- if(tab==3){const ds=[...new Set(ag.map(r=>r[0]))].sort(),m={};ag.forEach(r=>{const k=r[4]+"|"+r[2];(m[k]=m[k]||{})[r[0]]=(m[k][r[0]]||0)+r[8]});
-  const D=agg(ag,r=>r[0]);draw(ds,[{label:"Calls",data:ds.map(d=>D[d].calls),borderColor:"#7c3aed",tension:.3}],"line");
-  table(["Agent","LOB",...ds.map(d=>d.slice(5)),"Total"],Object.keys(m).sort().map(k=>{const [n,l]=k.split("|");return[n,l,...ds.map(d=>m[k][d]||""),Object.values(m[k]).reduce((a,b)=>a+b,0)]}),["TOTAL","",...ds.map(d=>D[d].calls),A.calls])}
- if(tab==4){const f=$("f").value,t=$("t").value,l=$("lob").value,d=$("dir").value,q=$("q").value.toLowerCase(),T=+$("thr").value;
-  const x=SH.filter(r=>r[0].slice(0,10)>=f&&r[0].slice(0,10)<=t&&(!l||r[2]==l)&&(!d||r[3]==d)&&(!q||r[4].toLowerCase().includes(q))&&r[7]<=T).sort((a,b)=>a[0]<b[0]?1:-1);
-  table(["Time","LOB","Dir","Agent","Campaign","Dispo","Sec","Phone","Recording"],x.slice(0,500).map(r=>[r[0],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[9]?`<a href="${esc(r[9])}" target=_blank>▶ play</a>`:""]));
-  $("st").textContent=x.length+" short calls (showing "+Math.min(x.length,500)+"; CSV exports shown rows)"}
- if(tab==5){const have={};LOG.forEach(r=>{have[r[1]+"|"+String(r[0]).slice(0,10)]=r});const ds=[];
-  for(let d=new Date(START);d<=new Date(Date.now()-864e5);d.setDate(d.getDate()+1))ds.push(d.toISOString().slice(0,10));
-  table(["Date","CATV","BB"],ds.map(d=>[d,...["CATV","BB"].map(s=>{const r=have[s+"|"+d];return r?`<span class=${r[2]==r[3]?"ok":"bad"}>✔ ${r[3]}/${r[2]} rows</span>`:'<span class=bad>✖ missing</span>'})]))}
-}
-function csv(){const t=last.map(r=>r.map(c=>'"'+String(c).replace(/<[^>]+>/g,"").replace(/"/g,'""')+'"').join(",")).join("\n");
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"}));a.download="call_report.csv";a.click()}
+ if(!S.length&&!LOG.length)return;
+ [...$("tabs").children].forEach((b,i)=>b.className=i==tab?"on":"");document.documentElement.style.setProperty("--c",TABS[tab][2]);
+ const B=cur=build(tab),rows=flt(),ag=rows.filter(r=>r[4]!="(SYSTEM)"),A=agg(ag,()=>"x").x||{calls:0,conn:0,talk:0,sh:0,bad:0,inb:0,out:0},
+  ab=rows.filter(r=>r[4]=="(SYSTEM)"&&r[3]=="INBOUND").reduce((s,r)=>s+r[8],0),x=FL();
+ const K=[["Agent calls",A.calls,""],["Inbound handled",A.inb,""],["Outbound dialed",A.out,""],["Connected",A.conn,""],["Avg handling time",null,mmss(A.conn?A.talk/A.conn:0)],
+  ["Short calls ≤"+x.T+"s",A.sh," ("+(A.conn?(100*A.sh/A.conn).toFixed(1):0)+"%)"],["Inbound unattended",ab," ("+(A.inb+ab?(100*ab/(A.inb+ab)).toFixed(1):0)+"%)"],["Excluded bad timers",A.bad,""]];
+ $("kp").className=tab==6?"h":"kpis";$("kp").innerHTML=K.map((k,i)=>`<div class=k style="--k:${KC[i]};animation-delay:${i*70}ms"><b>${k[1]===null?k[2]:""}</b><span>${k[0]}</span></div>`).join("");
+ [...$("kp").children].forEach((e,i)=>{if(K[i][1]!==null)cnt(e.firstChild,K[i][1],K[i][2])});
+ if(chart){chart.destroy();chart=null}$("chc").className=B.chart?"card t anim":"h";if(B.chart)B.chart();
+ const rs=B.lim?B.rows.slice(0,B.lim):B.rows,td=c=>c&&typeof c=="object"?`<td style="${c.s||""}" class="${c.c||""}">${c.d}</td>`:`<td>${esc(c)}</td>`;
+ $("tb").innerHTML="<table><tr>"+B.h.map(h=>`<th>${esc(h)}</th>`).join("")+"</tr>"+rs.map(r=>"<tr>"+r.map(td).join("")+"</tr>").join("")+(B.tot?'<tr class=tot>'+B.tot.map(td).join("")+"</tr>":"")+"</table>";
+ $("tc").className="card t anim";if(B.note)$("st").textContent=B.note+(B.lim&&B.rows.length>B.lim?" (screen shows "+B.lim+", Excel has all)":"")}
+function sheet(B){const a=[B.h,...B.rows.map(r=>r.map(raw))];if(B.tot)a.push(B.tot.map(raw));const w=XLSX.utils.aoa_to_sheet(a);
+ w["!cols"]=B.h.map((_,i)=>({wch:Math.min(42,Math.max(String(B.h[i]).length,...a.slice(1,80).map(r=>String(r[i]==null?"":r[i]).length))+2)}));w["!freeze"]={ySplit:1};return w}
+function xls(all){const x=FL(),wb=XLSX.utils.book_new(),save=tab;
+ const info=[["KCBPL Call Report"],["From",x.f],["To",x.t],["LOB",x.l||"All"],["Direction",x.d||"All"],["Short call ≤ (sec)",x.T],["Agent filter",x.q||"-"],["Generated",new Date().toLocaleString()]];
+ try{if(all){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(info),"Info");TABS.forEach((t,i)=>XLSX.utils.book_append_sheet(wb,sheet(build(i)),t[0].slice(0,31)))}
+ else XLSX.utils.book_append_sheet(wb,sheet(cur||build(tab)),TABS[tab][0].slice(0,31));
+ XLSX.writeFile(wb,`call_report_${all?"ALL":TABS[tab][0].replace(/\W+/g,"_")}_${x.f}_to_${x.t}.xlsx`)}catch(e){alert("Excel error: "+e.message)}}
 init();
 </script></body></html>
