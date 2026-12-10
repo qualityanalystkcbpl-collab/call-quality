@@ -96,6 +96,15 @@ h1,.bar{animation:drop .7s cubic-bezier(.22,.61,.36,1) both}.bar{animation-delay
 .mqi .wn{display:inline-block;color:#fff;background:#dc2626;border-radius:6px;padding:2px 10px;font-weight:800;animation:wnb 1.2s ease-in-out infinite}
 .mqi .okd{color:#86efac;font-weight:800}.mqi .dt{color:#fde68a;font-weight:800}
 @keyframes wnb{50%{background:#f97316;box-shadow:0 0 10px #f97316}}
+/* blinking highlight: "≤60s % of calls" and "≤90s % of calls" (cards + table headings) */
+.k.bl{position:relative}
+.k.bl::after{content:"";position:absolute;inset:-3px;border:3px solid #ef4444;border-radius:16px;pointer-events:none;animation:blr 1s ease-in-out infinite}
+.k.bl span{animation:blt 1s ease-in-out infinite;font-weight:800}
+.k.bl b{animation:blt 1s ease-in-out infinite}
+th.bl{animation:blh 1s ease-in-out infinite}
+@keyframes blr{0%,100%{opacity:1;box-shadow:0 0 14px 2px #ef4444aa}50%{opacity:.15;box-shadow:none}}
+@keyframes blt{50%{color:#ef4444}}
+@keyframes blh{50%{background:#ef4444;color:#fff}}
 </style></head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
 <div id="ld"><div class="sp"></div><p>Loading call data</p></div>
@@ -259,12 +268,13 @@ const DESC=[["SLA ≤60s %","% of answered calls picked up within 60 seconds"],[
 const CL={"Inbound unattended":"UNATTENDED","Excluded bad timers":"OPEN_CALL"};
 function goD(t){$("dty").value=t;$("ts").value="";tab=10;go(1)}
 const DS=l=>{const d=DESC.find(x=>l===x[0]||l.startsWith(x[0]));return d?d[1]+(CL[l]&&tab!=10?" ▸ Click this card for the full call list":""):""};
+const BL=l=>/^≤(60|90)s % of calls$/.test(l);   // these two headings blink so they catch the eye
 const NF=new Intl.NumberFormat("en-IN");
 function cnt(el,to,suf){if(!ANIM){el.textContent=NF.format(to)+suf;return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);el.textContent=NF.format(Math.round(to*e))+suf;if(p<1)requestAnimationFrame(f)})(t0)}
 // table with in-table search (searches every row of the current tab, not only the rows on screen)
 function drawT(){const B=cur,qq=$("ts").value.trim().toLowerCase(),all=qq?B.rows.filter(r=>r.map(raw).join(" ").toLowerCase().includes(qq)):B.rows,rs=B.lim?all.slice(0,B.lim):all,
  td=c=>c&&typeof c==="object"?`<td style="${c.s||""}" class="${c.c||""}">${c.d}</td>`:`<td>${esc(c)}</td>`;
- $("tb").innerHTML="<table><tr>"+B.h.map(h=>`<th>${esc(h)}</th>`).join("")+"</tr>"+(rs.length?rs.map(r=>"<tr>"+r.map(td).join("")+"</tr>").join(""):`<tr><td class=l colspan=${B.h.length}>No rows match "${esc(qq)}"</td></tr>`)+(B.tot&&!qq?'<tr class=tot>'+B.tot.map(td).join("")+"</tr>":"")+"</table>";
+ $("tb").innerHTML="<table><tr>"+B.h.map(h=>`<th${BL(h)?' class="bl"':""}>${esc(h)}</th>`).join("")+"</tr>"+(rs.length?rs.map(r=>"<tr>"+r.map(td).join("")+"</tr>").join(""):`<tr><td class=l colspan=${B.h.length}>No rows match "${esc(qq)}"</td></tr>`)+(B.tot&&!qq?'<tr class=tot>'+B.tot.map(td).join("")+"</tr>":"")+"</table>";
  $("tn").textContent=qq?all.length+" of "+B.rows.length+" rows match":""}
 function dts(){clearTimeout(window._ts);window._ts=setTimeout(()=>{$("tc").classList.remove("fade");drawT()},200)}
 function clr(){$("ts").value="";dts()}
@@ -287,7 +297,7 @@ function render(a){
  kp.className=tab==12?"h":"kpis";
  // 2) then start every animation together on a clean frame
  const paint=()=>{if(id!==RID)return;
-  kp.innerHTML=K.map((k,i)=>`<div class=k style="--k:${KC[i%8]};animation-delay:${i*110}ms${CL[k[0]]&&tab!=10?";cursor:pointer":""}"${CL[k[0]]&&tab!=10?` onclick="goD('${CL[k[0]]}')"`:""}><b>${k[1]===null?k[2]:""}</b><span>${k[0]}</span><small>${DS(k[0])}</small></div>`).join("");
+  kp.innerHTML=K.map((k,i)=>`<div class="k${BL(k[0])?" bl":""}" style="--k:${KC[i%8]};animation-delay:${i*110}ms${CL[k[0]]&&tab!=10?";cursor:pointer":""}"${CL[k[0]]&&tab!=10?` onclick="goD('${CL[k[0]]}')"`:""}><b>${k[1]===null?k[2]:""}</b><span>${k[0]}</span><small>${DS(k[0])}</small></div>`).join("");
   [...kp.children].forEach((e,i)=>{if(K[i][1]!==null)cnt(e.firstChild,K[i][1],K[i][2])});
   cc.className=B.chart?"card t"+(ANIM?" fade":""):"h";tc.className="card t"+(ANIM?" fade":"");
   if(B.chart)B.chart()};
