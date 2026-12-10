@@ -72,13 +72,31 @@ h1,.bar{animation:drop .7s cubic-bezier(.22,.61,.36,1) both}.bar{animation-delay
 #ld.off{opacity:0;visibility:hidden}#ld p{margin:0;color:#fff;font-weight:700;letter-spacing:.3px}#ld p:after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.4s steps(1) infinite}
 .na .k,.na .bf,.na .anim,.na .fade{animation:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* ===== compact 2-row header: row 1 = logo, title, notice bar, home button | row 2 = LOB tabs ===== */
+#top{padding:8px 16px 8px}
+#top .hd{flex-wrap:nowrap;gap:14px;margin:0 0 8px;align-items:center}
+#top .tt{flex:0 1 auto;min-width:0}
+#top .brand{font-size:10px;letter-spacing:3px;margin:0 0 1px;line-height:1}
+#top .hd h1{font-size:18px;line-height:1.15;margin:0;white-space:nowrap}
+#top .sub{display:block;margin-top:2px;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.2}
+#top .sub #st{display:inline;margin:0;font-size:11px;word-break:normal}
+#lgw{flex:none}#lgw img,#lgw svg{height:46px!important;width:auto}
+#top .hd .mq{flex:1 1 auto;min-width:170px;margin:0;padding:0;height:36px;min-height:0;display:flex;align-items:center;border-radius:12px;background:linear-gradient(90deg,#ffffff1c,#ffffff0a);border:1px solid #ffffff26}
+#top .mq .mqi{flex:none;font-size:12.5px}
+#top .mq .clk{flex:1;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden}
+#top .clk .tm{margin-left:14px}
+.home{flex:none;padding:9px 14px;font-size:12px;border-radius:10px}
+.lobt{margin:0;gap:6px;align-items:center}
+.lobt b{font-size:10px;margin-right:2px}
+.lobt button{padding:5px 14px;font-size:12px;border-bottom-width:2px}
+@media(max-width:1000px){#top .hd{flex-wrap:wrap}#top .hd .mq{order:5;flex:1 1 100%}}
 </style></head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
 <div id="ld"><div class="sp"></div><p>Loading call data</p></div>
 <div id="top">
 <div class="hd">
  <div id="lgw"><svg viewBox="0 0 48 48" width="48" height="48" aria-label="KCBPL logo"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lgg)"/><text x="24" y="33" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="24" fill="#fff">K</text></svg></div>
- <div><div class="brand">KCBPL</div><h1>📞 Call Report Analytics <span id="st"><i class="mini"></i>loading…</span></h1></div>
+ <div class="tt"><div class="brand">KCBPL</div><h1>📞 Call Report Analytics</h1><div class="sub"><span id="st"><i class="mini"></i>loading…</span></div></div>
 <div class="mq"><div class="mqi">🔔 This report is auto-updated regularly at 10 AM, and the previous day's report is always available.</div><div class="clk"><b id="cd"></b><b id="ct" class="tm"></b></div></div>
 <a class="home" href="https://qualityanalystkcbpl-collab.github.io/call-quality/" title="Back to the Call Quality home page"><i>←</i> 🏠 Back to Home</a>
 </div>
@@ -153,7 +171,7 @@ async function init(){
   const am=allMonths(),m=am[am.length-1];   // default = current month (others, or "All months", can be picked from the Month filter)
   await ensure([m],["summary","sla"]);$("mo").value=m;$("f").value=m+"-01";
   const ds=S.map(r=>r[0]).sort();$("t").value=ds.length?ds[ds.length-1]:mEnd(m);
-  render(1);$("st").textContent=S.length?"Updated "+new Date().toLocaleTimeString()+" • "+mLab(m)+" loaded ("+S.length+" rows) – pick another month to load it":"No data yet for "+mLab(m)+" – pick another month from the Month filter"}
+  render(1);$("st").textContent=S.length?"Updated "+new Date().toLocaleTimeString()+" • "+mLab(m)+" • "+S.length+" rows":"No data yet for "+mLab(m)+" – pick another month"}
  catch(e){$("st").textContent="⚠ "+e.message+" (check API URL / READ_KEY)"}finally{$("ld").classList.add("off")}}
 const FL=()=>({f:$("f").value,t:$("t").value,l:$("lob").value,d:$("dir").value,q:$("q").value.toLowerCase(),T:+$("thr").value});
 function flt(){const x=FL();return S.filter(r=>r[0]>=x.f&&r[0]<=x.t&&(!x.l||r[2]==x.l)&&(!x.d||r[3]==x.d)&&(!x.q||r[4].toLowerCase().includes(x.q)))}
