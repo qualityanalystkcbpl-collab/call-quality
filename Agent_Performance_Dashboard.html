@@ -44,7 +44,7 @@ select,input,button{font:inherit;font-size:13px;padding:6px 8px;border:1px solid
 #lgw{display:flex;align-items:center;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
 .mq{overflow:hidden;white-space:nowrap;background:#ffffff14;border:1px solid #ffffff22;border-radius:10px;margin-bottom:12px;padding:8px 0}
 .mq{min-height:36px}
-.mqi{display:inline-block;padding-left:100%;animation:mq 70s linear 1;color:#e9d5ff;font-size:12.5px;font-weight:600}.mq:hover .mqi{animation-play-state:paused}
+.mqi{display:inline-block;padding-left:100%;animation:mq 28s linear 1;color:#e9d5ff;font-size:12.5px;font-weight:600}.mq:hover .mqi{animation-play-state:paused}
 .clk{display:none;text-align:center;font-size:15px;line-height:20px;letter-spacing:.5px}
 .mq.ck .mqi{display:none}.mq.ck .clk{display:block;animation:clkin .8s cubic-bezier(.34,1.56,.64,1) both}
 .clk b{font-weight:800;background:linear-gradient(90deg,#fbbf24,#f472b6,#a78bfa,#38bdf8,#4ade80,#fbbf24);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:clkc 3s linear infinite}
@@ -79,7 +79,7 @@ h1,.bar{animation:drop .7s cubic-bezier(.22,.61,.36,1) both}.bar{animation-delay
 <div class="hd">
  <div id="lgw"><svg viewBox="0 0 48 48" width="48" height="48" aria-label="KCBPL logo"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lgg)"/><text x="24" y="33" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="24" fill="#fff">K</text></svg></div>
  <div><div class="brand">KCBPL</div><h1>📞 Call Report Analytics <span id="st"><i class="mini"></i>loading…</span></h1></div>
-<div class="mq"><div class="mqi">📊 Overview – daily inbound / outbound calls &amp; AHT by LOB &nbsp;•&nbsp; 👤 Agent Report – calls, talk, wrap &amp; AHT per agent &nbsp;•&nbsp; 🏷️ Dispo Summary – call outcomes &nbsp;•&nbsp; 🧩 Agent x Dispo – outcomes of each agent &nbsp;•&nbsp; 📅 Date Wise – agent calls by date &nbsp;•&nbsp; ⏱️ Short Calls – very short calls with recording &nbsp;•&nbsp; 🎯 Answer 60/90s – % of calls answered within 60 / 90 sec (by LOB, Group, Date) &nbsp;•&nbsp; 📱 Customer (Mobile) – calls per customer number &nbsp;•&nbsp; 🔎 Call Details – list of unattended &amp; open calls &nbsp;•&nbsp; 📆 Month Wise – month-by-month comparison &nbsp;•&nbsp; ✅ Data Coverage – which days are loaded &nbsp;•&nbsp; Tip: use the Month filter to jump to any month</div><div class="clk"><b id="cd"></b><b id="ct" class="tm"></b></div></div>
+<div class="mq"><div class="mqi">🔔 This report is auto-updated regularly at 10 AM, and the previous day's report is always available.</div><div class="clk"><b id="cd"></b><b id="ct" class="tm"></b></div></div>
 <a class="home" href="https://qualityanalystkcbpl-collab.github.io/call-quality/" title="Back to the Call Quality home page"><i>←</i> 🏠 Back to Home</a>
 </div>
 <div class="lobt" id="lobt"></div>
@@ -173,7 +173,7 @@ function slaTab(mode){
  return{h:[...(mode==0?["LOB"]:mode==1?["Server","Group","LOB"]:["Date","LOB"]),"Total calls","Answered","Ans ≤60s","≤60s % of calls","≤60s % of answered","Ans ≤90s","≤90s % of calls","≤90s % of answered","Ans >90s"],
   rows:ks.map(k=>{const p=k.split("|");return L(m[k],mode==0?[k]:mode==1?[p[0],p[1],GL(p[0],p[1])]:p)}),tot:L(T,mode==0?["TOTAL"]:mode==1?["TOTAL","",""]:["TOTAL",""]),
   kpis:[["Total calls",T.t,""],["Answered",T.a,""],["Answered ≤60s",T.s,""],["≤60s % of calls",null,pc(T.s,T.t)],["≤60s % of answered",null,pc(T.s,T.a)],["Answered ≤90s",T.n,""],["≤90s % of calls",null,pc(T.n,T.t)],["≤90s % of answered",null,pc(T.n,T.a)]],
-  chart:()=>{chart=new Chart($("ch"),{type:mode==2?"line":"bar",data:{labels:lab,datasets:[ds("≤60s % of answered","s","#0891b2"),ds("≤90s % of answered","n","#7c3aed")]},options:{responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false,scales:{y:{min:0,max:100,title:{display:true,text:"% of answered calls"}}}}})},note:"This report is auto-updated regularly at 10 AM, and the previous day's report is always available."}}
+  chart:()=>{chart=new Chart($("ch"),{type:mode==2?"line":"bar",data:{labels:lab,datasets:[ds("≤60s % of answered","s","#0891b2"),ds("≤90s % of answered","n","#7c3aed")]},options:{responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false,scales:{y:{min:0,max:100,title:{display:true,text:"% of answered calls"}}}}})},}}
 function build(t){
  if(t>=6&&t<=8)return slaTab(t-6);
  const rows=flt(),ag=rows.filter(r=>r[4]!="(SYSTEM)"),col=TABS[t][2],A=agg(ag,()=>"x").x||{calls:0,conn:0,talk:0,sh:0,bad:0,inb:0,out:0,ci:0,co:0,ti:0,to:0,wi:0,wo:0};
