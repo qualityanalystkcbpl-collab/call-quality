@@ -93,6 +93,9 @@ h1,.bar{animation:drop .7s cubic-bezier(.22,.61,.36,1) both}.bar{animation-delay
 .hw{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px}.hw small{font-size:10px;line-height:1;color:#c4b5fd;font-weight:700;letter-spacing:.6px}
 .home .hb{display:flex;flex-direction:column;line-height:1.1;text-align:left}.home .hb b{font-size:12px;font-weight:800}.home .hb small{font-size:9.5px;font-weight:700;letter-spacing:.5px;opacity:.92;margin-top:2px}
 .home{padding:7px 14px}
+.mqi .wn{display:inline-block;color:#fff;background:#dc2626;border-radius:6px;padding:2px 10px;font-weight:800;animation:wnb 1.2s ease-in-out infinite}
+.mqi .okd{color:#86efac;font-weight:800}.mqi .dt{color:#fde68a;font-weight:800}
+@keyframes wnb{50%{background:#f97316;box-shadow:0 0 10px #f97316}}
 </style></head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
 <div id="ld"><div class="sp"></div><p>Loading call data</p></div>
@@ -170,7 +173,7 @@ async function init(){
  if(LOGO){const dl=$("lgw").innerHTML;$("lgw").innerHTML=`<img src="${esc(LOGO)}" alt="logo" style="height:48px;border-radius:10px">`;$("lgw").firstChild.onerror=()=>{$("lgw").innerHTML=dl}}
  $("tabs").innerHTML=TABS.map((t,i)=>`<button style="--c:${t[2]}" onclick="goT(${i})">${t[1]} ${t[0]}</button>`).join("");
  fillM();drawL();
- try{LOG=(await get("log")).rows;
+ try{LOG=(await get("log")).rows;lastInfo();
   const am=allMonths(),m=am[am.length-1];   // default = current month (others, or "All months", can be picked from the Month filter)
   await ensure([m],["summary","sla"]);$("mo").value=m;$("f").value=m+"-01";
   const ds=S.map(r=>r[0]).sort();$("t").value=ds.length?ds[ds.length-1]:mEnd(m);
@@ -297,6 +300,28 @@ async function xls(all){const x=FL(),wb=XLSX.utils.book_new(),save=tab;
  try{if(all){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(info),"Info");TABS.forEach((t,i)=>XLSX.utils.book_append_sheet(wb,sheet(build(i)),t[0].slice(0,31)))}
  else XLSX.utils.book_append_sheet(wb,sheet(cur||build(tab)),TABS[tab][0].slice(0,31));
  XLSX.writeFile(wb,`call_report_${all?"ALL":TABS[tab][0].replace(/\W+/g,"_")}_${x.f}_to_${x.t}.xlsx`)}catch(e){alert("Excel error: "+e.message)}}
+// ---- scrolling notice: last date available in the Google Sheet (+ missing-upload warning after 12 PM) ----
+const MQI=document.querySelector(".mqi"),NOTICE="🔔 This report is auto-updated regularly at 10 AM, and the previous day's report is always available.",SRV=["CATV","BB"];
+let LASTI=null;
+const fmtD=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"–";
+function updN(){
+ let t=NOTICE;
+ if(LASTI){
+  const mn=o=>o?SRV.map(k=>o[k]||"").sort()[0]:null,cm=mn(LASTI.call),sm=mn(LASTI.sla),y=new Date(Date.now()-864e5).toLocaleDateString("sv-SE"),late=[];
+  t+=` &nbsp;•&nbsp; 📂 Last data in Google Sheet → Call Report: <span class="dt">${cm?fmtD(cm):"not available"}</span> &nbsp;|&nbsp; Answer 60/90s: <span class="dt">${sm===null?"not available":sm?fmtD(sm):"not available"}</span>`;
+  if(new Date().getHours()>=12){
+   if(!cm||cm<y)late.push("Call Report");
+   if(sm!==null&&(!sm||sm<y))late.push("Answer 60/90s");
+   t+=late.length?` &nbsp;•&nbsp; <span class="wn">⚠ ${fmtD(y)} data is missing in ${late.join(" & ")} – the previous day's auto upload may have failed for some reason. Contact: Kalyan Sarkar</span>`:` &nbsp;•&nbsp; <span class="okd">✔ ${fmtD(y)} data is available</span>`}}
+ MQI.innerHTML=t;MQI.style.animationDuration=LASTI?"45s":"28s"}
+async function lastInfo(){
+ let c={},s={};
+ try{const r=await get("last");c=r.call||{};s=r.sla||{}}
+ catch(e){                                   // older Code.gs without the "last" action: work it out from what we have
+  LOG.forEach(r=>{const d=String(r[0]).slice(0,10);if(d>(c[r[1]]||""))c[r[1]]=d});
+  try{const r=await get("sladays");for(const k in r.days)s[k]=r.days[k].slice().sort().pop()||""}catch(e2){s=null}}
+ LASTI={call:c,sla:s};updN()}
+setInterval(updN,300000);   // re-check every 5 min (the 12 PM warning appears by itself)
 // header bar loop: text scrolls once -> live date & time shown for 15 sec -> text scrolls again -> ...
 {const mq=document.querySelector(".mq"),mi=mq.querySelector(".mqi"),cd=$("cd"),ct=$("ct");let iv;
  const tick=()=>{const n=new Date();cd.textContent="📅 "+n.toLocaleDateString("en-GB",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});ct.textContent="🕒 "+n.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})};
