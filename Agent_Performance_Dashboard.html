@@ -137,7 +137,7 @@ const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Di
 const ORD=[0,13,...TABS.map((_,i)=>i).filter(i=>i&&i!=13)];   // button order on screen (the tab numbers stay as they are)
 const LOBT=[["","🌐 All LOB"],["CATV","📺 CATV"],["BB RENEWAL","🔁 BB RENEWAL"],["BB TECH SUPPORT","🛠️ BB TECH SUPPORT"],["BB OTHER","📦 BB OTHER"]];
 function drawL(){$("lobt").innerHTML="<b>LOB</b>"+LOBT.map(l=>`<button class="${$("lob").value==l[0]?"on":""}" onclick="setL('${l[0]}')">${l[1]}</button>`).join("")}
-function setL(v){$("lob").value=v;drawL();render(1)}
+function setL(v){$("lob").value=v;drawL();if(v!="CATV"&&tab==13)tab=0;render(1)}   // "CATV Daily Summary" exists only inside the CATV LOB
 const KC=["#2563eb","#7c3aed","#0d9488","#f59e0b","#ec4899","#ef4444","#10b981","#0891b2"],LOBS=["CATV","BB RENEWAL","BB TECH SUPPORT","BB OTHER"];
 let _t;const dq=()=>{clearTimeout(_t);_t=setTimeout(render,250)};
 let RID=0,ANIM=true,tab=0,S=[],SH=[],LOG=[],CU=[],cuErr="",DE=[],deErr="",DLY=[],dyErr="",SL=[],slErr="",chart,cur;
@@ -299,7 +299,7 @@ function clr(){$("ts").value="";dts()}
 function render(a){
  ANIM=!!a;document.body.classList.toggle("na",!ANIM);const id=++RID;
  if(!S.length&&!LOG.length)return;
- [...$("tabs").children].forEach(b=>b.className=b.dataset.i==tab?"on":"");document.documentElement.style.setProperty("--c",TABS[tab][2]);
+ [...$("tabs").children].forEach(b=>{b.className=b.dataset.i==tab?"on":"";b.style.display=b.dataset.i==13&&$("lob").value!="CATV"?"none":""});document.documentElement.style.setProperty("--c",TABS[tab][2]);
  const B=cur=build(tab),rows=flt(),ag=rows.filter(r=>r[4]!="(SYSTEM)"),A=agg(ag,()=>"x").x||{calls:0,conn:0,talk:0,wrap:0,sh:0,bad:0,inb:0,out:0,ci:0,co:0,ti:0,to:0,wi:0,wo:0},
   ab=rows.filter(r=>r[4]=="(SYSTEM)"&&r[3]=="INBOUND").reduce((s,r)=>s+r[8],0),x=FL(),cc=$("chc"),tc=$("tc"),kp=$("kp");
  const dd=agg(ag,r=>r[0]),dk=Object.keys(dd).sort((a,b)=>dd[b].calls-dd[a].calls),
@@ -325,7 +325,7 @@ function sheet(B){const a=[B.h,...B.rows.map(r=>r.map(raw))];if(B.tot)a.push(B.t
 async function xls(all){const x=FL(),wb=XLSX.utils.book_new(),save=tab;
  try{if(all){await ensure(monthsBetween(x.f,x.t),["summary","sla","short","customer","detail","daily"]);await ensure(allMonths(),["summary","sla"])}}catch(e){alert("Load error: "+e.message);return}
  const info=[["KCBPL Call Report"],["From",x.f],["To",x.t],["LOB",x.l||"All"],["Direction",x.d||"All"],["Short call ≤ (sec)",x.T],["Agent filter",x.q||"-"],["Generated",new Date().toLocaleString()]];
- try{if(all){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(info),"Info");TABS.forEach((t,i)=>XLSX.utils.book_append_sheet(wb,sheet(build(i)),t[0].slice(0,31)))}
+ try{if(all){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(info),"Info");TABS.forEach((t,i)=>{if(i==13&&$("lob").value!="CATV")return;XLSX.utils.book_append_sheet(wb,sheet(build(i)),t[0].slice(0,31))})}
  else XLSX.utils.book_append_sheet(wb,sheet(cur||build(tab)),TABS[tab][0].slice(0,31));
  XLSX.writeFile(wb,`call_report_${all?"ALL":TABS[tab][0].replace(/\W+/g,"_")}_${x.f}_to_${x.t}.xlsx`)}catch(e){alert("Excel error: "+e.message)}}
 // ---- scrolling notice: last date available in the Google Sheet (+ missing-upload warning after 12 PM) ----
