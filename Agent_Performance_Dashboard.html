@@ -133,13 +133,14 @@ th.bl{animation:blh 1s ease-in-out infinite}
 <div class="card t" id="tc"><div class="ts"><input id="ts" type="search" placeholder="🔍 Search in this table (agent, dispo, date, phone ...)" oninput="dts()"><button class="go" onclick="clr()">✕ Clear</button><span id="tn"></span></div><div class="w" id="tb"></div></div>
 <script>
 const API="https://script.google.com/macros/s/AKfycbyElQPB8yXEqwuMgb33ZBjGYX7YLHSQPJGJCSbQLoJPQp33kwc5YhYf-O_LScq9QdVC/exec", READ_KEY="KALYAN", START="2026-12-01", LOGO="logo2.png";   // logo image (keep logo2.png in the same folder as this html). If missing, the built-in K logo is shown.
-const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Answer 60/90s – LOB","🎯","#059669"],["Answer 60/90s – Group","⏳","#0891b2"],["Answer 60/90s – Date","🗓️","#6366f1"],["Customer (Mobile)","📱","#db2777"],["Call Details","🔎","#f43f5e"],["Month Wise","📆","#8b5cf6"],["Data Coverage","✅","#10b981"]];
+const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Answer 60/90s – LOB","🎯","#059669"],["Answer 60/90s – Group","⏳","#0891b2"],["Answer 60/90s – Date","🗓️","#6366f1"],["Customer (Mobile)","📱","#db2777"],["Call Details","🔎","#f43f5e"],["Month Wise","📆","#8b5cf6"],["Data Coverage","✅","#10b981"],["CATV Daily Summary","📋","#0ea5e9"]];
+const ORD=[0,13,...TABS.map((_,i)=>i).filter(i=>i&&i!=13)];   // button order on screen (the tab numbers stay as they are)
 const LOBT=[["","🌐 All LOB"],["CATV","📺 CATV"],["BB RENEWAL","🔁 BB RENEWAL"],["BB TECH SUPPORT","🛠️ BB TECH SUPPORT"],["BB OTHER","📦 BB OTHER"]];
 function drawL(){$("lobt").innerHTML="<b>LOB</b>"+LOBT.map(l=>`<button class="${$("lob").value==l[0]?"on":""}" onclick="setL('${l[0]}')">${l[1]}</button>`).join("")}
 function setL(v){$("lob").value=v;drawL();render(1)}
 const KC=["#2563eb","#7c3aed","#0d9488","#f59e0b","#ec4899","#ef4444","#10b981","#0891b2"],LOBS=["CATV","BB RENEWAL","BB TECH SUPPORT","BB OTHER"];
 let _t;const dq=()=>{clearTimeout(_t);_t=setTimeout(render,250)};
-let RID=0,ANIM=true,tab=0,S=[],SH=[],LOG=[],CU=[],cuErr="",DE=[],deErr="",SL=[],slErr="",chart,cur;
+let RID=0,ANIM=true,tab=0,S=[],SH=[],LOG=[],CU=[],cuErr="",DE=[],deErr="",DLY=[],dyErr="",SL=[],slErr="",chart,cur;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mmss=s=>{s=Math.round(s);return s?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):"–"};
 const T=s=>s?{v:Math.round(s),d:mmss(s)}:{v:"",d:"–"},AV=(t,w,c)=>T(c?(t+w)/c:0);
@@ -154,20 +155,20 @@ const todayL=()=>new Date().toLocaleDateString("sv-SE"),
 function allMonths(){let[y,m]=START.slice(0,7).split("-").map(Number);const end=todayL().slice(0,7),o=[];for(;;){const k=y+"-"+String(m).padStart(2,"0");o.push(k);if(k>=end)break;if(++m>12){m=1;y++}}return o}
 const monthsBetween=(f,t)=>f&&t?allMonths().filter(m=>m>=f.slice(0,7)&&m<=t.slice(0,7)):[];
 // ---- month-wise loading: only the months you look at are fetched from the Google Sheet (then kept in memory) ----
-const LA={summary:[8,18],short:[7,8],sla:[3,7],customer:[6,9],detail:[10,13]},LD={summary:new Set,short:new Set,sla:new Set,customer:new Set,detail:new Set};
-const getArr=a=>({summary:S,short:SH,sla:SL,customer:CU,detail:DE})[a];
-function setArr(a,v){if(a=="summary")S=v;else if(a=="short")SH=v;else if(a=="sla")SL=v;else if(a=="customer")CU=v;else DE=v}
+const LA={summary:[8,18],short:[7,8],sla:[3,7],customer:[6,9],detail:[10,13],daily:[1,7]},LD={summary:new Set,short:new Set,sla:new Set,customer:new Set,detail:new Set,daily:new Set};
+const getArr=a=>({summary:S,short:SH,sla:SL,customer:CU,detail:DE,daily:DLY})[a];
+function setArr(a,v){if(a=="summary")S=v;else if(a=="short")SH=v;else if(a=="sla")SL=v;else if(a=="daily")DLY=v;else if(a=="customer")CU=v;else DE=v}
 async function loadA(a,m){
  try{const rows=(await get(a,{from:m+"-01",to:mEnd(m)})).rows,[lo,hi]=LA[a];rows.forEach(r=>{for(let i=lo;i<hi;i++)r[i]=+r[i]});
   setArr(a,getArr(a).filter(r=>String(r[0]).slice(0,7)!=m).concat(rows));LD[a].add(m);
-  if(a=="sla")slErr="";else if(a=="customer")cuErr="";else if(a=="detail")deErr=""}
- catch(e){if(a=="sla")slErr=e.message;else if(a=="customer")cuErr=e.message;else if(a=="detail")deErr=e.message;else throw e}}
+  if(a=="sla")slErr="";else if(a=="customer")cuErr="";else if(a=="detail")deErr="";else if(a=="daily")dyErr=""}
+ catch(e){if(a=="sla")slErr=e.message;else if(a=="customer")cuErr=e.message;else if(a=="detail")deErr=e.message;else if(a=="daily")dyErr=e.message;else throw e}}
 async function ensure(months,sets,force){
  const jobs=[];months.forEach(m=>sets.forEach(a=>{if(force||!LD[a].has(m))jobs.push([a,m])}));
  if(!jobs.length)return;
  const ld=$("ld");ld.querySelector("p").textContent="Loading "+(months.length>2?months.length+" months":months.map(mLab).join(", "));ld.classList.remove("off");
  try{for(let i=0;i<jobs.length;i+=4)await Promise.all(jobs.slice(i,i+4).map(([a,m])=>loadA(a,m)))}finally{ld.classList.add("off")}}
-const need=t=>["summary","sla"].concat(t==5?["short"]:t==9?["customer"]:t==10?["detail"]:[]);
+const need=t=>t==13?["daily"]:["summary","sla"].concat(t==5?["short"]:t==9?["customer"]:t==10?["detail"]:[]);
 async function go(a,force){
  try{const x=FL();await ensure(tab==11?allMonths():monthsBetween(x.f,x.t),need(tab),force)}catch(e){$("st").textContent="⚠ "+e.message;return}
  render(a)}
@@ -180,7 +181,7 @@ async function setM(){const v=$("mo").value;
  const ds=S.map(r=>r[0]).sort();if(ds.length)$("t").value=ds[ds.length-1];render(1)}
 async function init(){
  if(LOGO){const dl=$("lgw").innerHTML;$("lgw").innerHTML=`<img src="${esc(LOGO)}" alt="logo" style="height:48px;border-radius:10px">`;$("lgw").firstChild.onerror=()=>{$("lgw").innerHTML=dl}}
- $("tabs").innerHTML=TABS.map((t,i)=>`<button style="--c:${t[2]}" onclick="goT(${i})">${t[1]} ${t[0]}</button>`).join("");
+ $("tabs").innerHTML=ORD.map(i=>{const t=TABS[i];return `<button data-i="${i}" style="--c:${t[2]}" onclick="goT(${i})">${t[1]} ${t[0]}</button>`}).join("");
  fillM();drawL();
  try{LOG=(await get("log")).rows;lastInfo();
   const am=allMonths(),m=am[am.length-1];   // default = current month (others, or "All months", can be picked from the Month filter)
@@ -207,7 +208,24 @@ function slaTab(mode){
   rows:ks.map(k=>{const p=k.split("|");return L(m[k],mode==0?[k]:mode==1?[p[0],p[1],GL(p[0],p[1])]:p)}),tot:L(T,mode==0?["TOTAL"]:mode==1?["TOTAL","",""]:["TOTAL",""]),
   kpis:[["Total calls",T.t,""],["Answered",T.a,""],["Answered ≤60s",T.s,""],["≤60s % of calls",null,pc(T.s,T.t)],["≤60s % of answered",null,pc(T.s,T.a)],["Answered ≤90s",T.n,""],["≤90s % of calls",null,pc(T.n,T.t)],["≤90s % of answered",null,pc(T.n,T.a)]],
   chart:()=>{chart=new Chart($("ch"),{type:mode==2?"line":"bar",data:{labels:lab,datasets:[ds("≤60s % of answered","s","#0891b2"),ds("≤90s % of answered","n","#7c3aed")]},options:{responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false,scales:{y:{min:0,max:100,title:{display:true,text:"% of answered calls"}}}}})},}}
+const PC=(a,b)=>b?{v:+(100*a/b).toFixed(1),d:(100*a/b).toFixed(1)+"%"}:{v:"",d:"–"};
+function dailyTab(){
+ const x=FL();
+ if(dyErr||!DLY.length)return{h:["Info"],rows:[[dyErr?"Daily summary not available: "+dyErr+" (update Code.gs and deploy a new version)":"No daily summary rows for this period yet - run daily_dashboard_pipeline.py"]],kpis:[]};
+ if(x.l&&x.l!="CATV")return{h:["Info"],rows:[["CATV Daily Summary covers CATV only - choose 'All LOB' or 'CATV' above."]],kpis:[]};
+ const R=DLY.filter(r=>{const d=String(r[0]).slice(0,10);return d>=x.f&&d<=x.t}).sort((a,b)=>a[0]<b[0]?-1:1);
+ if(!R.length)return{h:["Info"],rows:[["No daily summary rows between "+x.f+" and "+x.t+"."]],kpis:[]};
+ const ln=(lab,day,C,H,J,K,O,AH)=>{const I=H-O;return[lab,day,C||"",C?C-H:"",C?PC(H,C):NA0,H,I,J,K,PC(J,H-K),O,P(O,H,1),PC(I,H),T(AH)]},NA0={v:"",d:"–"};
+ let tC=0,tH=0,tJ=0,tK=0,tO=0,tQ=0,tHq=0;
+ const rows=R.map(r=>{const d=String(r[0]).slice(0,10),[C,H,J,K,O,Q]=[+r[1],+r[2],+r[3],+r[4],+r[5],+r[6]];tC+=C;tH+=H;tJ+=J;tK+=K;tO+=O;tQ+=Q*H;tHq+=H;
+  return ln(d,new Date(d+"T00:00:00").toLocaleDateString("en-GB",{weekday:"long"}),C,H,J,K,O,Q)}),tI=tH-tO,aht=tHq?tQ/tHq:0;
+ return{h:["Date","Day","Hits @ IVR","Dropped @ IVR","IVR to CC Transfer %","Total Offered Calls to CC","Total Answered Calls","Answered Calls Within 20 Sec","Abandon Calls Within 20 Sec","SL%","Total Abandon Calls","Abandon %","AL% (Answered/Offered)","AHT Avg."],
+  rows,tot:["TOTAL","",tC,tC?tC-tH:"",tC?PC(tH,tC):NA0,tH,tI,tJ,tK,PC(tJ,tH-tK),tO,P(tO,tH,1),PC(tI,tH),T(aht)].map(c=>c&&typeof c=="object"?c:c),
+  kpis:[["Days",R.length,""],["Hits @ IVR",tC,""],["Total Offered",tH,""],["Answered",tI,""],["SL% (≤20s)",null,tH-tK?(100*tJ/(tH-tK)).toFixed(1)+"%":"–"],["Total Abandon",tO,""],["Abandon %",null,tH?(100*tO/tH).toFixed(1)+"%":"–"],["Avg call length (AHT)",null,mmss(aht)]],
+  chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:R.map(r=>String(r[0]).slice(5,10)),datasets:[{type:"bar",label:"Total Offered",data:R.map(r=>+r[2]),backgroundColor:"#0ea5e9"},{type:"bar",label:"Answered",data:R.map(r=>+r[2]-+r[5]),backgroundColor:"#10b981"},{type:"bar",label:"Abandon",data:R.map(r=>+r[5]),backgroundColor:"#ef4444"},{type:"line",label:"SL% (≤20s)",yAxisID:"y1",data:R.map(r=>+r[2]-+r[4]?+(100*+r[3]/(+r[2]-+r[4])).toFixed(1):0),borderColor:"#7c3aed",backgroundColor:"#7c3aed",tension:.3,pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false,scales:{y:{beginAtZero:true,title:{display:true,text:"Calls"}},y1:{position:"right",min:0,max:100,grid:{drawOnChartArea:false},title:{display:true,text:"SL %"}}}}})},
+  note:R.length+" days • CATV only • LOB / Direction / Agent filters do not apply"}}
 function build(t){
+ if(t==13)return dailyTab();
  if(t>=6&&t<=8)return slaTab(t-6);
  const rows=flt(),ag=rows.filter(r=>r[4]!="(SYSTEM)"),col=TABS[t][2],A=agg(ag,()=>"x").x||{calls:0,conn:0,talk:0,sh:0,bad:0,inb:0,out:0,ci:0,co:0,ti:0,to:0,wi:0,wo:0};
  if(t==0){const D=agg(ag,r=>r[0]),ds=Object.keys(D).sort(),L=agg(ag,r=>r[2]+"|"+r[3]);
@@ -264,7 +282,7 @@ function build(t){
  const have={};LOG.forEach(r=>have[r[1]+"|"+String(r[0]).slice(0,10)]=r);const ds=[];
  {const x=FL(),y=new Date(Date.now()-864e5).toISOString().slice(0,10);for(let d=new Date(x.f||START);;d.setDate(d.getDate()+1)){const s=d.toISOString().slice(0,10);if(s>y||(x.t&&s>x.t))break;ds.push(s)}}
  return{h:["Date","CATV","BB"],rows:ds.map(d=>[d,...["CATV","BB"].map(s=>{const r=have[s+"|"+d];return r?{v:`OK ${r[3]}/${r[2]}`,d:`<span class=${r[2]==r[3]?"g":"r"}>✔ ${r[3]}/${r[2]} rows</span>`}:{v:"MISSING",d:'<span class=r>✖ missing</span>'}})])}}
-const DESC=[["SLA ≤60s %","% of answered calls picked up within 60 seconds"],["Avg calls / day","Average agent calls per day in the selected period"],["Busiest day","Day with the most agent calls (calls in brackets)"],["Agent calls","Total calls recorded against agents"],["Inbound handled","Inbound calls answered by an agent"],["Outbound dialed","Outbound calls made by agents"],["Connected","Calls where a conversation took place"],["AHT","Average handle time = talk + wrap-up"],["Inbound AHT","Average talk + wrap-up time of inbound calls"],["Outbound AHT","Average talk + wrap-up time of outbound calls"],["Short calls","Very short calls, ended within the selected seconds"],["Inbound unattended","Customer called but no agent answered (dropped in queue / disconnected by system)"],["Excluded bad timers","Call was still open at export time (INCALL / DISPO / QUEUE), so left out of AHT"],["Total calls","All calls received by the in-groups"],["Answered ≤60s","Calls answered within 60 seconds"],["Answered ≤90s","Calls answered within 90 seconds"],["Answered","Total calls answered"],["≤60s % of calls","% of all calls answered within 60s"],["≤60s % of answered","% of answered calls picked up within 60s"],["≤90s % of calls","% of all calls answered within 90s"],["≤90s % of answered","% of answered calls picked up within 90s"]];
+const DESC=[["Hits @ IVR","Calls that reached the IVR (all in-groups)"],["Total Offered","Calls offered to the Customer Care in-groups (Total calls taken in)"],["SL% (≤20s)","Answered within 20 sec ÷ (Offered − abandoned within 20 sec)"],["Total Abandon","All dropped calls (Total DROP calls)"],["Abandon %","Total abandon ÷ Total offered"],["Avg call length (AHT)","Average call length for all calls, weighted by offered calls"],["SLA ≤60s %","% of answered calls picked up within 60 seconds"],["Avg calls / day","Average agent calls per day in the selected period"],["Busiest day","Day with the most agent calls (calls in brackets)"],["Agent calls","Total calls recorded against agents"],["Inbound handled","Inbound calls answered by an agent"],["Outbound dialed","Outbound calls made by agents"],["Connected","Calls where a conversation took place"],["AHT","Average handle time = talk + wrap-up"],["Inbound AHT","Average talk + wrap-up time of inbound calls"],["Outbound AHT","Average talk + wrap-up time of outbound calls"],["Short calls","Very short calls, ended within the selected seconds"],["Inbound unattended","Customer called but no agent answered (dropped in queue / disconnected by system)"],["Excluded bad timers","Call was still open at export time (INCALL / DISPO / QUEUE), so left out of AHT"],["Total calls","All calls received by the in-groups"],["Answered ≤60s","Calls answered within 60 seconds"],["Answered ≤90s","Calls answered within 90 seconds"],["Answered","Total calls answered"],["≤60s % of calls","% of all calls answered within 60s"],["≤60s % of answered","% of answered calls picked up within 60s"],["≤90s % of calls","% of all calls answered within 90s"],["≤90s % of answered","% of answered calls picked up within 90s"]];
 const CL={"Inbound unattended":"UNATTENDED","Excluded bad timers":"OPEN_CALL"};
 function goD(t){$("dty").value=t;$("ts").value="";tab=10;go(1)}
 const DS=l=>{const d=DESC.find(x=>l===x[0]||l.startsWith(x[0]));return d?d[1]+(CL[l]&&tab!=10?" ▸ Click this card for the full call list":""):""};
@@ -281,7 +299,7 @@ function clr(){$("ts").value="";dts()}
 function render(a){
  ANIM=!!a;document.body.classList.toggle("na",!ANIM);const id=++RID;
  if(!S.length&&!LOG.length)return;
- [...$("tabs").children].forEach((b,i)=>b.className=i==tab?"on":"");document.documentElement.style.setProperty("--c",TABS[tab][2]);
+ [...$("tabs").children].forEach(b=>b.className=b.dataset.i==tab?"on":"");document.documentElement.style.setProperty("--c",TABS[tab][2]);
  const B=cur=build(tab),rows=flt(),ag=rows.filter(r=>r[4]!="(SYSTEM)"),A=agg(ag,()=>"x").x||{calls:0,conn:0,talk:0,wrap:0,sh:0,bad:0,inb:0,out:0,ci:0,co:0,ti:0,to:0,wi:0,wo:0},
   ab=rows.filter(r=>r[4]=="(SYSTEM)"&&r[3]=="INBOUND").reduce((s,r)=>s+r[8],0),x=FL(),cc=$("chc"),tc=$("tc"),kp=$("kp");
  const dd=agg(ag,r=>r[0]),dk=Object.keys(dd).sort((a,b)=>dd[b].calls-dd[a].calls),
@@ -305,7 +323,7 @@ function render(a){
 function sheet(B){const a=[B.h,...B.rows.map(r=>r.map(raw))];if(B.tot)a.push(B.tot.map(raw));const w=XLSX.utils.aoa_to_sheet(a);
  w["!cols"]=B.h.map((_,i)=>({wch:Math.min(42,Math.max(String(B.h[i]).length,...a.slice(1,80).map(r=>String(r[i]==null?"":r[i]).length))+2)}));w["!freeze"]={ySplit:1};return w}
 async function xls(all){const x=FL(),wb=XLSX.utils.book_new(),save=tab;
- try{if(all){await ensure(monthsBetween(x.f,x.t),["summary","sla","short","customer","detail"]);await ensure(allMonths(),["summary","sla"])}}catch(e){alert("Load error: "+e.message);return}
+ try{if(all){await ensure(monthsBetween(x.f,x.t),["summary","sla","short","customer","detail","daily"]);await ensure(allMonths(),["summary","sla"])}}catch(e){alert("Load error: "+e.message);return}
  const info=[["KCBPL Call Report"],["From",x.f],["To",x.t],["LOB",x.l||"All"],["Direction",x.d||"All"],["Short call ≤ (sec)",x.T],["Agent filter",x.q||"-"],["Generated",new Date().toLocaleString()]];
  try{if(all){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(info),"Info");TABS.forEach((t,i)=>XLSX.utils.book_append_sheet(wb,sheet(build(i)),t[0].slice(0,31)))}
  else XLSX.utils.book_append_sheet(wb,sheet(cur||build(tab)),TABS[tab][0].slice(0,31));
@@ -317,20 +335,21 @@ const fmtD=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"2-digit
 function updN(){
  let t=NOTICE;
  if(LASTI){
-  const mn=o=>o?SRV.map(k=>o[k]||"").sort()[0]:null,cm=mn(LASTI.call),sm=mn(LASTI.sla),y=new Date(Date.now()-864e5).toLocaleDateString("sv-SE"),late=[];
-  t+=` &nbsp;•&nbsp; 📂 Last data in Google Sheet → Call Report: <span class="dt">${cm?fmtD(cm):"not available"}</span> &nbsp;|&nbsp; Answer 60/90s: <span class="dt">${sm===null?"not available":sm?fmtD(sm):"not available"}</span>`;
+  const mn=o=>o?SRV.map(k=>o[k]||"").sort()[0]:null,cm=mn(LASTI.call),sm=mn(LASTI.sla),dm=LASTI.daily,y=new Date(Date.now()-864e5).toLocaleDateString("sv-SE"),late=[];
+  t+=` &nbsp;•&nbsp; 📂 Last data in Google Sheet → Call Report: <span class="dt">${cm?fmtD(cm):"not available"}</span> &nbsp;|&nbsp; Answer 60/90s: <span class="dt">${sm===null?"not available":sm?fmtD(sm):"not available"}</span>${dm===null?"":` &nbsp;|&nbsp; CATV Daily: <span class="dt">${dm?fmtD(dm):"not available"}</span>`}`;
   if(new Date().getHours()>=12){
    if(!cm||cm<y)late.push("Call Report");
    if(sm!==null&&(!sm||sm<y))late.push("Answer 60/90s");
+   if(dm!==null&&(!dm||dm<y))late.push("CATV Daily");
    t+=late.length?` &nbsp;•&nbsp; <span class="wn">⚠ ${fmtD(y)} data is missing in ${late.join(" & ")} – the previous day's auto upload may have failed for some reason. Contact: Kalyan Sarkar</span>`:` &nbsp;•&nbsp; <span class="okd">✔ ${fmtD(y)} data is available</span>`}}
  MQI.innerHTML=t;MQI.style.animationDuration=LASTI?"45s":"28s"}
 async function lastInfo(){
- let c={},s={};
- try{const r=await get("last");c=r.call||{};s=r.sla||{}}
+ let c={},s={},dl=null;
+ try{const r=await get("last");c=r.call||{};s=r.sla||{};dl=r.daily===undefined?null:(r.daily||"")}
  catch(e){                                   // older Code.gs without the "last" action: work it out from what we have
   LOG.forEach(r=>{const d=String(r[0]).slice(0,10);if(d>(c[r[1]]||""))c[r[1]]=d});
   try{const r=await get("sladays");for(const k in r.days)s[k]=r.days[k].slice().sort().pop()||""}catch(e2){s=null}}
- LASTI={call:c,sla:s};updN()}
+ LASTI={call:c,sla:s,daily:dl};updN()}
 setInterval(updN,300000);   // re-check every 5 min (the 12 PM warning appears by itself)
 // header bar loop: text scrolls once -> live date & time shown for 15 sec -> text scrolls again -> ...
 {const mq=document.querySelector(".mq"),mi=mq.querySelector(".mqi"),cd=$("cd"),ct=$("ct");let iv;
