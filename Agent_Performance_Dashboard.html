@@ -207,7 +207,7 @@ async function go(a,force){
  render(a)}
 function goT(i){tab=i;$("ts").value="";shutM();markT();go(1)}
 // menu bar: the tabs listed in a group go inside one dropdown button (numbers = position in TABS)
-const GRP=[{n:"Dispo",ic:"🏷️",c:"#f59e0b",t:[2,3]},{n:"60/90 Second",ic:"🎯",c:"#059669",t:[6,7,8]}];
+const GRP=[{n:"Dispo",ic:"🏷️",c:"#f59e0b",t:[2,3]},{n:"60/90 Second",ic:"🎯",c:"#059669",t:[6,7,8]},{n:"Agent Login",ic:"🕘",c:"#0f766e",t:[14,15]}];
 function drawTabs(){
  const btn=i=>{const t=TABS[i];return `<button data-i="${i}" style="--c:${t[2]}" onclick="goT(${i})">${t[1]} ${t[0]}</button>`};
  $("tabs").innerHTML=ORD.map(i=>{const k=GRP.findIndex(g=>g.t.includes(i));if(k<0)return btn(i);const g=GRP[k];
@@ -223,9 +223,9 @@ addEventListener("click",e=>{if(!e.target.closest(".dd"))shutM()});
 addEventListener("keydown",e=>{if(e.key=="Escape")shutM()});
 // highlight the current tab; a group button also shows which of its reports is open
 function markT(){
- document.querySelectorAll("#tabs button[data-i]").forEach(b=>{const i=+b.dataset.i;b.className=i==tab?"on":"";b.style.display=CO.includes(i)&&!lobOk(i,$("lob").value)?"none":""});
+ document.querySelectorAll("#tabs button[data-i]").forEach(b=>{const i=+b.dataset.i;b.className=i==tab?"on":"";b.style.display=i==13&&!lobOk(i,$("lob").value)?"none":""});
  document.querySelectorAll("#tabs button[data-g]").forEach(b=>{const g=GRP[b.dataset.g],on=g.t.includes(tab);b.className=on?"on":"";b.style.setProperty("--c",on?TABS[tab][2]:g.c);
-  b.textContent=`${g.ic} ${g.n}`+(on?` : ${TABS[tab][0].replace("Answer 60/90s – ","")}`:"")})}
+  b.textContent=`${g.ic} ${g.n}`+(on?` : ${TABS[tab][0].replace(/^(Answer 60\/90s|Agent Login) – /,"")}`:"")})}
 function fillM(){$("mo").innerHTML='<option value="">All months (slower)</option>'+allMonths().reverse().map(k=>`<option value="${k}">${new Date(+k.slice(0,4),+k.slice(5,7)-1,1).toLocaleString("en-GB",{month:"long",year:"numeric"})}</option>`).join("")}
 async function setM(){const v=$("mo").value;
  if(v){$("f").value=v+"-01";$("t").value=mEnd(v);return go(1)}
