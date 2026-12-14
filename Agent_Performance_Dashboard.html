@@ -136,6 +136,11 @@ th.bl{animation:blh 1s ease-in-out infinite}
 @media(max-width:1000px){#top .hd .mq{flex:1 1 100%}}
 #bgfx{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #top{background:#050818}
+/* ===== scrolling note under the title ===== */
+#top .sub{width:360px;max-width:100%;text-overflow:clip}
+#top .sub #st{display:inline-block;width:max-content;max-width:none;box-sizing:content-box;white-space:nowrap;padding-left:100%;animation:stmq 18s linear infinite}
+#top .sub:hover #st{animation-play-state:paused}
+@keyframes stmq{to{transform:translateX(-100%)}}
 </style></head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
 <div id="ld"><div class="sp"></div><p>Loading call data</p></div>
@@ -144,7 +149,7 @@ th.bl{animation:blh 1s ease-in-out infinite}
 <div class="hd">
  <div id="lgw"><svg viewBox="0 0 48 48" width="48" height="48" aria-label="KCBPL logo"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lgg)"/><text x="24" y="33" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="24" fill="#fff">K</text></svg></div>
  <div class="tt"><div class="brand">KCBPL</div><h1>📞 Call Report Analytics</h1><div class="sub"><span id="st"><i class="mini"></i>loading…</span></div></div>
-<div class="mq"><div class="mqi">🔔 This report is auto-updated regularly at 10 AM, and the previous day's report is always available.</div><div class="clk"><b id="cd"></b><b id="ct" class="tm"></b></div></div>
+<div class="mq"><div class="mqi">🔔 This report is auto-updated regularly at 12 PM, and the previous day's report is always available.</div><div class="clk"><b id="cd"></b><b id="ct" class="tm"></b></div></div>
 <a class="home" href="https://qualityanalystkcbpl-collab.github.io/call-quality/" title="Back to the Call Quality home page"><i>←</i><span class="hb"><b>🏠 Back to Home</b><small>Call Quality Page</small></span></a>
 </div>
 <div class="lobt" id="lobt"></div>
@@ -423,27 +428,32 @@ async function xls(all){const x=FL(),wb=XLSX.utils.book_new(),save=tab;
  else XLSX.utils.book_append_sheet(wb,sheet(cur||build(tab)),TABS[tab][0].slice(0,31));
  XLSX.writeFile(wb,`call_report_${all?"ALL":TABS[tab][0].replace(/\W+/g,"_")}_${x.f}_to_${x.t}.xlsx`)}catch(e){alert("Excel error: "+e.message)}}
 // ---- scrolling notice: last date available in the Google Sheet (+ missing-upload warning after 12 PM) ----
-const MQI=document.querySelector(".mqi"),NOTICE="🔔 This report is auto-updated regularly at 10 AM, and the previous day's report is always available.",SRV=["CATV","BB"];
+const MQI=document.querySelector(".mqi"),NOTICE="🔔 This report is auto-updated regularly at 12 PM, and the previous day's report is always available.",SRV=["CATV","BB"];
 let LASTI=null;
+// "updated today 11:42 AM" / "updated 13 Dec 11:42 AM"; empty when the upload time is not known
+const fmtU=v=>{const d=new Date(v||"");if(isNaN(d))return"";const day=d.toDateString()==new Date().toDateString()?"today":d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"});
+ return` (updated ${day} ${d.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",hour12:true})})`};
 const fmtD=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"–";
 function updN(){
  let t=NOTICE;
  if(LASTI){
   const mn=o=>o?SRV.map(k=>o[k]||"").sort()[0]:null,cm=mn(LASTI.call),sm=mn(LASTI.sla),dm=LASTI.daily,y=new Date(Date.now()-864e5).toLocaleDateString("sv-SE"),late=[];
-  t+=` &nbsp;•&nbsp; 📂 Last data in Google Sheet → Call Report: <span class="dt">${cm?fmtD(cm):"not available"}</span> &nbsp;|&nbsp; Answer 60/90s: <span class="dt">${sm===null?"not available":sm?fmtD(sm):"not available"}</span>${dm===null?"":` &nbsp;|&nbsp; CATV Daily: <span class="dt">${dm?fmtD(dm):"not available"}</span>`}`;
+  t+=` &nbsp;•&nbsp; 📂 Last data in Google Sheet → Call Report: <span class="dt">${cm?fmtD(cm)+fmtU(LASTI.at.call):"not available"}</span> &nbsp;|&nbsp; Answer 60/90s: <span class="dt">${sm?fmtD(sm)+fmtU(LASTI.at.sla):"not available"}</span>${dm===null?"":` &nbsp;|&nbsp; CATV Daily: <span class="dt">${dm?fmtD(dm)+fmtU(LASTI.at.daily):"not available"}</span>`}`;
   if(new Date().getHours()>=12){
    if(!cm||cm<y)late.push("Call Report");
    if(sm!==null&&(!sm||sm<y))late.push("Answer 60/90s");
    if(dm!==null&&(!dm||dm<y))late.push("CATV Daily");
    t+=late.length?` &nbsp;•&nbsp; <span class="wn">⚠ ${fmtD(y)} data is missing in ${late.join(" & ")} – the previous day's auto upload may have failed for some reason. Contact: Kalyan Sarkar</span>`:` &nbsp;•&nbsp; <span class="okd">✔ ${fmtD(y)} data is available</span>`}}
- MQI.innerHTML=t;MQI.style.animationDuration=LASTI?"45s":"28s"}
+ MQI.innerHTML=t;MQI.style.animationDuration=LASTI?"55s":"28s"}
 async function lastInfo(){
- let c={},s={},dl=null;
- try{const r=await get("last");c=r.call||{};s=r.sla||{};dl=r.daily===undefined?null:(r.daily||"")}
+ let c={},s={},dl=null,at={};
+ try{const r=await get("last");at=r.at||{};c=r.call||{};s=r.sla||{};dl=r.daily===undefined?null:(r.daily||"")}
  catch(e){                                   // older Code.gs without the "last" action: work it out from what we have
   LOG.forEach(r=>{const d=String(r[0]).slice(0,10);if(d>(c[r[1]]||""))c[r[1]]=d});
   try{const r=await get("sladays");for(const k in r.days)s[k]=r.days[k].slice().sort().pop()||""}catch(e2){s=null}}
- LASTI={call:c,sla:s,daily:dl};updN()}
+ // Call Report time also comes from the DayLog "loaded_at" column, so it shows even before Code.gs is updated
+ if(!at.call)at.call=LOG.reduce((m,r)=>String(r[6]||"")>m?String(r[6]):m,"");
+ LASTI={call:c,sla:s,daily:dl,at};updN()}
 setInterval(updN,300000);   // re-check every 5 min (the 12 PM warning appears by itself)
 // header bar loop: text scrolls once -> live date & time shown for 15 sec -> text scrolls again -> ...
 {const mq=document.querySelector(".mq"),mi=mq.querySelector(".mqi"),cd=$("cd"),ct=$("ct");let iv;
@@ -513,4 +523,7 @@ init();
  }
  const loop=ms=>{requestAnimationFrame(loop);if(ms-last<33)return;last=ms;if(cv.clientWidth!=W||cv.clientHeight!=H)size();draw(ms/1000)};
  if(still){const once=()=>{size();draw(6)};addEventListener("resize",once);once()}else requestAnimationFrame(loop)}
+</script><script>
+// same reading speed for short and long notes
+{const s=document.getElementById("st"),fit=()=>{s.style.animationDuration=Math.max(8,s.offsetWidth/55)+"s"};new MutationObserver(fit).observe(s,{childList:true,characterData:true,subtree:true});fit()}
 </script></body></html>
