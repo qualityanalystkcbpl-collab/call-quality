@@ -229,6 +229,7 @@ const HR=s=>{if(!s)return"–";const m=Math.round(s/60);return Math.floor(m/60)+
 const dmy=s=>s?s.slice(8,10)+"-"+s.slice(5,7)+" "+s.slice(11,19):"–";
 // average clock time (handles times on both sides of midnight)
 const avT=a=>{if(!a.length)return"–";let x=0,y=0;a.forEach(s=>{const g=(+s.slice(11,13)*60+ +s.slice(14,16))/1440*2*Math.PI;x+=Math.cos(g);y+=Math.sin(g)});let m=Math.round(Math.atan2(y,x)/(2*Math.PI)*1440);m=(m+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+const good=r=>r[10]=="OK"||r[10]=="FIXED";
 function attTab(monthly){
  const msg=t=>({h:["Info"],rows:[[t]],kpis:[]});
  if(atErr||!AT.length)return msg(atErr?"Login data not available: "+atErr+" (update Code.gs and deploy a new version)":"No login rows for this period yet - run agent_login_pipeline.py");
@@ -236,9 +237,9 @@ function attTab(monthly){
  if(!R.length)return msg("No login rows between "+x.f+" and "+x.t+".");
  const G={};   // month | agent
  R.forEach(r=>{const d=String(r[0]).slice(0,10),k=d.slice(0,7)+"|"+r[2],a=G[k]=G[k]||{m:d.slice(0,7),id:r[2],n:r[3],g:r[4],days:{},in:[],out:[],bad:0},y=a.days[d]=a.days[d]||{s:0,bad:0};
-  y.s+=r[7];if(r[10]!="OK"){y.bad=1;a.bad++}if(r[5])a.in.push(String(r[5]));if(r[6])a.out.push(String(r[6]))});
+  y.s+=r[7];if(!good(r)){y.bad=1;a.bad++}if(r[5])a.in.push(String(r[5]));if(r[6])a.out.push(String(r[6]))});
  const M=Object.values(G).map(a=>{const v=Object.values(a.days),ok=v.filter(y=>!y.bad);return{...a,p:v.length,ok:ok.length,sum:v.reduce((s,y)=>s+y.s,0),avg:ok.length?ok.reduce((s,y)=>s+y.s,0)/ok.length:0}});
- const okD=M.reduce((s,a)=>s+a.ok,0),avgAll=okD?M.reduce((s,a)=>s+a.avg*a.ok,0)/okD:0,total=R.reduce((s,r)=>s+r[7],0),bad=R.filter(r=>r[10]!="OK").length,
+ const okD=M.reduce((s,a)=>s+a.ok,0),avgAll=okD?M.reduce((s,a)=>s+a.avg*a.ok,0)/okD:0,total=R.reduce((s,r)=>s+r[7],0),bad=R.filter(r=>!good(r)).length,
   kpis=[["Agents",new Set(R.map(r=>r[2])).size,""],["Shifts",R.length,""],["Avg login hours",null,HR(avgAll)],["Total login hours",null,HR(total)],["Check / open",bad,""]],
   opt=(y)=>({responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false,scales:{y:{beginAtZero:true,title:{display:true,text:y}}}});
  if(monthly){
@@ -249,9 +250,9 @@ function attTab(monthly){
    chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:top.map(a=>a.n),datasets:[{label:"Avg login hours / day – "+mLab(last),data:top.map(a=>+(a.avg/3600).toFixed(2)),backgroundColor:"#9333ea"}]},options:opt("Hours")})},
    note:"Days with a missing login/logout are not used in the average. From/To and Agent filters apply."}}
  const L=R.slice().sort((a,b)=>{const p=String(a[0]).slice(0,10),q=String(b[0]).slice(0,10);return p!=q?(p<q?1:-1):String(a[3]).localeCompare(String(b[3]))}),
-  ds=[...new Set(R.map(r=>String(r[0]).slice(0,10)))].sort(),ST={OK:["OK","g"],CHECK:["Check: login/logout missing","r"],OPEN:["Still logged in","o"]};
+  ds=[...new Set(R.map(r=>String(r[0]).slice(0,10)))].sort(),ST={OK:["OK","g"],FIXED:["OK (adjusted)","g"],CHECK:["Check: login/logout missing","r"],OPEN:["Still logged in","o"]};
  return{h:["Date","Agent","User ID","Group","First login","Last logout","Login hours","Break / gap","Sessions","Status"],
-  rows:L.map(r=>{const d=String(r[0]).slice(0,10),s=ST[r[10]]||[r[10],""];return[d,r[3],r[2],r[4],dmy(String(r[5])),dmy(String(r[6])),HR(r[7]),r[10]=="OK"?HR(r[8]-r[7]):"–",r[9],{v:s[0],d:s[0],c:s[1]}]}),lim:500,kpis,
+  rows:L.map(r=>{const d=String(r[0]).slice(0,10),s=ST[r[10]]||[r[10],""];return[d,r[3],r[2],r[4],dmy(String(r[5])),dmy(String(r[6])),HR(r[7]),good(r)?HR(r[8]-r[7]):"–",r[9],{v:s[0],d:s[0],c:s[1]}]}),lim:500,kpis,
   chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:ds.map(d=>d.slice(5)),datasets:[{label:"Agents logged in",data:ds.map(d=>new Set(R.filter(r=>String(r[0]).slice(0,10)==d).map(r=>r[2])).size),backgroundColor:"#0f766e"}]},options:opt("Agents")})},
   note:R.length+" shifts • CATV only • night shift counts on the login date"}}
 function build(t){
