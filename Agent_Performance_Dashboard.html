@@ -211,13 +211,16 @@ const lvSecure=location.protocol=="https:";   // on https, Chrome shows the http
 function lvFit(){document.querySelectorAll(".lvw").forEach(w=>{const l=LIVE[w.dataset.k],s=Math.min(1.35,w.clientWidth/l.w);w.firstChild.style.transform=`scale(${s})`;w.style.height=l.h*s+"px"})}
 function lvDraw(){
  const link=(l,t)=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">${t}</a>`;
- $("live").innerHTML=`<div class="lvh"><b>📡 Live Agent Report</b><span><button onclick="lvSide(false)" class="${LVS?"":"on"}">⬍ Top / bottom</button><button onclick="lvSide(true)" class="${LVS?"on":""}">⬌ Side by side</button><button onclick="lvDraw()">🔄 Reload</button></span></div>
- ${lvSecure?`<div class="lvn"><b>Boxes empty? One-time setting in Chrome (on each PC):</b> click the icon left of the web address → <b>Site settings</b> → <b>Insecure content</b> → <b>Allow</b> → come back and reload this page → click <b>Live</b>. If Chrome asks to access devices on your local network, click <b>Allow</b>. Then use <b>Login</b> once if a report asks for ID and password.</div>`:`<p class="lvn">Box empty? Click Login once, enter ID and password, then press Reload.</p>`}
+ $("live").innerHTML=`<div class="lvh"><b>📡 Live Agent Report</b><span><button onclick="lvSide(false)" class="${LVS?"":"on"}">⬍ Top / bottom</button><button onclick="lvSide(true)" class="${LVS?"on":""}">⬌ Side by side</button><button onclick="lvDraw()">🔄 Reload</button><button onclick="lvPop()" style="background:#dc2626">🗗 Open both reports</button></span></div>
+ ${lvSecure?`<div class="lvn"><b>Boxes empty?</b> Easiest, no setting needed: press <b>🗗 Open both reports</b>.<br>To see them inside this page (one time per PC): copy this into the Chrome address bar and press Enter → <code style="user-select:all">chrome://settings/content/siteDetails?site=${encodeURIComponent(location.origin)}</code> → set <b>Insecure content</b> to <b>Allow</b> → reload this page.</div>`:`<p class="lvn">Box empty? Click Login once, enter ID and password, then press Reload.</p>`}
  <div class="lvg${LVS?" side":""}">${LIVE.map((l,k)=>`<section><header><b><i></i>${l.n}</b>${link(l,"🔑 Login / full page")}</header><div class="lvw" data-k="${k}"><iframe allow="local-network-access; local-network" title="${l.n}" src="${esc(l.u)}" style="width:${l.w}px;height:${l.top+l.h}px;top:0;margin-top:0" data-top="${l.top}"></iframe></div></section>`).join("")}</div>`;
  document.querySelectorAll(".lvw").forEach(w=>{const f=w.firstChild,l=LIVE[w.dataset.k];f.style.top="0";f.style.marginTop="0";f.style.left="0"});
  lvFit();
  // move each frame up so the box starts at "current active calls"
  document.querySelectorAll(".lvw").forEach(w=>{const f=w.firstChild;f.style.translate=`0 ${-f.dataset.top*(Math.min(1.35,w.clientWidth/LIVE[w.dataset.k].w))}px`})}
+// two separate browser windows placed next to each other: works on https without any browser setting
+function lvPop(){const w=Math.floor(screen.availWidth/2),h=screen.availHeight;
+ LIVE.forEach((l,i)=>window.open(l.u,"live"+i,`popup,width=${w},height=${h},left=${i*w},top=0`))}
 function lvSide(v){LVS=v;lvDraw()}
 function setLive(v){if(v==LV)return;LV=v;document.body.classList.toggle("livemode",v);if(v)lvDraw();else $("live").innerHTML="";drawL()}
 addEventListener("resize",()=>{if(LV)lvDraw()});
