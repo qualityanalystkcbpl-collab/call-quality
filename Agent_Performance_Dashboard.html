@@ -134,10 +134,13 @@ th.bl{animation:blh 1s ease-in-out infinite}
 #top .mq .mqi{font-size:11.5px}
 #top .mq .clk{font-size:12px}
 @media(max-width:1000px){#top .hd .mq{flex:1 1 100%}}
+#bgfx{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#top{background:#050818}
 </style></head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
 <div id="ld"><div class="sp"></div><p>Loading call data</p></div>
 <div id="top">
+<canvas id="bgfx" aria-hidden="true"></canvas>
 <div class="hd">
  <div id="lgw"><svg viewBox="0 0 48 48" width="48" height="48" aria-label="KCBPL logo"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lgg)"/><text x="24" y="33" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="24" fill="#fff">K</text></svg></div>
  <div class="tt"><div class="brand">KCBPL</div><h1>📞 Call Report Analytics</h1><div class="sub"><span id="st"><i class="mini"></i>loading…</span></div></div>
@@ -453,4 +456,61 @@ setInterval(updN,300000);   // re-check every 5 min (the 12 PM warning appears b
  addEventListener("scroll",()=>{const y=scrollY;if(fly){if(y<60)fly=0;return}bt.classList.toggle("show",y>250)},{passive:true});
  bt.onclick=()=>{fly=1;bt.classList.remove("show");scrollTo({top:0,behavior:"smooth"})}}
 init();
+</script><script>
+// header background animation: real-map globe, city lights, signal arcs, streaks, stars, HUD rings
+{const cv=document.getElementById("bgfx"),g=cv.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,TAU=6.2832,RD=Math.PI/180;
+ // world map, 240 x 120 cells (1 bit each), from Natural Earth land data
+ const M=atob("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPj/z////3EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/++f///wcAAPADgAEAAOADAAAAAAAAAAAAAAAg3N4f/v///wcAAB8AAAAAAAA4AAAAAAAAAAAAAAADAOAH/P///wcAAA4AAAAAAAAwAAAAAAAAAAAAAAC8cQwBAP///wcAAAAAAIAHAMD/DwDwAAAAAAAAAOAAAAAAAPz//wMAAAAAAGAAAPz/AQAAAAAAAAAAAOBdc/MDAPj//wEAAAAAABjAwP///z9gAAAAA4AAAED8A/P/AOD//wEAAAAAADjg/v///z//HwCAAPj/A0/8X4PwB/D//wAAAOA/AADh/v///////wM+A/7///8Pw56BB+D/DwAAAPz/Y+zf/f//////////N/D///////+Bf/D/AQAAAP7/x////v//////////GP7//////7/wJ+AfAH4AAD9++P//////////////AOD//////88GH8AfAAwAwJ////////////////9/APz//////wNxDIAPAAAA8M///////////////98/APzf/////wHwAwAGAAAA+M///////////////+ADAPAB+P///wHwMwAAAAAA8A//////////////ZBgAAIACgP///wPgfwAAAAAQAAf///////////8fAA4AACAAAP///z/gfwAAAAAwYMf///////////8PAB8AAAQAAP7////5/wMAAABoQOj///////////8DAA8AAAAAgPz////5/wcAAADs+P////////////9/AAcAAAAAAPj////7/wMAAADg+f////////////9/AAEAAAAAAPj/////zwAAAAAw/v////////////+/AAAAAAAAAPD/////Gw4AAACg//////////////8fAAAAAAAAAOD/////HxAAAADA//////////////8fAAAAAAAAAOD//////wAAAACA//9P/vj///////8PAAAAAAAAAOD/////EwAAAACA//wHfPz////////HAAAAAAAAAOD/////AQAAAAD8g/EH8Pj////////gAAAAAAAAAOD/////AAAAAAD8Aebn+fH//////z8AAAAAAAAAAOD///9/AAAAAAD8AGT8//H//////xpgAAAAAAAAAMD///8/AAAAAAD8AMT8//H/////fzggAAAAAAAAAID///8fAAAAAABwdAD8/////////zE4AAAAAAAAAID///8fAAAAAACwfwBD/////////zA/AAAAAAAAAAD+//8PAAAAAAD4fwAA/////////wAHAAAAAAAAAAD8//8DAAAAAAD8/2OA/////////4EAAAAAAAAAAADo//8DAAAAAAD8/+///////////wEAAAAAAAAAAADo/wkCAAAAAAD+//////z//////wEAAAAAAAAAAADYfwACAAAAAID///8///n//////wEAAAAAAAAAAACgfwAWAAAAAMD///9//+H//////wAAAAAAAAAAAAAgfwAAAAAAAMD///9//jPg////fwAAAAAAAAAAAAAAfgAAAAAAAOD//////H/A////PwEAAAAAAAAAAAAAfAAIAAAAAOD//////f/A/+f/BwAAAAAAAAAAAAAAfDBwAAAAAOD/////+X8A/sN/AAAAAAAAAAAAAAAA+DgAAwAAAOD/////+T8A/oB/AwAAAAAAAAAAAAAA4B8AAAAAAOD/////8x8AfoB/AAMAAAAAAAAAAAAAgPwAAAAAAOD/////8wcAPoD+AAEAAAAAAAAAAAAAAPgBAAAAAOD/////7wEAHAD+AQEAAAAAAAAAAAAAAMAAAAAAAOD/////PwAAHAD8AQQAAAAAAAAAAAAAAICAAgAAAMD/////HwMAGADgAAoAAAAAAAAAAAAAAADBfgAAAID//////wMAGABAAAAAAAAAAAAAAAAAAADy/wAAAID//////wEAIAAGAAwAAAAAAAAAAAAAAADw/wEAAAD//////wEAIAAIAAgAAAAAAAAAAAAAAADw/x8AAAD8+P///wAAAAAZYAAAAAAAAAAAAAAAAADg/z8AAAAAwP///wAAAAAbMAAAAAAAAAAAAAAAAADw/z8AAAAAwP//fwAAAAAWfAAAAAAAAAAAAAAAAAD4/38AAAAAwP//HwAAAAAcficAAAAAAAAAAAAAAAD8//8BAAAAwP//DwAAAAAYPiABAAAAAAAAAAAAAAD8//8DAAAAwP//BwAAAAA4vgEaAAAAAAAAAAAAAAD8//8/AAAAgP//BwAAAABwEBL+AAAAAAAAAAAAAAD8////AAAAAP//AwAAAABgAADwAQAAAAAAAAAAAAD8////AQAAAP//AwAAAADABADyAwEAAAAAAAAAAAD4////AQAAAP7/AwAAAAAAHADwBgQAAAAAAAAAAADw////AAAAAP7/BwAAAAAAAAQADAAAAAAAAAAAAADw//9/AAAAAP7/BwAAAAAAAAAAAAAAAAAAAAAAAADg//9/AAAAAP7/BwAAAAAAAICHAAAAAAAAAAAAAADg//8/AAAAAP//BwEAAAAAANDHAAAAAAAAAAAAAADA//8/AAAAAP//hwMAAAAAAPjHAQAAAAAAAAAAAAAA//8/AAAAAP//4QEAAAAAAPzfAQAAAAAAAAAAAAAA/v8/AAAAAP//4AEAAAAAAP7/AwAAAAAAAAAAAAAA/v8fAAAAAP5/wAAAAAAAgP//ByAAAAAAAAAAAAAA/v8fAAAAAP7/4AAAAAAA4P//D0AAAAAAAAAAAAAA/v8HAAAAAPz/4AAAAAAA8P//HwAAAAAAAAAAAAAA/v8AAAAAAPx/YAAAAAAA8P//PwAAAAAAAAAAAAAA/v8AAAAAAPw/AAAAAAAA8P//PwAAAAAAAAAAAAAA/v8AAAAAAPw/AAAAAAAA8P//PwAAAAAAAAAAAAAA/38AAAAAAPgfAAAAAAAA4P//PwAAAAAAAAAAAAAA/z8AAAAAAPAPAAAAAAAA4P//PwAAAAAAAAAAAAAA/x8AAAAAAPAHAAAAAAAA4B/+PwAAAAAAAAAAAAAA/w8AAAAAAPABAAAAAAAA4Af0HwAAAAAAAAAAAAAA/wMAAAAAAAAAAAAAAAAAAADwDwAIAAAAAAAAAACA/wMAAAAAAAAAAAAAAAAAAADgDwAQAAAAAAAAAACA/wEAAAAAAAAAAAAAAAAAAADAAgBwAAAAAAAAAACAfwAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAACAHwAAAAAAAAAAAAAAAAAAAAAABgAQAAAAAAAAAACAHwAAAAAAAAAAAAAAAAAAAAAABgAMAAAAAAAAAADADwAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAADABwAAAAAAAAAAAAAAAAAAAAAAAIADAAAAAAAAAADADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAgwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAADwAAAR4Pv4HAAAAAAAAAAAAAAAACAAAAAAAAAAA4P8/4P//////BwAAAAAAAAAAAAAAPwAAAAAAAADg//8//P///////wMAAAAAAAAAAACAewAAAADI/v////8///////////8BAAAAAAAAABAAeAAAAID///////////////////8DAAAAAAAe4P//fwAAAMD//////////////////38AAADA////////BwAAAPz//////////////////x8AAEDz//////8/AAAA8P///////////////////x8AABj///////8PAIAH/////////////////////38AAADA//////8/gPAD4P///////////////////wcAAAD+////////P4Dx/////////////////////w8AAAD8//////////////////////////////////8A/wMA/v//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////");
+ const isLand=(lon,lat)=>{const x=Math.min(239,Math.floor((lon+180)/1.5)),y=Math.min(119,Math.floor((90-lat)/1.5)),i=y*240+x;return(M.charCodeAt(i>>3)>>(i&7))&1};
+ const vec=(lon,lat)=>{const c=Math.cos(lat*RD);return[c*Math.sin(lon*RD),Math.sin(lat*RD),c*Math.cos(lon*RD)]};
+ const LAND=[],SEA=[];for(let la=-58;la<=80;la+=1.8){const step=1.8/Math.max(.17,Math.cos(la*RD));for(let lo=-180;lo<180;lo+=step){
+  if(isLand(lo,la))LAND.push(vec(lo,la));else if(rnd()<.07)SEA.push(vec(lo,la))}}
+ const CITY=[[88.4,22.6],[77.2,28.6],[72.9,19],[90.4,23.8],[55.3,25.2],[103.8,1.35],[116.4,39.9],[139.7,35.7],[37.6,55.7],[31.2,30],[3.4,6.5],[28,-26.2],[-.1,51.5],[2.3,48.9],[-74,40.7],[-118,34],[-99,19.4],[-46.6,-23.5],[-58.4,-34.6],[151,-33.9]].map(c=>vec(...c));
+ // signal arcs between pairs of cities
+ const ARC=Array.from({length:18},(_,i)=>{const a=CITY[i%CITY.length],b=CITY[(i*7+3)%CITY.length],pts=[];
+  const w=Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2]))),sw=Math.sin(w)||1;
+  for(let k=0;k<=24;k++){const u=k/24,p=Math.sin((1-u)*w)/sw,q=Math.sin(u*w)/sw,h=1+Math.sin(u*Math.PI)*w*.09;pts.push([0,1,2].map(j=>(a[j]*p+b[j]*q)*h))}
+  return{pts,o:rnd(),v:.16+rnd()*.14}});
+ const RAY=Array.from({length:44},()=>({a:rnd()*TAU,p:rnd(),v:.1+rnd()*.3,c:rnd()<.65?"56,189,248":"217,70,239"}));
+ const STAR=Array.from({length:130},()=>[rnd(),rnd(),rnd()*TAU]);
+ // soft glow sprite, reused for city lights and signal heads
+ const glow=c=>{const s=document.createElement("canvas");s.width=s.height=32;const x=s.getContext("2d"),r=x.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,"#fff");r.addColorStop(.25,`rgba(${c},.9)`);r.addColorStop(1,`rgba(${c},0)`);x.fillStyle=r;x.fillRect(0,0,32,32);return s},RED=glow("251,113,93"),CYAN=glow("56,189,248");
+ let W=0,H=0,last=0;
+ const size=()=>{const d=Math.min(devicePixelRatio||1,1.5);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
+ const ring=(x,y,r,a,b,w,c,dash)=>{g.beginPath();g.setLineDash(dash||[]);g.lineWidth=w;g.strokeStyle=c;g.arc(x,y,r,a,b);g.stroke();g.setLineDash([])};
+ function draw(t){
+  g.globalCompositeOperation="source-over";g.clearRect(0,0,W,H);
+  const R=Math.max(H*1.5,190),cx=W*.6,cy=H*.5+R*.5,rot=-1.5+t*.13,cr=Math.cos(rot),sr=Math.sin(rot),ct=Math.cos(.42),st=Math.sin(.42);
+  const P=v=>{const x=v[0]*cr+v[2]*sr,z0=v[2]*cr-v[0]*sr,y=v[1]*ct-z0*st,z=v[1]*st+z0*ct;return[cx+x*R,cy-y*R,z,x]};
+  const seen=p=>p[0]>-8&&p[0]<W+8&&p[1]>-8&&p[1]<H+8;
+  for(const s of STAR){g.fillStyle=`rgba(199,210,254,${.2+.5*Math.abs(Math.sin(t+s[2]))})`;g.fillRect(s[0]*W,s[1]*H,1.2,1.2)}
+  // atmosphere and dark ocean body
+  let gr=g.createRadialGradient(cx,cy,R*.85,cx,cy,R*1.3);gr.addColorStop(0,"rgba(147,51,234,.6)");gr.addColorStop(.35,"rgba(99,102,241,.25)");gr.addColorStop(1,"rgba(99,102,241,0)");
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  gr=g.createRadialGradient(cx-R*.35,cy-R*.75,R*.1,cx,cy,R);gr.addColorStop(0,"#1e2a78");gr.addColorStop(.6,"#0d1240");gr.addColorStop(1,"#2a1259");
+  g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R,0,TAU);g.fill();
+  g.globalCompositeOperation="lighter";
+  g.fillStyle="rgba(99,102,241,.45)";for(const v of SEA){const p=P(v);if(p[2]>0&&seen(p))g.fillRect(p[0],p[1],1.2,1.2)}
+  for(const v of LAND){const p=P(v);if(p[2]<=0||!seen(p))continue;const q=1.1+p[2]*1.5;
+   g.fillStyle=`rgba(${p[3]<-.4?"232,121,249":p[3]>.45?"129,140,248":"96,205,255"},${.25+p[2]*.65})`;g.fillRect(p[0]-q/2,p[1]-q/2,q,q)}
+  CITY.forEach((v,i)=>{const p=P(v);if(p[2]<=.05||!seen(p))return;const s=(10+6*Math.sin(t*2.5+i))*(.5+p[2]*.5);g.drawImage(RED,p[0]-s/2,p[1]-s/2,s,s)});
+  for(const a of ARC){const head=((a.o+t*a.v)%1.5)*24;let prev=null;
+   for(let k=0;k<a.pts.length;k++){const p=P(a.pts[k]);if(prev&&p[2]>0&&prev[2]>0){const tail=head-k,al=tail>=0&&tail<10?.95*(1-tail/10):.1;
+     g.strokeStyle=`rgba(103,232,249,${al})`;g.lineWidth=al>.1?1.8:.8;g.beginPath();g.moveTo(prev[0],prev[1]);g.lineTo(p[0],p[1]);g.stroke()}
+    if(p[2]>0&&k==Math.floor(head))g.drawImage(CYAN,p[0]-7,p[1]-7,14,14);prev=p}}
+  for(const r of RAY){const p=(r.p+t*r.v)%1,d=R+p*p*W*.6,c=Math.cos(r.a),s=Math.sin(r.a)*.55,x=cx+c*d,y=cy+s*d,L=14+p*90;
+   const l=g.createLinearGradient(x-c*L,y-s*L,x,y);l.addColorStop(0,`rgba(${r.c},0)`);l.addColorStop(1,`rgba(${r.c},${.85*(1-p)})`);
+   g.strokeStyle=l;g.lineWidth=1+p;g.beginPath();g.moveTo(x-c*L,y-s*L);g.lineTo(x,y);g.stroke()}
+  // glowing edge and orbit rings
+  g.shadowColor="#c084fc";g.shadowBlur=22;ring(cx,cy,R,0,TAU,2,"rgba(233,213,255,.85)");g.shadowBlur=0;
+  ring(cx,cy,R*1.1,t*.2,t*.2+2.4,1,"rgba(56,189,248,.5)");ring(cx,cy,R*1.2,3-t*.15,5-t*.15,1,"rgba(56,189,248,.35)",[2,6]);
+  // HUD rings on the right
+  if(W>700){const x=W*.885,y=H*.66,r=Math.min(H*.3,52);
+   ring(x,y,r,t*.7,t*.7+5,2.5,"rgba(34,211,238,.85)");ring(x,y,r*.78,t*.3,t*.3+TAU,r*.22,"rgba(34,211,238,.5)",[2,4]);
+   ring(x,y,r*.56,-t*1.1,-t*1.1+4.4,2.5,"rgba(34,211,238,.9)");ring(x,y,r*1.2,-t*.4,-t*.4+1.6,1.2,"rgba(34,211,238,.6)");
+   for(let i=0;i<4;i++){const a=t*.5+i*1.571;g.drawImage(CYAN,x+Math.cos(a)*r*1.2-6,y+Math.sin(a)*r*1.2-6,12,12)}}
+ }
+ const loop=ms=>{requestAnimationFrame(loop);if(ms-last<33)return;last=ms;if(cv.clientWidth!=W||cv.clientHeight!=H)size();draw(ms/1000)};
+ if(still){const once=()=>{size();draw(6)};addEventListener("resize",once);once()}else requestAnimationFrame(loop)}
 </script></body></html>
