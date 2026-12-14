@@ -105,6 +105,29 @@ th.bl{animation:blh 1s ease-in-out infinite}
 @keyframes blr{0%,100%{opacity:1;box-shadow:0 0 14px 2px #ef4444aa}50%{opacity:.15;box-shadow:none}}
 @keyframes blt{50%{color:#ef4444}}
 @keyframes blh{50%{background:#ef4444;color:#fff}}
+/* ===== grouped tabs: menu bar with dropdowns (Dispo, 60/90 Second) ===== */
+.tabs{position:relative;z-index:30}
+.dd{position:relative}
+.tabs .dd>button::after{content:"▾";display:inline-block;margin-left:8px;transition:transform .2s}
+.dd.open>button::after{transform:rotate(180deg)}
+.menu{position:absolute;top:100%;left:0;padding-top:6px;display:none;z-index:40}
+.dd.open>.menu{display:block}
+.menu div{display:flex;flex-direction:column;gap:4px;min-width:240px;padding:6px;background:#1e1b4b;border:1px solid #ffffff33;border-radius:12px;box-shadow:0 14px 30px #0009}
+.tabs .menu button{animation:none;text-align:left;white-space:nowrap}
+.tabs .menu button:hover{transform:translateX(3px)}
+@media(max-width:700px){#top{position:relative}}
+#top .tabs{margin:8px 0 0;gap:6px}
+#top .tabs>button,#top .dd>button{padding:7px 12px;font-size:12.5px}
+/* ===== selected LOB + selected report: strong colour animation ===== */
+.lobt button.on,#top .tabs button.on{--a:var(--c,#2563eb);background:linear-gradient(110deg,#4f46e5,#db2777,#ea580c,#db2777,#4f46e5);background-size:300% 100%;color:#fff;text-shadow:0 1px 3px #000a;outline:2px solid #fff;outline-offset:0;animation:selflow 1.6s linear infinite,selglow 1s ease-in-out infinite}
+#top .tabs button.on{border-left-color:#fff}
+.lobt button.on:hover,#top .tabs button.on:hover{background:linear-gradient(110deg,#4f46e5,#db2777,#ea580c,#db2777,#4f46e5);background-size:300% 100%}
+@keyframes selflow{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes selglow{0%,100%{box-shadow:0 0 4px 0 #f472b6;filter:brightness(1)}50%{box-shadow:0 0 18px 5px #f472b6;filter:brightness(1.25)}}
+/* ===== light colours for the LOB buttons that are not selected ===== */
+.lobt button:not(.on){background:var(--l);color:#1e1b4b}
+.lobt button:not(.on):hover{background:var(--l);filter:brightness(1.07)}
+.lobt button:nth-of-type(1){--l:#c7d2fe}.lobt button:nth-of-type(2){--l:#bae6fd}.lobt button:nth-of-type(3){--l:#bbf7d0}.lobt button:nth-of-type(4){--l:#fde68a}.lobt button:nth-of-type(5){--l:#f5d0fe}
 </style></head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
 <div id="ld"><div class="sp"></div><p>Loading call data</p></div>
@@ -116,6 +139,7 @@ th.bl{animation:blh 1s ease-in-out infinite}
 <a class="home" href="https://qualityanalystkcbpl-collab.github.io/call-quality/" title="Back to the Call Quality home page"><i>←</i><span class="hb"><b>🏠 Back to Home</b><small>Call Quality Page</small></span></a>
 </div>
 <div class="lobt" id="lobt"></div>
+<div class="tabs" id="tabs"></div>
 </div>
 <div class="card bar">
  <label>Month<select id="mo" onchange="setM()"><option value="">All months</option></select></label>
@@ -127,7 +151,6 @@ th.bl{animation:blh 1s ease-in-out infinite}
  <label>Call list type<select id="dty" onchange="render()"><option value="">All</option><option value="UNATTENDED">Inbound unattended</option><option value="OPEN_CALL">Excluded (call open)</option></select></label>
  <button class="go" onclick="go(1,true)">🔄 Apply</button><button class="xl" onclick="xls(false)">⬇ Excel (this tab)</button><button class="xl" onclick="xls(true)">⬇ Excel (all reports)</button>
 </div>
-<div class="tabs" id="tabs"></div>
 <div id="kp" class="kpis"></div>
 <div class="card t" id="chc"><div style="height:290px"><canvas id="ch"></canvas></div></div>
 <div class="card t" id="tc"><div class="ts"><input id="ts" type="search" placeholder="🔍 Search in this table (agent, dispo, date, phone ...)" oninput="dts()"><button class="go" onclick="clr()">✕ Clear</button><span id="tn"></span></div><div class="w" id="tb"></div></div>
@@ -173,7 +196,27 @@ const need=t=>t==14||t==15?["att"]:t==13?["daily"]:["summary","sla"].concat(t==5
 async function go(a,force){
  try{const x=FL();await ensure(tab==11?allMonths():monthsBetween(x.f,x.t),need(tab),force)}catch(e){$("st").textContent="⚠ "+e.message;return}
  render(a)}
-function goT(i){tab=i;$("ts").value="";go(1)}
+function goT(i){tab=i;$("ts").value="";shutM();markT();go(1)}
+// menu bar: the tabs listed in a group go inside one dropdown button (numbers = position in TABS)
+const GRP=[{n:"Dispo",ic:"🏷️",c:"#f59e0b",t:[2,3]},{n:"60/90 Second",ic:"🎯",c:"#059669",t:[6,7,8]}];
+function drawTabs(){
+ const btn=i=>{const t=TABS[i];return `<button data-i="${i}" style="--c:${t[2]}" onclick="goT(${i})">${t[1]} ${t[0]}</button>`};
+ $("tabs").innerHTML=ORD.map(i=>{const k=GRP.findIndex(g=>g.t.includes(i));if(k<0)return btn(i);const g=GRP[k];
+  return i!=g.t[0]?"":`<div class="dd"><button data-g="${k}" style="--c:${g.c}" aria-haspopup="true" aria-expanded="false">${g.ic} ${g.n}</button><div class="menu"><div>${g.t.map(btn).join("")}</div></div></div>`}).join("");
+ const mouse=matchMedia("(hover:hover)").matches;
+ document.querySelectorAll(".dd").forEach(d=>{const b=d.firstChild;
+  b.onclick=e=>{const o=mouse&&e.detail?true:!d.classList.contains("open");shutM();if(o)openM(d)};
+  if(mouse){d.onmouseenter=()=>{shutM();openM(d)};d.onmouseleave=shutM}});markT()}
+function openM(d){d.classList.add("open");d.firstChild.setAttribute("aria-expanded","true");
+ const m=d.lastChild;m.style.left="0px";const over=m.getBoundingClientRect().right-document.documentElement.clientWidth+8;if(over>0)m.style.left=-over+"px"}
+function shutM(){document.querySelectorAll(".dd.open").forEach(d=>{d.classList.remove("open");d.firstChild.setAttribute("aria-expanded","false")})}
+addEventListener("click",e=>{if(!e.target.closest(".dd"))shutM()});
+addEventListener("keydown",e=>{if(e.key=="Escape")shutM()});
+// highlight the current tab; a group button also shows which of its reports is open
+function markT(){
+ document.querySelectorAll("#tabs button[data-i]").forEach(b=>{const i=+b.dataset.i;b.className=i==tab?"on":"";b.style.display=CO.includes(i)&&!lobOk(i,$("lob").value)?"none":""});
+ document.querySelectorAll("#tabs button[data-g]").forEach(b=>{const g=GRP[b.dataset.g],on=g.t.includes(tab);b.className=on?"on":"";b.style.setProperty("--c",on?TABS[tab][2]:g.c);
+  b.textContent=`${g.ic} ${g.n}`+(on?` : ${TABS[tab][0].replace("Answer 60/90s – ","")}`:"")})}
 function fillM(){$("mo").innerHTML='<option value="">All months (slower)</option>'+allMonths().reverse().map(k=>`<option value="${k}">${new Date(+k.slice(0,4),+k.slice(5,7)-1,1).toLocaleString("en-GB",{month:"long",year:"numeric"})}</option>`).join("")}
 async function setM(){const v=$("mo").value;
  if(v){$("f").value=v+"-01";$("t").value=mEnd(v);return go(1)}
@@ -182,7 +225,7 @@ async function setM(){const v=$("mo").value;
  const ds=S.map(r=>r[0]).sort();if(ds.length)$("t").value=ds[ds.length-1];render(1)}
 async function init(){
  if(LOGO){const dl=$("lgw").innerHTML;$("lgw").innerHTML=`<img src="${esc(LOGO)}" alt="logo" style="height:48px;border-radius:10px">`;$("lgw").firstChild.onerror=()=>{$("lgw").innerHTML=dl}}
- $("tabs").innerHTML=ORD.map(i=>{const t=TABS[i];return `<button data-i="${i}" style="--c:${t[2]}" onclick="goT(${i})">${t[1]} ${t[0]}</button>`}).join("");
+ drawTabs();
  fillM();drawL();
  try{LOG=(await get("log")).rows;lastInfo();
   const am=allMonths(),m=am[am.length-1];   // default = current month (others, or "All months", can be picked from the Month filter)
@@ -341,7 +384,7 @@ function clr(){$("ts").value="";dts()}
 function render(a){
  ANIM=!!a;document.body.classList.toggle("na",!ANIM);const id=++RID;
  if(!S.length&&!LOG.length)return;
- [...$("tabs").children].forEach(b=>{b.className=b.dataset.i==tab?"on":"";b.style.display=CO.includes(+b.dataset.i)&&!lobOk(+b.dataset.i,$("lob").value)?"none":""});document.documentElement.style.setProperty("--c",TABS[tab][2]);
+ markT();document.documentElement.style.setProperty("--c",TABS[tab][2]);
  const B=cur=build(tab),rows=flt(),ag=rows.filter(r=>r[4]!="(SYSTEM)"),A=agg(ag,()=>"x").x||{calls:0,conn:0,talk:0,wrap:0,sh:0,bad:0,inb:0,out:0,ci:0,co:0,ti:0,to:0,wi:0,wo:0},
   ab=rows.filter(r=>r[4]=="(SYSTEM)"&&r[3]=="INBOUND").reduce((s,r)=>s+r[8],0),x=FL(),cc=$("chc"),tc=$("tc"),kp=$("kp");
  const dd=agg(ag,r=>r[0]),dk=Object.keys(dd).sort((a,b)=>dd[b].calls-dd[a].calls),
