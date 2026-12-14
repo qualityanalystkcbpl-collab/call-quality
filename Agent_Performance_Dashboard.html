@@ -141,6 +141,28 @@ th.bl{animation:blh 1s ease-in-out infinite}
 #top .sub #st{display:inline-block;width:max-content;max-width:none;box-sizing:content-box;white-space:nowrap;padding-left:100%;animation:stmq 18s linear infinite}
 #top .sub:hover #st{animation-play-state:paused}
 @keyframes stmq{to{transform:translateX(-100%)}}
+/* ===== footer ===== */
+.ft{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin-top:12px;padding:8px 14px;border-radius:10px;background:#0f172acc;color:#cbd5e1;font-size:11.5px}
+.ft a{color:#93c5fd;text-decoration:none}.ft a:hover{text-decoration:underline}
+.ft .nm{font-size:13px;font-weight:800;background:linear-gradient(90deg,#f472b6,#fbbf24,#34d399,#38bdf8,#a78bfa,#f472b6);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nmflow 3s linear infinite}
+@keyframes nmflow{to{background-position:-200% 0}}
+/* ===== Live view ===== */
+.lobt .lv{display:inline-flex;align-items:center;gap:6px;margin-right:8px;padding:5px 14px;border-radius:999px;background:#dc2626;color:#fff;font-size:12px;font-weight:800;text-decoration:none}
+.lobt .lv i,.lvg header i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;animation:lvbl 1s ease-in-out infinite}
+.lobt .lv.on{outline:2px solid #fff;box-shadow:0 0 14px 3px #ef4444}
+@keyframes lvbl{50%{opacity:.2}}
+#live{display:none}body.livemode #live{display:block}
+body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.livemode #top .tabs{display:none!important}
+.lvh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;color:#fff;font-size:15px}
+.lvh button,.lvg header a{margin-left:6px;padding:6px 10px;border:0;border-radius:8px;background:#ffffff26;color:#fff;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none}
+.lvh button.on{background:#2563eb}
+.lvn{margin:8px 0;color:#c4b5fd;font-size:12px}
+.lvg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.lvg.side{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){.lvg.side{grid-template-columns:minmax(0,1fr)}}
+.lvg section{align-self:start;border-radius:12px;overflow:hidden;background:#1e1b4b;border:2px solid #7c3aed}
+.lvg header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;color:#fff}
+.lvg header i{margin-right:8px;background:#22c55e}
+.lvw{position:relative;overflow:hidden;background:#fff}.lvw iframe{position:absolute;left:0;border:0;transform-origin:0 0}
 </style></head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
 <div id="ld"><div class="sp"></div><p>Loading call data</p></div>
@@ -155,6 +177,7 @@ th.bl{animation:blh 1s ease-in-out infinite}
 <div class="lobt" id="lobt"></div>
 <div class="tabs" id="tabs"></div>
 </div>
+<div id="live"></div>
 <div class="card bar">
  <label>Month<select id="mo" onchange="setM()"><option value="">All months</option></select></label>
  <label>From<input type="date" id="f" onchange="$('mo').value='';go()"></label><label>To<input type="date" id="t" onchange="$('mo').value='';go()"></label>
@@ -168,14 +191,38 @@ th.bl{animation:blh 1s ease-in-out infinite}
 <div id="kp" class="kpis"></div>
 <div class="card t" id="chc"><div style="height:290px"><canvas id="ch"></canvas></div></div>
 <div class="card t" id="tc"><div class="ts"><input id="ts" type="search" placeholder="🔍 Search in this table (agent, dispo, date, phone ...)" oninput="dts()"><button class="go" onclick="clr()">✕ Clear</button><span id="tn"></span></div><div class="w" id="tb"></div></div>
+<footer class="ft">
+ <span>© 2026 Developed &amp; Maintained by <b class="nm">Kalyan Sarkar</b></span>
+ <span>✉ Mail me: <a href="mailto:kalyan.sarkar@gtplkcbpl.com">kalyan.sarkar@gtplkcbpl.com</a></span>
+ <span>☎ Mobile/WhatsApp: <a href="https://wa.me/916292232714" target="_blank" rel="noopener">+91 6292232714</a></span>
+ <span>🌐 Recommended browser: Google Chrome</span>
+</footer>
 <script>
 const API="https://script.google.com/macros/s/AKfycbyElQPB8yXEqwuMgb33ZBjGYX7YLHSQPJGJCSbQLoJPQp33kwc5YhYf-O_LScq9QdVC/exec", READ_KEY="KALYAN", START="2026-12-01", LOGO="logo2.png";   // logo image (keep logo2.png in the same folder as this html). If missing, the built-in K logo is shown.
 const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Answer 60/90s – LOB","🎯","#059669"],["Answer 60/90s – Group","⏳","#0891b2"],["Answer 60/90s – Date","🗓️","#6366f1"],["Customer (Mobile)","📱","#db2777"],["Call Details","🔎","#f43f5e"],["Month Wise","📆","#8b5cf6"],["Data Coverage","✅","#10b981"],["CATV Daily Summary","📋","#0ea5e9"],["Agent Login – Date","🕘","#0f766e"],["Agent Login – Monthly Avg","📈","#9333ea"]];
 const CO=[13,14,15],lobOk=(t,l)=>t==13?l=="CATV":l!="";   // CATV Daily Summary: CATV only. Agent Login tabs: CATV and the BB LOBs
 const ORD=[0,13,14,15,...TABS.map((_,i)=>i).filter(i=>i&&!CO.includes(i))];   // button order on screen (the tab numbers stay as they are)
 const LOBT=[["","🌐 All LOB"],["CATV","📺 CATV"],["BB RENEWAL","🔁 BB RENEWAL"],["BB TECH SUPPORT","🛠️ BB TECH SUPPORT"],["BB OTHER","📦 BB OTHER"]];
-function drawL(){$("lobt").innerHTML="<b>LOB</b>"+LOBT.map(l=>`<button class="${$("lob").value==l[0]?"on":""}" onclick="setL('${l[0]}')">${l[1]}</button>`).join("")}
-function setL(v){$("lob").value=v;drawL();if(CO.includes(tab)&&!lobOk(tab,v))tab=0;go(1)}
+// ---- Live view: the two real-time reports, cropped to the counts + agent table ----
+const LIVE=[{n:"Broadband Realtime View",u:"http://192.168.51.30/omtel/realtime_report.php?RR=0&DB=0&groups[]=ALL-ACTIVE&user_group_filter[]=ALL-GROUPS&user_group_filter[]=ALL-GROUPS&ingroup_filter[]=ALL-INGROUPS&adastats=1&SIPmonitorLINK=&IAXmonitorLINK=&usergroup=&UGdisplay=0&UidORname=1&orderby=timeup&SERVdisplay=0&CALLSdisplay=1&PHONEdisplay=0&CUSTPHONEdisplay=0&with_inbound=Y&monitor_active=&monitor_phone=&ALLINGROUPstats=&DROPINGROUPstats=0&NOLEADSalert=&CARRIERstats=0&PRESETstats=0&AGENTtimeSTATS=0&parkSTATS=0&SLAinSTATS=0&INGROUPcolorOVERRIDE=0&droppedOFtotal=0&report_display_type=TEXT",top:120,w:1000,h:470},
+ {n:"CATV Realtime View",u:"http://146.196.46.254:151/omtel/realtime_report.php?RR=0&DB=0&groups[]=ALL-ACTIVE&adastats=&SIPmonitorLINK=&IAXmonitorLINK=&usergroup=&UGdisplay=0&UidORname=1&orderby=timeup&SERVdisplay=0&CALLSdisplay=1&PHONEdisplay=0&CUSTPHONEdisplay=0&with_inbound=Y&monitor_active=&monitor_phone=101&ALLINGROUPstats=&DROPINGROUPstats=0&NOLEADSalert=&CARRIERstats=0&PRESETstats=0&AGENTtimeSTATS=0",top:118,w:1000,h:330}];
+let LV=false,LVS=false;   // LVS: side by side
+const lvSecure=location.protocol=="https:";   // an https page is not allowed to show http pages inside a box
+function lvFit(){document.querySelectorAll(".lvw").forEach(w=>{const l=LIVE[w.dataset.k],s=Math.min(1.35,w.clientWidth/l.w);w.firstChild.style.transform=`scale(${s})`;w.style.height=l.h*s+"px"})}
+function lvDraw(){
+ const link=(l,t)=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">${t}</a>`;
+ $("live").innerHTML=`<div class="lvh"><b>📡 Live Agent Report</b><span><button onclick="lvSide(false)" class="${LVS?"":"on"}">⬍ Top / bottom</button><button onclick="lvSide(true)" class="${LVS?"on":""}">⬌ Side by side</button><button onclick="lvDraw()">🔄 Reload</button></span></div>
+ <p class="lvn">${lvSecure?"This website is https, and the report servers are http, so the browser does not allow them inside this page. Open each live report with its button, or open this dashboard file from the office PC to see them here.":"Box empty? Click Login once, enter ID and password, then press Reload."}</p>
+ <div class="lvg${LVS?" side":""}">${LIVE.map((l,k)=>`<section><header><b><i></i>${l.n}</b>${link(l,lvSecure?"▶ Open live report":"🔑 Login / full page")}</header>${lvSecure?"":`<div class="lvw" data-k="${k}"><iframe title="${l.n}" src="${esc(l.u)}" style="width:${l.w}px;height:${l.top+l.h}px;top:0;margin-top:0" data-top="${l.top}"></iframe></div>`}</section>`).join("")}</div>`;
+ document.querySelectorAll(".lvw").forEach(w=>{const f=w.firstChild,l=LIVE[w.dataset.k];f.style.top="0";f.style.marginTop="0";f.style.left="0"});
+ lvFit();
+ // move each frame up so the box starts at "current active calls"
+ document.querySelectorAll(".lvw").forEach(w=>{const f=w.firstChild;f.style.translate=`0 ${-f.dataset.top*(Math.min(1.35,w.clientWidth/LIVE[w.dataset.k].w))}px`})}
+function lvSide(v){LVS=v;lvDraw()}
+function setLive(v){if(v==LV)return;LV=v;document.body.classList.toggle("livemode",v);if(v)lvDraw();else $("live").innerHTML="";drawL()}
+addEventListener("resize",()=>{if(LV)lvDraw()});
+function drawL(){$("lobt").innerHTML=`<a href="#" class="lv${LV?" on":""}" onclick="setLive(true);return false"><i></i>Live</a><b>LOB</b>`+LOBT.map(l=>`<button class="${!LV&&$("lob").value==l[0]?"on":""}" onclick="setL('${l[0]}')">${l[1]}</button>`).join("")}
+function setL(v){setLive(false);$("lob").value=v;drawL();if(CO.includes(tab)&&!lobOk(tab,v))tab=0;go(1)}
 const KC=["#2563eb","#7c3aed","#0d9488","#f59e0b","#ec4899","#ef4444","#10b981","#0891b2"],LOBS=["CATV","BB RENEWAL","BB TECH SUPPORT","BB OTHER"];
 let _t;const dq=()=>{clearTimeout(_t);_t=setTimeout(render,250)};
 let RID=0,ANIM=true,tab=0,S=[],SH=[],LOG=[],CU=[],cuErr="",DE=[],deErr="",DLY=[],dyErr="",SL=[],slErr="",AT=[],atErr="",chart,cur;
@@ -210,7 +257,7 @@ const need=t=>t==14||t==15?["att"]:t==13?["daily"]:["summary","sla"].concat(t==5
 async function go(a,force){
  try{const x=FL();await ensure(tab==11?allMonths():monthsBetween(x.f,x.t),need(tab),force)}catch(e){$("st").textContent="⚠ "+e.message;return}
  render(a)}
-function goT(i){tab=i;$("ts").value="";shutM();markT();go(1)}
+function goT(i){setLive(false);tab=i;$("ts").value="";shutM();markT();go(1)}
 // menu bar: the tabs listed in a group go inside one dropdown button (numbers = position in TABS)
 const GRP=[{n:"Dispo",ic:"🏷️",c:"#f59e0b",t:[2,3]},{n:"60/90 Second",ic:"🎯",c:"#059669",t:[6,7,8]},{n:"Agent Login",ic:"🕘",c:"#0f766e",t:[14,15]}];
 function drawTabs(){
