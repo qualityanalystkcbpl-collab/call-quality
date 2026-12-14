@@ -160,7 +160,7 @@ const LA={summary:[8,18],short:[7,8],sla:[3,7],customer:[6,9],detail:[10,13],dai
 const getArr=a=>({summary:S,short:SH,sla:SL,customer:CU,detail:DE,daily:DLY,att:AT})[a];
 function setArr(a,v){if(a=="summary")S=v;else if(a=="short")SH=v;else if(a=="sla")SL=v;else if(a=="daily")DLY=v;else if(a=="att")AT=v;else if(a=="customer")CU=v;else DE=v}
 async function loadA(a,m){
- try{const rows=(await get(a,{from:m+"-01",to:mEnd(m)})).rows,[lo,hi]=LA[a];rows.forEach(r=>{for(let i=lo;i<hi;i++)r[i]=+r[i]});
+ try{const rows=(await get(a,{from:m+"-01",to:mEnd(m)})).rows,[lo,hi]=LA[a];rows.forEach(r=>{for(let i=lo;i<hi;i++)r[i]=+r[i];if(a=="att")for(let i=11;i<14;i++)r[i]=+r[i]||0});
   setArr(a,getArr(a).filter(r=>String(r[0]).slice(0,7)!=m).concat(rows));LD[a].add(m);
   if(a=="sla")slErr="";else if(a=="customer")cuErr="";else if(a=="detail")deErr="";else if(a=="daily")dyErr="";else if(a=="att")atErr=""}
  catch(e){if(a=="sla")slErr=e.message;else if(a=="customer")cuErr=e.message;else if(a=="detail")deErr=e.message;else if(a=="daily")dyErr=e.message;else if(a=="att")atErr=e.message;else throw e}}
@@ -230,31 +230,38 @@ const dmy=s=>s?s.slice(8,10)+"-"+s.slice(5,7)+" "+s.slice(11,19):"–";
 // average clock time (handles times on both sides of midnight)
 const avT=a=>{if(!a.length)return"–";let x=0,y=0;a.forEach(s=>{const g=(+s.slice(11,13)*60+ +s.slice(14,16))/1440*2*Math.PI;x+=Math.cos(g);y+=Math.sin(g)});let m=Math.round(Math.atan2(y,x)/(2*Math.PI)*1440);m=(m+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
 const good=r=>r[10]=="OK"||r[10]=="FIXED";
+const TARGET=510;   // mandatory login per day in minutes (8 hr 30 min) = Support + Helpdesk together
+const RANK={OK:0,FIXED:1,OPEN:2,CHECK:3},shortBy=s=>Math.max(0,TARGET-Math.round(s/60))*60;
+// one record per agent per date (two shifts on a date are added together)
+function dayRows(R){const G={};R.forEach(r=>{const d=String(r[0]).slice(0,10),k=d+"|"+r[2],a=G[k]=G[k]||{d,id:r[2],n:r[3],g:r[4],first:"",last:"",s:0,sup:0,hlp:0,oth:0,ses:0,st:"OK"},f=String(r[5]),l=String(r[6]);
+ if(f&&(!a.first||f<a.first))a.first=f;if(l>a.last)a.last=l;a.s+=r[7];a.ses+=r[9];a.sup+=r[11]||0;a.hlp+=r[12]||0;a.oth+=r[13]||0;if((RANK[r[10]]??3)>RANK[a.st])a.st=r[10]});
+ return Object.values(G)}
 function attTab(monthly){
  const msg=t=>({h:["Info"],rows:[[t]],kpis:[]});
  if(atErr||!AT.length)return msg(atErr?"Login data not available: "+atErr+" (update Code.gs and deploy a new version)":"No login rows for this period yet - run agent_login_pipeline.py");
  const x=FL(),R=AT.filter(r=>{const d=String(r[0]).slice(0,10);return d>=x.f&&d<=x.t&&(!x.q||(r[3]+" "+r[2]).toLowerCase().includes(x.q))});
  if(!R.length)return msg("No login rows between "+x.f+" and "+x.t+".");
- const G={};   // month | agent
- R.forEach(r=>{const d=String(r[0]).slice(0,10),k=d.slice(0,7)+"|"+r[2],a=G[k]=G[k]||{m:d.slice(0,7),id:r[2],n:r[3],g:r[4],days:{},in:[],out:[],bad:0},y=a.days[d]=a.days[d]||{s:0,bad:0};
-  y.s+=r[7];if(!good(r)){y.bad=1;a.bad++}if(r[5])a.in.push(String(r[5]));if(r[6])a.out.push(String(r[6]))});
- const M=Object.values(G).map(a=>{const v=Object.values(a.days),ok=v.filter(y=>!y.bad);return{...a,p:v.length,ok:ok.length,sum:v.reduce((s,y)=>s+y.s,0),avg:ok.length?ok.reduce((s,y)=>s+y.s,0)/ok.length:0}});
- const okD=M.reduce((s,a)=>s+a.ok,0),avgAll=okD?M.reduce((s,a)=>s+a.avg*a.ok,0)/okD:0,total=R.reduce((s,r)=>s+r[7],0),bad=R.filter(r=>!good(r)).length,
-  kpis=[["Agents",new Set(R.map(r=>r[2])).size,""],["Shifts",R.length,""],["Avg login hours",null,HR(avgAll)],["Total login hours",null,HR(total)],["Check / open",bad,""]],
-  opt=(y)=>({responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false,scales:{y:{beginAtZero:true,title:{display:true,text:y}}}});
+ const D=dayRows(R),ok=D.filter(a=>a.st=="OK"||a.st=="FIXED"),sum=(l,k)=>l.reduce((s,a)=>s+a[k],0),nShort=ok.filter(a=>shortBy(a.s)>0).length,oth=sum(D,"oth")>0,
+  kpis=[["Agents",new Set(D.map(a=>a.id)).size,""],["Avg login hours",null,HR(ok.length?sum(ok,"s")/ok.length:0)],["Support hours",null,HR(sum(D,"sup"))],["Helpdesk hours",null,HR(sum(D,"hlp"))],["Days 8:30 met",ok.length-nShort,""],["Days short of 8:30",nShort,""],["Check / open",D.length-ok.length,""]],
+  opt=(y,st)=>({responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false,scales:{x:{stacked:st},y:{stacked:st,beginAtZero:true,title:{display:true,text:y}}}});
  if(monthly){
-  M.sort((a,b)=>a.m!=b.m?(a.m<b.m?1:-1):String(a.n).localeCompare(String(b.n)));
-  const last=M[0].m,top=M.filter(a=>a.m==last).sort((a,b)=>b.avg-a.avg);
-  return{h:["Month","Agent","User ID","Group","Days present","Total login hours","Avg login hours / day","Avg first login","Avg last logout","Shifts to check"],
-   rows:M.map(a=>[mLab(a.m),a.n,a.id,a.g,a.p,HR(a.sum),HR(a.avg),avT(a.in),avT(a.out),a.bad||""]),kpis,
-   chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:top.map(a=>a.n),datasets:[{label:"Avg login hours / day – "+mLab(last),data:top.map(a=>+(a.avg/3600).toFixed(2)),backgroundColor:"#9333ea"}]},options:opt("Hours")})},
-   note:"Days with a missing login/logout are not used in the average. From/To and Agent filters apply."}}
- const L=R.slice().sort((a,b)=>{const p=String(a[0]).slice(0,10),q=String(b[0]).slice(0,10);return p!=q?(p<q?1:-1):String(a[3]).localeCompare(String(b[3]))}),
-  ds=[...new Set(R.map(r=>String(r[0]).slice(0,10)))].sort(),ST={OK:["OK","g"],FIXED:["OK (adjusted)","g"],CHECK:["Check: login/logout missing","r"],OPEN:["Still logged in","o"]};
- return{h:["Date","Agent","User ID","Group","First login","Last logout","Login hours","Break / gap","Sessions","Status"],
-  rows:L.map(r=>{const d=String(r[0]).slice(0,10),s=ST[r[10]]||[r[10],""];return[d,r[3],r[2],r[4],dmy(String(r[5])),dmy(String(r[6])),HR(r[7]),good(r)?HR(r[8]-r[7]):"–",r[9],{v:s[0],d:s[0],c:s[1]}]}),lim:500,kpis,
-  chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:ds.map(d=>d.slice(5)),datasets:[{label:"Agents logged in",data:ds.map(d=>new Set(R.filter(r=>String(r[0]).slice(0,10)==d).map(r=>r[2])).size),backgroundColor:"#0f766e"}]},options:opt("Agents")})},
-  note:R.length+" shifts • CATV only • night shift counts on the login date"}}
+  const G={};D.forEach(a=>{const k=a.d.slice(0,7)+"|"+a.id;(G[k]=G[k]||[]).push(a)});
+  const M=Object.values(G).map(l=>{const v=l.filter(a=>a.st=="OK"||a.st=="FIXED"),n=v.length,av=k=>n?sum(v,k)/n:0;
+   return{m:l[0].d.slice(0,7),id:l[0].id,n:l[0].n,g:l[0].g,p:l.length,sup:sum(l,"sup"),hlp:sum(l,"hlp"),oth:sum(l,"oth"),tot:sum(l,"s"),avg:av("s"),as:av("sup"),ah:av("hlp"),ao:av("oth"),
+    met:v.filter(a=>!shortBy(a.s)).length,sh:v.filter(a=>shortBy(a.s)>0).length,shs:v.reduce((s,a)=>s+shortBy(a.s),0),bad:l.length-n,in:l.map(a=>a.first).filter(Boolean),out:l.map(a=>a.last).filter(Boolean)}})
+   .sort((a,b)=>a.m!=b.m?(a.m<b.m?1:-1):String(a.n).localeCompare(String(b.n)));
+  const last=M[0].m,top=M.filter(a=>a.m==last).sort((a,b)=>b.avg-a.avg),ds=(l,k,c)=>({label:l,data:top.map(a=>+(a[k]/3600).toFixed(2)),backgroundColor:c});
+  return{h:["Month","Agent","User ID","Group","Days present","Support hours","Helpdesk hours",...(oth?["Other hours"]:[]),"Total login hours","Avg login hours / day","Days 8:30 met","Days short","Total short time","Avg first login","Avg last logout","Days to check"],
+   rows:M.map(a=>[mLab(a.m),a.n,a.id,a.g,a.p,HR(a.sup),HR(a.hlp),...(oth?[HR(a.oth)]:[]),HR(a.tot),{v:HR(a.avg),d:HR(a.avg),c:a.avg?(shortBy(a.avg)?"r":"g"):""},a.met,a.sh?{v:a.sh,d:a.sh,c:"r"}:0,HR(a.shs),avT(a.in),avT(a.out),a.bad||""]),kpis,
+   chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:top.map(a=>a.n),datasets:[ds("Support – avg hours / day "+mLab(last),"as","#2563eb"),ds("Helpdesk","ah","#f59e0b"),...(oth?[ds("Other","ao","#94a3b8")]:[])]},options:opt("Hours",true)})},
+   note:"Target 8:30 per day (Support + Helpdesk). Check / open days are not counted as met or short."}}
+ const L=D.slice().sort((a,b)=>a.d!=b.d?(a.d<b.d?1:-1):String(a.n).localeCompare(String(b.n))),ds=[...new Set(D.map(a=>a.d))].sort(),ST={OK:["OK","g"],FIXED:["OK (adjusted)","g"],CHECK:["Check: login/logout missing","r"],OPEN:["Still logged in","o"]},
+  cell=(v,c)=>({v,d:v,c}),cnt=(d,f)=>D.filter(a=>a.d==d&&f(a)).length,isOk=a=>a.st=="OK"||a.st=="FIXED";
+ return{h:["Date","Agent","User ID","Group","First login","Last logout","Support hours","Helpdesk hours",...(oth?["Other hours"]:[]),"Total login hours","8:30 target","Break / gap","Sessions","Status"],
+  rows:L.map(a=>{const s=ST[a.st]||[a.st,""],g=isOk(a),span=g?(new Date(a.last.replace(" ","T"))-new Date(a.first.replace(" ","T")))/1000:0;
+   return[a.d,a.n,a.id,a.g,dmy(a.first),dmy(a.last),HR(a.sup),HR(a.hlp),...(oth?[HR(a.oth)]:[]),HR(a.s),g?(shortBy(a.s)?cell("Short "+HR(shortBy(a.s)),"r"):cell("Met","g")):"–",g?HR(span-a.s):"–",a.ses,cell(s[0],s[1])]}),lim:500,kpis,
+  chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:ds.map(d=>d.slice(5)),datasets:[{label:"8:30 met",data:ds.map(d=>cnt(d,a=>isOk(a)&&!shortBy(a.s))),backgroundColor:"#10b981"},{label:"Short of 8:30",data:ds.map(d=>cnt(d,a=>isOk(a)&&shortBy(a.s)>0)),backgroundColor:"#ef4444"},{label:"Check / open",data:ds.map(d=>cnt(d,a=>!isOk(a))),backgroundColor:"#f59e0b"}]},options:opt("Agents",true)})},
+  note:"CATV only • target 8:30 per day (Support + Helpdesk) • night shift counts on the login date"}}
 function build(t){
  if(t==14||t==15)return attTab(t==15);
  if(t==13)return dailyTab();
@@ -314,7 +321,7 @@ function build(t){
  const have={};LOG.forEach(r=>have[r[1]+"|"+String(r[0]).slice(0,10)]=r);const ds=[];
  {const x=FL(),y=new Date(Date.now()-864e5).toISOString().slice(0,10);for(let d=new Date(x.f||START);;d.setDate(d.getDate()+1)){const s=d.toISOString().slice(0,10);if(s>y||(x.t&&s>x.t))break;ds.push(s)}}
  return{h:["Date","CATV","BB"],rows:ds.map(d=>[d,...["CATV","BB"].map(s=>{const r=have[s+"|"+d];return r?{v:`OK ${r[3]}/${r[2]}`,d:`<span class=${r[2]==r[3]?"g":"r"}>✔ ${r[3]}/${r[2]} rows</span>`}:{v:"MISSING",d:'<span class=r>✖ missing</span>'}})])}}
-const DESC=[["Agents","Agents with at least one login in the selected period"],["Shifts","One shift = first login to last logout (night shift counts on the login date)"],["Avg login hours","Average logged-in time per day present (days with a missing logout are left out)"],["Total login hours","Sum of all logged-in time"],["Check / open","Shifts with a missing login/logout, or still logged in when loaded"],["Hits @ IVR","Calls that reached the IVR (all in-groups)"],["Total Offered","Calls offered to the Customer Care in-groups (Total calls taken in)"],["SL% (≤20s)","Answered within 20 sec ÷ (Offered − abandoned within 20 sec)"],["Total Abandon","All dropped calls (Total DROP calls)"],["Abandon %","Total abandon ÷ Total offered"],["Avg call length (AHT)","Average call length for all calls, weighted by offered calls"],["SLA ≤60s %","% of answered calls picked up within 60 seconds"],["Avg calls / day","Average agent calls per day in the selected period"],["Busiest day","Day with the most agent calls (calls in brackets)"],["Agent calls","Total calls recorded against agents"],["Inbound handled","Inbound calls answered by an agent"],["Outbound dialed","Outbound calls made by agents"],["Connected","Calls where a conversation took place"],["AHT","Average handle time = talk + wrap-up"],["Inbound AHT","Average talk + wrap-up time of inbound calls"],["Outbound AHT","Average talk + wrap-up time of outbound calls"],["Short calls","Very short calls, ended within the selected seconds"],["Inbound unattended","Customer called but no agent answered (dropped in queue / disconnected by system)"],["Excluded bad timers","Call was still open at export time (INCALL / DISPO / QUEUE), so left out of AHT"],["Total calls","All calls received by the in-groups"],["Answered ≤60s","Calls answered within 60 seconds"],["Answered ≤90s","Calls answered within 90 seconds"],["Answered","Total calls answered"],["≤60s % of calls","% of all calls answered within 60s"],["≤60s % of answered","% of answered calls picked up within 60s"],["≤90s % of calls","% of all calls answered within 90s"],["≤90s % of answered","% of answered calls picked up within 90s"]];
+const DESC=[["Support hours","Logged-in time in the SUPPORT campaign"],["Helpdesk hours","Logged-in time in the HLPDSK campaign"],["Days 8:30 met","Agent-days with at least 8 hr 30 min total login"],["Days short of 8:30","Agent-days below 8 hr 30 min total login"],["Agents","Agents with at least one login in the selected period"],["Shifts","One shift = first login to last logout (night shift counts on the login date)"],["Avg login hours","Average logged-in time per day present (days with a missing logout are left out)"],["Total login hours","Sum of all logged-in time"],["Check / open","Shifts with a missing login/logout, or still logged in when loaded"],["Hits @ IVR","Calls that reached the IVR (all in-groups)"],["Total Offered","Calls offered to the Customer Care in-groups (Total calls taken in)"],["SL% (≤20s)","Answered within 20 sec ÷ (Offered − abandoned within 20 sec)"],["Total Abandon","All dropped calls (Total DROP calls)"],["Abandon %","Total abandon ÷ Total offered"],["Avg call length (AHT)","Average call length for all calls, weighted by offered calls"],["SLA ≤60s %","% of answered calls picked up within 60 seconds"],["Avg calls / day","Average agent calls per day in the selected period"],["Busiest day","Day with the most agent calls (calls in brackets)"],["Agent calls","Total calls recorded against agents"],["Inbound handled","Inbound calls answered by an agent"],["Outbound dialed","Outbound calls made by agents"],["Connected","Calls where a conversation took place"],["AHT","Average handle time = talk + wrap-up"],["Inbound AHT","Average talk + wrap-up time of inbound calls"],["Outbound AHT","Average talk + wrap-up time of outbound calls"],["Short calls","Very short calls, ended within the selected seconds"],["Inbound unattended","Customer called but no agent answered (dropped in queue / disconnected by system)"],["Excluded bad timers","Call was still open at export time (INCALL / DISPO / QUEUE), so left out of AHT"],["Total calls","All calls received by the in-groups"],["Answered ≤60s","Calls answered within 60 seconds"],["Answered ≤90s","Calls answered within 90 seconds"],["Answered","Total calls answered"],["≤60s % of calls","% of all calls answered within 60s"],["≤60s % of answered","% of answered calls picked up within 60s"],["≤90s % of calls","% of all calls answered within 90s"],["≤90s % of answered","% of answered calls picked up within 90s"]];
 const CL={"Inbound unattended":"UNATTENDED","Excluded bad timers":"OPEN_CALL"};
 function goD(t){$("dty").value=t;$("ts").value="";tab=10;go(1)}
 const DS=l=>{const d=DESC.find(x=>l===x[0]||l.startsWith(x[0]));return d?d[1]+(CL[l]&&tab!=10?" ▸ Click this card for the full call list":""):""};
