@@ -163,6 +163,7 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 .lvg section{align-self:start;border-radius:12px;overflow:hidden;background:#1e1b4b;border:2px solid #7c3aed}
 .lvg header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;color:#fff}
 .lvg header i{margin-right:8px;background:#22c55e}
+.lvw.px{height:auto;min-height:80px;overflow-x:auto}
 .lvw{position:relative;overflow:hidden;background:#fff}.lvw iframe{position:absolute;left:0;border:0;transform-origin:0 0}
 </style></head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
@@ -210,8 +211,27 @@ const LIVE=[{n:"Broadband Realtime View",u:"http://192.168.51.30/omtel/realtime_
 try{const sv=JSON.parse(localStorage.getItem("lvAdj")||"{}");LIVE.forEach((l,k)=>{if(sv[k]){l.top=sv[k].top;l.h=sv[k].h}})}catch(e){}
 let LV=false,LVS=false;   // LVS: side by side
 const lvSecure=location.protocol=="https:";   // on https, Chrome shows the http reports only after 'Insecure content' is allowed for this site
+// ---- Proxy mode: when this page is opened from the office PC (http://PC-IP:8088), reports come clean through proxy.py ----
+let PX=false,pxT=null;const KEYS=["bb","catv"];
+const PXP=fetch("api/ping").then(r=>r.ok?r.json():null).then(j=>{PX=!!(j&&j.ok)}).catch(()=>{});
+function lvDrawPx(){
+ clearInterval(pxT);
+ $("live").innerHTML=`<div class="lvh"><b>📡 Live Agent Report</b><span><button onclick="lvSide(false)" class="${LVS?"":"on"}">⬍ Top / bottom</button><button onclick="lvSide(true)" class="${LVS?"on":""}">⬌ Side by side</button><button onclick="pxLoad()">🔄 Reload</button></span></div>
+ <div class="lvg${LVS?" side":""}">${LIVE.map((l,k)=>`<section><header><b><i></i>${l.n}</b><span><em class="pxt" data-k="${k}" style="font-style:normal;opacity:.75;font-size:11px"></em> <a href="${esc(l.u)}" target="_blank" rel="noopener">🔑 Login / full page</a></span></header><div class="lvw px" data-k="${k}"></div></section>`).join("")}</div>`;
+ document.querySelectorAll(".lvw.px").forEach(w=>w.attachShadow({mode:"open"}));
+ pxLoad();pxT=setInterval(pxLoad,5000);
+}
+async function pxLoad(){
+ const ws=document.querySelectorAll(".lvw.px");
+ if(!ws.length){clearInterval(pxT);return}
+ ws.forEach(async w=>{const k=w.dataset.k,t=document.querySelector(`.pxt[data-k="${k}"]`);
+  try{const j=await (await fetch("api/"+KEYS[k],{cache:"no-store"})).json();
+   if(j.ok){w.shadowRoot.innerHTML=j.html;if(t)t.textContent="⏱ "+j.time}
+   else w.shadowRoot.innerHTML=`<div style="padding:12px;color:#b91c1c;font:14px sans-serif">⚠ ${esc(j.error)}</div>`}
+  catch(e){w.shadowRoot.innerHTML=`<div style="padding:12px;color:#b91c1c;font:14px sans-serif">⚠ Proxy er sathe connect hocche na. Office PC te proxy.py chalu ache to?</div>`}})}
 function lvFit(){document.querySelectorAll(".lvw").forEach(w=>{const l=LIVE[w.dataset.k],s=Math.min(1.35,w.clientWidth/l.w);w.firstChild.style.transform=`scale(${s})`;w.style.height=l.h*s+"px"})}
 function lvDraw(){
+ if(PX)return lvDrawPx();
  const link=(l,t)=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">${t}</a>`;
  $("live").innerHTML=`<div class="lvh"><b>📡 Live Agent Report</b><span><button onclick="lvSide(false)" class="${LVS?"":"on"}">⬍ Top / bottom</button><button onclick="lvSide(true)" class="${LVS?"on":""}">⬌ Side by side</button><button onclick="lvDraw()">🔄 Reload</button><button onclick="lvPop()" style="background:#dc2626">🗗 Open both reports</button></span></div>
  <div class="lvg${LVS?" side":""}">${LIVE.map((l,k)=>`<section><header><b><i></i>${l.n}</b><span>Height <button onclick="lvAdj(${k},'h',-15)">−</button><button onclick="lvAdj(${k},'h',15)">+</button> Start <button onclick="lvAdj(${k},'top',-6)">▲</button><button onclick="lvAdj(${k},'top',6)">▼</button> ${link(l,"🔑 Login / full page")}</span></header><div class="lvw" data-k="${k}"><iframe allow="local-network-access; local-network" title="${l.n}" src="${esc(l.u)}" style="width:${l.w}px;height:${l.top+l.h}px;top:0;margin-top:0" data-top="${l.top}"></iframe></div></section>`).join("")}</div>`;
@@ -230,7 +250,7 @@ addEventListener("message",e=>{const d=e.data;if(!d||d.lv!=="h"||!(d.bottom>0&&d
   const l=LIVE[w.dataset.k];l.h=Math.max(120,Math.round(d.bottom-l.top)+4);f.style.height=(l.top+l.h)+"px";lvFit();
   f.style.translate=`0 ${-l.top*Math.min(1.35,w.clientWidth/l.w)}px`})});
 function lvSide(v){LVS=v;lvDraw()}
-function setLive(v){if(v==LV)return;LV=v;document.body.classList.toggle("livemode",v);if(v)lvDraw();else $("live").innerHTML="";drawL()}
+async function setLive(v){if(v==LV)return;LV=v;if(v)await PXP;document.body.classList.toggle("livemode",v);if(v)lvDraw();else{clearInterval(pxT);$("live").innerHTML=""}drawL()}
 addEventListener("resize",()=>{if(LV)lvDraw()});
 function drawL(){$("lobt").innerHTML=`<a href="#" class="lv${LV?" on":""}" onclick="setLive(true);return false"><i></i>Live</a><b>LOB</b>`+LOBT.map(l=>`<button class="${!LV&&$("lob").value==l[0]?"on":""}" onclick="setL('${l[0]}')">${l[1]}</button>`).join("")}
 function setL(v){setLive(false);$("lob").value=v;drawL();if(CO.includes(tab)&&!lobOk(tab,v))tab=0;go(1)}
