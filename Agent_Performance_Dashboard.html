@@ -163,10 +163,19 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 .lvg section{align-self:start;border-radius:12px;overflow:hidden;background:#1e1b4b;border:2px solid #7c3aed}
 .lvg header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;color:#fff}
 .lvg header i{margin-right:8px;background:#22c55e}
-/* LIVE badge: slides in from the left, stays ~2s, then dissolves (10s loop) */
-.lvg header .lvlive{margin:0 auto 0 6px;padding:0 4px;position:relative;z-index:3;pointer-events:none;font-size:22px;line-height:1;font-weight:900;font-style:italic;letter-spacing:3px;text-transform:uppercase;color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(90deg,#ff2d55,#ffd60a,#30d158,#00c2ff,#bf5af2,#ff2d55);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 6px #ffffff80) blur(0);animation:lvlive 10s ease-in-out infinite,lvlivec 4s linear infinite}
-@keyframes lvlive{0%{opacity:0;transform:translateX(-300px) scale(.85)}13%{opacity:1;transform:translateX(10px) scale(1.05)}16%{opacity:1;transform:translateX(0) scale(1)}36%{opacity:1;transform:translateX(0) scale(1);filter:drop-shadow(0 0 6px #ffffff80) blur(0)}52%,100%{opacity:0;transform:translateX(0) scale(1.15);filter:drop-shadow(0 0 6px #ffffff80) blur(6px)}}
-@keyframes lvlivec{to{background-position:300% 0}}
+/* LIVE badge (3D): slides in, spins once in 3D, stays ~4s, dissolves, hidden 2s, repeat (9s loop) */
+.lvg header .lvlive{display:inline-block;margin:0 auto 0 8px;position:relative;z-index:3;pointer-events:none;perspective:520px;font-size:22px;line-height:1;font-weight:900;font-style:italic;letter-spacing:3px;text-transform:uppercase;animation:lvlive 9s ease-in-out infinite}
+.lvg header .lv3d{display:block;position:relative;transform-style:preserve-3d;animation:lvflip3d 9s ease-in-out infinite}
+.lvg header .lvlive em{font-style:italic;display:block;position:absolute;left:0;top:0;white-space:nowrap}
+.lvg header .lvlive em:nth-child(1){transform:translateZ(-10px);color:#1e0a3c}
+.lvg header .lvlive em:nth-child(2){transform:translateZ(-8px);color:#2e1065}
+.lvg header .lvlive em:nth-child(3){transform:translateZ(-6px);color:#3b1585}
+.lvg header .lvlive em:nth-child(4){transform:translateZ(-4px);color:#4c1d95}
+.lvg header .lvlive em:nth-child(5){transform:translateZ(-2px);color:#6d28d9}
+.lvg header .lvlive em:nth-child(6){position:relative;transform:translateZ(0);color:#ff2d55;text-shadow:0 0 10px #ffffff66;animation:lvlivec 4s linear infinite}
+@keyframes lvlive{0%{opacity:0;transform:translateX(-300px) scale(.85);filter:blur(0)}14%{opacity:1;transform:translateX(10px) scale(1.05)}16.67%{opacity:1;transform:translateX(0) scale(1)}61.1%{opacity:1;transform:translateX(0) scale(1);filter:blur(0)}77.8%,100%{opacity:0;transform:translateX(0) scale(1.15);filter:blur(6px)}}
+@keyframes lvflip3d{0%{transform:rotateY(-70deg)}16.67%,25%{transform:rotateY(0deg)}38%,100%{transform:rotateY(360deg)}}
+@keyframes lvlivec{0%,100%{color:#ff2d55}20%{color:#ffd60a}40%{color:#30d158}60%{color:#00c2ff}80%{color:#bf5af2}}
 /* LIVE page, SIDE BY SIDE mode only: toolbar + panel headers stay fixed under the top header while scrolling */
 @media(min-width:901px) and (min-height:500px){
 #live.lvside .lvh{position:sticky;top:var(--toph,0px);z-index:50;margin:0 -6px 8px;padding:8px 6px;background:rgba(15,23,42,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -266,7 +275,7 @@ const PXP=(async()=>{for(const b of [PXB,""])for(const o of [{targetAddressSpace
 function lvDrawPx(){
  clearInterval(pxT);
  $("live").innerHTML=`<div class="lvh"><b class="lvt"><em>📡</em><span>Live Agent Report</span></b><span><button onclick="lvSide(false)" class="${LVS?"":"on"}">⬍ Top / bottom</button><button onclick="lvSide(true)" class="${LVS?"on":""}">⬌ Side by side</button><button onclick="lvLock()" class="${LVL?"on":""}" title="Picture mode: select/copy/click block on/off">${LVL?"🔒 Locked":"🔓 Unlocked"}</button><button onclick="pxLoad()">🔄 Reload</button></span></div>
- <div class="lvg${LVS?" side":""}${LVL?"":" unlock"}">${LIVE.map((l,k)=>`<section><header><b><i></i>${l.n}</b><strong class="lvlive">LIVE</strong><span><em class="pxt" data-k="${k}" style="font-style:normal;opacity:.75;font-size:11px"></em> Font <button onclick="lvZoom(${k},-.1)">A−</button><button onclick="lvZoom(${k},.1)">A+</button> <a href="${esc(l.lu)}" target="_blank" rel="noopener">🔑 Login / full page</a></span></header><div class="lvwrap"><div class="lvw px" data-k="${k}"></div><div class="lvshield"></div></div></section>`).join("")}</div>`;
+ <div class="lvg${LVS?" side":""}${LVL?"":" unlock"}">${LIVE.map((l,k)=>`<section><header><b><i></i>${l.n}</b><strong class="lvlive"><span class="lv3d"><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em></span></strong><span><em class="pxt" data-k="${k}" style="font-style:normal;opacity:.75;font-size:11px"></em> Font <button onclick="lvZoom(${k},-.1)">A−</button><button onclick="lvZoom(${k},.1)">A+</button> <a href="${esc(l.lu)}" target="_blank" rel="noopener">🔑 Login / full page</a></span></header><div class="lvwrap"><div class="lvw px" data-k="${k}"></div><div class="lvshield"></div></div></section>`).join("")}</div>`;
  document.querySelectorAll(".lvw.px").forEach(w=>w.attachShadow({mode:"open"}));
  lvInit();pxLoad();pxT=setInterval(pxLoad,5000);
 }
@@ -318,7 +327,7 @@ function lvDraw(){
  if(PX)return lvDrawPx();
  const link=(l,t)=>`<a href="${esc(l.lu)}" target="_blank" rel="noopener">${t}</a>`;
  $("live").innerHTML=`<div class="lvh"><b class="lvt"><em>📡</em><span>Live Agent Report</span></b><span><button onclick="lvSide(false)" class="${LVS?"":"on"}">⬍ Top / bottom</button><button onclick="lvSide(true)" class="${LVS?"on":""}">⬌ Side by side</button><button onclick="lvLock()" class="${LVL?"on":""}" title="Picture mode: select/copy/click block on/off">${LVL?"🔒 Locked":"🔓 Unlocked"}</button><button onclick="lvDraw()">🔄 Reload</button><button onclick="lvPop()" style="background:#dc2626">🗗 Open both reports</button></span></div>
- <div class="lvg${LVS?" side":""}${LVL?"":" unlock"}">${LIVE.map((l,k)=>`<section><header><b><i></i>${l.n}</b><strong class="lvlive">LIVE</strong><span>Font <button onclick="lvZoom(${k},-.1)">A−</button><button onclick="lvZoom(${k},.1)">A+</button> Start <button onclick="lvAdj(${k},'top',-6)">▲</button><button onclick="lvAdj(${k},'top',6)">▼</button> ${link(l,"🔑 Login / full page")}</span></header><div class="lvwrap"><div class="lvw" data-k="${k}"><iframe allow="local-network-access; local-network" title="${l.n}" src="${esc(l.u)}" style="width:${l.w}px;height:${l.top+l.h}px;top:0;margin-top:0" data-top="${l.top}"></iframe></div><div class="lvshield"></div></div></section>`).join("")}</div>`;
+ <div class="lvg${LVS?" side":""}${LVL?"":" unlock"}">${LIVE.map((l,k)=>`<section><header><b><i></i>${l.n}</b><strong class="lvlive"><span class="lv3d"><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em></span></strong><span>Font <button onclick="lvZoom(${k},-.1)">A−</button><button onclick="lvZoom(${k},.1)">A+</button> Start <button onclick="lvAdj(${k},'top',-6)">▲</button><button onclick="lvAdj(${k},'top',6)">▼</button> ${link(l,"🔑 Login / full page")}</span></header><div class="lvwrap"><div class="lvw" data-k="${k}"><iframe allow="local-network-access; local-network" title="${l.n}" src="${esc(l.u)}" style="width:${l.w}px;height:${l.top+l.h}px;top:0;margin-top:0" data-top="${l.top}"></iframe></div><div class="lvshield"></div></div></section>`).join("")}</div>`;
  document.querySelectorAll(".lvw").forEach(w=>{const f=w.firstChild,l=LIVE[w.dataset.k];f.style.top="0";f.style.marginTop="0";f.style.left="0";w.dataset.s0=Math.min(1.35,w.clientWidth/LIVE[w.dataset.k].w)});
  lvInit()}
 // two separate browser windows placed next to each other: works on https without any browser setting
