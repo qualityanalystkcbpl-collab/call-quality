@@ -190,9 +190,10 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 @keyframes lvspin{to{--lva:360deg}}
 @keyframes lvhalo{0%,100%{box-shadow:0 0 8px #8b5cf699}50%{box-shadow:0 0 22px #f43f5ecc}}
 /* alpona: bottom right corner, only while Locked */
-.alp{position:absolute;right:-75px;bottom:-75px;width:150px;height:150px;z-index:4;pointer-events:none;opacity:.5;mix-blend-mode:multiply;animation:lvturn 40s linear infinite}
+.alp{position:absolute;right:-110px;bottom:-110px;width:220px;height:220px;z-index:4;pointer-events:none;opacity:.5;mix-blend-mode:multiply;animation:lvturn 40s linear infinite}
 .lvg.unlock .alp{display:none}
 @keyframes lvturn{to{transform:rotate(360deg)}}
+#aal{flex:none;display:flex;margin:0;padding:0}#aal .lv{margin:0;white-space:nowrap}
 </style></head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
 <div id="ld"><div class="sp"></div><p>Loading call data</p></div>
@@ -203,6 +204,7 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
  <div class="tt"><div class="brand">KCBPL</div><h1>📞 Call Report Analytics</h1><div class="sub"><span id="st"><i class="mini"></i>loading…</span></div></div>
 <div class="mq"><div class="mqi">🔔 This report is auto-updated regularly at 12 PM, and the previous day's report is always available.</div><div class="clk"><b id="cd"></b><b id="ct" class="tm"></b></div></div>
 <a class="home" href="https://qualityanalystkcbpl-collab.github.io/call-quality/" title="Back to the Call Quality home page"><i>←</i><span class="hb"><b>🏠 Back to Home</b><small>Call Quality Page</small></span></a>
+<div class="lobt" id="aal"></div>
 </div>
 <div class="lobt" id="lobt"></div>
 <div class="tabs" id="tabs"></div>
@@ -313,7 +315,7 @@ addEventListener("message",e=>{const d=e.data;if(!d||d.lv!=="h"||!(d.bottom>0&&d
 function lvSide(v){LVS=v;try{localStorage.setItem("lvSide",v?"1":"0")}catch(e){}lvDraw()}
 async function setLive(v){if(v==LV)return;LV=v;if(v)await PXP;document.body.classList.toggle("livemode",v);if(v)lvDraw();else{clearInterval(pxT);$("live").innerHTML=""}drawL()}
 addEventListener("resize",()=>{if(LV)lvDraw()});
-function drawL(){$("lobt").innerHTML=`<a href="#" class="lv${LV?" on":""}" onclick="setLive(true);return false"><i></i>Active Agent Live</a><b>LOB</b>`+LOBT.map(l=>`<button class="${!LV&&$("lob").value==l[0]?"on":""}" onclick="setL('${l[0]}')">${l[1]}</button>`).join("")}
+function drawL(){$("aal").innerHTML=`<a href="#" class="lv${LV?" on":""}" onclick="setLive(true);return false"><i></i>Active Agent Live</a>`;$("lobt").innerHTML=`<b>LOB</b>`+LOBT.map(l=>`<button class="${!LV&&$("lob").value==l[0]?"on":""}" onclick="setL('${l[0]}')">${l[1]}</button>`).join("")}
 function setL(v){setLive(false);$("lob").value=v;drawL();if(CO.includes(tab)&&!lobOk(tab,v))tab=0;go(1)}
 const KC=["#2563eb","#7c3aed","#0d9488","#f59e0b","#ec4899","#ef4444","#10b981","#0891b2"],LOBS=["CATV","BB RENEWAL","BB TECH SUPPORT","BB OTHER"];
 let _t;const dq=()=>{clearTimeout(_t);_t=setTimeout(render,250)};
