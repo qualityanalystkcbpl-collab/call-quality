@@ -288,7 +288,7 @@ async function pxLoad(){
   try{const j=await (await pxF(PXB+"api/"+KEYS[k],8000)).json();
    if(j.ok){w.shadowRoot.innerHTML="<style>"+(LVL?":host,*{-webkit-user-select:none;user-select:none}":"")+".rep{zoom:var(--z,1)}</style>"+j.html;if(t)t.textContent="⏱ "+j.time}
    else w.shadowRoot.innerHTML=`<div style="padding:12px;color:#b91c1c;font:14px sans-serif">⚠ ${esc(j.error)}</div>`}
-  catch(e){w.shadowRoot.innerHTML=`<div style="padding:12px;color:#b91c1c;font:14px sans-serif">⚠ Proxy er sathe connect hocche na. Office PC te proxy.py chalu ache to?</div>`}}))}finally{pxBusy=false}}
+  catch(e){w.shadowRoot.innerHTML=`<div style="padding:12px;color:#b91c1c;font:14px sans-serif">⚠ Cannot connect to the proxy. Is proxy.py running on the office PC?</div>`}}))}finally{pxBusy=false}}
 // per-box size / font zoom, remembered in this browser
 let LUI={};try{LUI=JSON.parse(localStorage.getItem("lvUI")||"{}")}catch(e){}
 const lvSave=()=>{try{localStorage.setItem("lvUI",JSON.stringify(LUI))}catch(e){}};
@@ -313,7 +313,7 @@ function lvInit(){
   if(u.w){sec.style.width=u.w+"px";sec.style.justifySelf="start"}
   if(w.classList.contains("px")){w.style.setProperty("--z",lvZ(k));if(u.h)w.style.height=u.h+"px"}
   const sh=sec.querySelector(".lvshield");sh.onwheel=e=>{if(w.classList.contains("px")&&w.scrollHeight>w.clientHeight){w.scrollBy(e.deltaX,e.deltaY);e.preventDefault()}};
-  const g=document.createElement("div");g.className="lvgrip";g.title="Drag kore baro/choto korun";g.onpointerdown=ev=>lvDrag(ev,sec,k);sec.appendChild(g);sec.insertAdjacentHTML("beforeend",ALP)});
+  const g=document.createElement("div");g.className="lvgrip";g.title="Drag to resize";g.onpointerdown=ev=>lvDrag(ev,sec,k);sec.appendChild(g);sec.insertAdjacentHTML("beforeend",ALP)});
  lvFit()}
 function lvDrag(ev,sec,k){ev.preventDefault();const w=sec.querySelector(".lvw"),x0=ev.clientX,y0=ev.clientY,W0=sec.offsetWidth,H0=w.offsetHeight;
  const mv=e=>{const u=lvu(k,1);u.w=Math.max(260,Math.round(W0+e.clientX-x0));u.h=Math.max(80,Math.round(H0+e.clientY-y0));
