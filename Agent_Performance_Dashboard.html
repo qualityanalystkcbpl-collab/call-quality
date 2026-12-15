@@ -163,9 +163,9 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 .lvg section{align-self:start;border-radius:12px;overflow:hidden;background:#1e1b4b;border:2px solid #7c3aed}
 .lvg header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;color:#fff}
 .lvg header i{margin-right:8px;background:#22c55e}
-/* LIVE badge (3D): slides in, spins once in 3D, stays ~4s, dissolves, hidden 2s, repeat (9s loop) */
-.lvg header .lvlive{display:inline-block;margin:0 auto 0 8px;position:relative;z-index:3;pointer-events:none;perspective:520px;font-size:22px;line-height:1;font-weight:900;font-style:italic;letter-spacing:3px;text-transform:uppercase;animation:lvlive 9s ease-in-out infinite}
-.lvg header .lv3d{display:block;position:relative;transform-style:preserve-3d;animation:lvflip3d 9s ease-in-out infinite}
+/* LIVE badge (3D): slides in, spins 2x in 3D, stays ~4s, flies away, hidden 2s, repeat (8.7s loop) */
+.lvg header .lvlive{display:inline-block;margin:0 auto 0 8px;position:relative;z-index:3;pointer-events:none;perspective:520px;font-size:22px;line-height:1;font-weight:900;font-style:italic;letter-spacing:3px;text-transform:uppercase;animation:lvlive 8.7s ease-in-out infinite}
+.lvg header .lv3d{display:block;position:relative;transform-style:preserve-3d;animation:lvflip3d 8.7s ease-in-out infinite}
 .lvg header .lvlive em{font-style:italic;display:block;position:absolute;left:0;top:0;white-space:nowrap}
 .lvg header .lvlive em:nth-child(1){transform:translateZ(-10px);color:#1e0a3c}
 .lvg header .lvlive em:nth-child(2){transform:translateZ(-8px);color:#2e1065}
@@ -173,8 +173,8 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 .lvg header .lvlive em:nth-child(4){transform:translateZ(-4px);color:#4c1d95}
 .lvg header .lvlive em:nth-child(5){transform:translateZ(-2px);color:#6d28d9}
 .lvg header .lvlive em:nth-child(6){position:relative;transform:translateZ(0);color:#ff2d55;text-shadow:0 0 10px #ffffff66;animation:lvlivec 4s linear infinite}
-@keyframes lvlive{0%{opacity:0;transform:translateX(-300px) scale(.85);filter:blur(0)}14%{opacity:1;transform:translateX(10px) scale(1.05)}16.67%{opacity:1;transform:translateX(0) scale(1)}61.1%{opacity:1;transform:translateX(0) scale(1);filter:blur(0)}77.8%,100%{opacity:0;transform:translateX(0) scale(1.15);filter:blur(6px)}}
-@keyframes lvflip3d{0%{transform:rotateY(-70deg)}16.67%,25%{transform:rotateY(0deg)}38%,100%{transform:rotateY(360deg)}}
+@keyframes lvlive{0%{opacity:0;transform:translateX(-300px) translateY(0) scale(.85) rotate(0deg);filter:blur(0)}15%{opacity:1;transform:translateX(10px) translateY(0) scale(1.05) rotate(0deg)}17.24%{opacity:1;transform:translateX(0) translateY(0) scale(1) rotate(0deg)}63.2%{opacity:1;transform:translateX(0) translateY(0) scale(1) rotate(0deg);filter:blur(0);animation-timing-function:cubic-bezier(.55,0,.9,.55)}77%,100%{opacity:0;transform:translateX(280px) translateY(-55px) scale(.4) rotate(22deg);filter:blur(2px)}}
+@keyframes lvflip3d{0%{transform:rotateY(-70deg)}17.24%,24%{transform:rotateY(0deg)}37.8%{transform:rotateY(360deg)}51.6%,100%{transform:rotateY(720deg)}}
 @keyframes lvlivec{0%,100%{color:#ff2d55}20%{color:#ffd60a}40%{color:#30d158}60%{color:#00c2ff}80%{color:#bf5af2}}
 /* LIVE page, SIDE BY SIDE mode only: toolbar + panel headers stay fixed under the top header while scrolling */
 @media(min-width:901px) and (min-height:500px){
@@ -277,16 +277,18 @@ function lvDrawPx(){
  $("live").innerHTML=`<div class="lvh"><b class="lvt"><em>📡</em><span>Live Agent Report</span></b><span><button onclick="lvSide(false)" class="${LVS?"":"on"}">⬍ Top / bottom</button><button onclick="lvSide(true)" class="${LVS?"on":""}">⬌ Side by side</button><button onclick="lvLock()" class="${LVL?"on":""}" title="Picture mode: select/copy/click block on/off">${LVL?"🔒 Locked":"🔓 Unlocked"}</button><button onclick="pxLoad()">🔄 Reload</button></span></div>
  <div class="lvg${LVS?" side":""}${LVL?"":" unlock"}">${LIVE.map((l,k)=>`<section><header><b><i></i>${l.n}</b><strong class="lvlive"><span class="lv3d"><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em></span></strong><span><em class="pxt" data-k="${k}" style="font-style:normal;opacity:.75;font-size:11px"></em> Font <button onclick="lvZoom(${k},-.1)">A−</button><button onclick="lvZoom(${k},.1)">A+</button> <a href="${esc(l.lu)}" target="_blank" rel="noopener">🔑 Login / full page</a></span></header><div class="lvwrap"><div class="lvw px" data-k="${k}"></div><div class="lvshield"></div></div></section>`).join("")}</div>`;
  document.querySelectorAll(".lvw.px").forEach(w=>w.attachShadow({mode:"open"}));
- lvInit();pxLoad();pxT=setInterval(pxLoad,5000);
+ lvInit();pxLoad();pxT=setInterval(pxLoad,1000);
 }
+let pxBusy=false;   // do not start a new fetch while the previous one is still running (refresh = every 1 sec)
 async function pxLoad(){
  const ws=document.querySelectorAll(".lvw.px");
  if(!ws.length){clearInterval(pxT);return}
- ws.forEach(async w=>{const k=w.dataset.k,t=document.querySelector(`.pxt[data-k="${k}"]`);
+ if(pxBusy)return;pxBusy=true;
+ try{await Promise.all([...ws].map(async w=>{const k=w.dataset.k,t=document.querySelector(`.pxt[data-k="${k}"]`);
   try{const j=await (await pxF(PXB+"api/"+KEYS[k],8000)).json();
    if(j.ok){w.shadowRoot.innerHTML="<style>"+(LVL?":host,*{-webkit-user-select:none;user-select:none}":"")+".rep{zoom:var(--z,1)}</style>"+j.html;if(t)t.textContent="⏱ "+j.time}
    else w.shadowRoot.innerHTML=`<div style="padding:12px;color:#b91c1c;font:14px sans-serif">⚠ ${esc(j.error)}</div>`}
-  catch(e){w.shadowRoot.innerHTML=`<div style="padding:12px;color:#b91c1c;font:14px sans-serif">⚠ Proxy er sathe connect hocche na. Office PC te proxy.py chalu ache to?</div>`}})}
+  catch(e){w.shadowRoot.innerHTML=`<div style="padding:12px;color:#b91c1c;font:14px sans-serif">⚠ Proxy er sathe connect hocche na. Office PC te proxy.py chalu ache to?</div>`}}))}finally{pxBusy=false}}
 // per-box size / font zoom, remembered in this browser
 let LUI={};try{LUI=JSON.parse(localStorage.getItem("lvUI")||"{}")}catch(e){}
 const lvSave=()=>{try{localStorage.setItem("lvUI",JSON.stringify(LUI))}catch(e){}};
