@@ -178,7 +178,7 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 @keyframes lvlivec{0%,100%{color:#ff2d55}20%{color:#ffd60a}40%{color:#30d158}60%{color:#00c2ff}80%{color:#bf5af2}}
 /* LIVE page, SIDE BY SIDE mode only: toolbar + panel headers stay fixed under the top header while scrolling */
 @media(min-width:901px) and (min-height:500px){
-#live.lvside .lvh{position:sticky;top:var(--toph,0px);z-index:50;margin:0 -6px 8px;padding:8px 6px;background:rgba(15,23,42,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#live.lvside .lvh{position:sticky;top:var(--toph,0px);z-index:50;margin:0 -6px 0;padding:8px 6px;background:rgba(15,23,42,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #live.lvside .lvg section{overflow:clip}
 #live.lvside .lvg header{position:sticky;top:var(--lvtop,0px);z-index:40;background:#1e1b4b}
 }
@@ -262,7 +262,7 @@ const LCRED={"192.168.145.35":["ANWESHA","tl2020"],"192.168.51.30":["tathagatara
 LIVE.forEach(l=>{const x=new URL(l.u),c=LCRED[x.hostname];if(c){x.username=c[0];x.password=c[1]}l.lu=x.href});
 try{const sv=JSON.parse(localStorage.getItem("lvAdj")||"{}");LIVE.forEach((l,k)=>{if(sv[k]){l.top=sv[k].top;l.h=sv[k].h}})}catch(e){}
 let LVL=(()=>{try{return localStorage.getItem("lvLock")!=="0"}catch(e){return true}})();   // picture (lock) mode on/off
-let LV=false,LVS=(()=>{try{return localStorage.getItem("lvSide")==="1"}catch(e){return false}})();   // LVS: side by side
+let LV=false,LVS=(()=>{try{return localStorage.getItem("lvSide")!=="0"}catch(e){return true}})();   // LVS: side by side
 const lvSecure=location.protocol=="https:";   // on https, Chrome shows the http reports only after 'Insecure content' is allowed for this site
 // ---- Proxy mode: when this page is opened from the office PC (http://PC-IP:8088), reports come clean through proxy.py ----
 // ONE-TIME SETTING: the office PC that runs proxy.py. Page opened from that PC itself needs no setting (leave as is).
@@ -695,7 +695,7 @@ init();
 // same reading speed for short and long notes
 {const s=document.getElementById("st"),fit=()=>{s.style.animationDuration=Math.max(8,s.offsetWidth/55)+"s"};new MutationObserver(fit).observe(s,{childList:true,characterData:true,subtree:true});fit()}
 </script><script>/* keep LIVE-page sticky offsets in sync with the top header height */
-(function(){var d=document,R=document.documentElement;function r(){var lv0=d.getElementById("live");if(lv0)lv0.classList.toggle("lvside",!!lv0.querySelector(".lvg.side"));var t=d.getElementById("top"),l=d.querySelector("#live .lvh"),th=t?t.offsetHeight:0;R.style.setProperty("--toph",th+"px");R.style.setProperty("--lvtop",(th+(l?l.offsetHeight+8:0))+"px")}
+(function(){var d=document,R=document.documentElement;function r(){var lv0=d.getElementById("live");if(lv0)lv0.classList.toggle("lvside",!!lv0.querySelector(".lvg.side"));var t=d.getElementById("top"),l=d.querySelector("#live .lvh"),th=t?t.offsetHeight:0;R.style.setProperty("--toph",th+"px");R.style.setProperty("--lvtop",(th+(l?l.offsetHeight:0))+"px")}
 addEventListener("resize",r);var lv=d.getElementById("live");if(lv&&window.MutationObserver)new MutationObserver(r).observe(lv,{childList:true,subtree:true});if(window.ResizeObserver){var ro=new ResizeObserver(r);var t=d.getElementById("top");if(t)ro.observe(t)}r();setInterval(r,1500)})();
 </script>
 </body></html>
