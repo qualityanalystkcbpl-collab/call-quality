@@ -253,7 +253,8 @@ const API="https://script.google.com/macros/s/AKfycbyElQPB8yXEqwuMgb33ZBjGYX7YLH
 const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Answer 60/90s – LOB","🎯","#059669"],["Answer 60/90s – Group","⏳","#0891b2"],["Answer 60/90s – Date","🗓️","#6366f1"],["Customer (Mobile)","📱","#db2777"],["Call Details","🔎","#f43f5e"],["Month Wise","📆","#8b5cf6"],["Data Coverage","✅","#10b981"],["CATV Daily Summary","📋","#0ea5e9"],["Agent Login – Date","🕘","#0f766e"],["Agent Login – Monthly Avg","📈","#9333ea"]];
 const CO=[13,14,15],lobOk=(t,l)=>t==13?l=="CATV":l!="";   // CATV Daily Summary: CATV only. Agent Login tabs: CATV and the BB LOBs
 const ORD=[0,13,14,15,...TABS.map((_,i)=>i).filter(i=>i&&!CO.includes(i))];   // button order on screen (the tab numbers stay as they are)
-const LOBT=[["","🌐 All LOB"],["CATV","📺 CATV"],["BB RENEWAL","🔁 BB RENEWAL"],["BB TECH SUPPORT","🛠️ BB TECH SUPPORT"],["BB OTHER","📦 BB OTHER"]];
+const LM=(v,l)=>!l||(l=="BROADBAND"?v=="BB RENEWAL"||v=="BB TECH SUPPORT":v==l),LBL=l=>l=="BROADBAND"?"Broadband LOB (BB RENEWAL + BB TECH SUPPORT)":l;   // LM = LOB match (Broadband LOB = RENEWAL + TECH SUPPORT together)
+const LOBT=[["","🌐 All LOB"],["CATV","📺 CATV LOB"],["BROADBAND","📡 Broadband LOB"],["BB RENEWAL","🔁 BB RENEWAL"],["BB TECH SUPPORT","🛠️ BB TECH SUPPORT"],["BB OTHER","📦 BB OTHER"]];
 // ---- Live view: the two real-time reports, cropped to the counts + agent table ----
 const LIVE=[{n:"Broadband Realtime View",u:"http://192.168.51.30/omtel/realtime_report.php?RR=0&DB=0&groups[]=ALL-ACTIVE&user_group_filter[]=ALL-GROUPS&user_group_filter[]=ALL-GROUPS&ingroup_filter[]=ALL-INGROUPS&adastats=1&SIPmonitorLINK=&IAXmonitorLINK=&usergroup=&UGdisplay=0&UidORname=1&orderby=timeup&SERVdisplay=0&CALLSdisplay=1&PHONEdisplay=0&CUSTPHONEdisplay=0&with_inbound=Y&monitor_active=&monitor_phone=&ALLINGROUPstats=&DROPINGROUPstats=0&NOLEADSalert=&CARRIERstats=0&PRESETstats=0&AGENTtimeSTATS=0&parkSTATS=0&SLAinSTATS=0&INGROUPcolorOVERRIDE=0&droppedOFtotal=0&report_display_type=TEXT",top:120,w:1000,h:290},
  {n:"CATV Realtime View",u:"http://192.168.145.35/omtel/realtime_report.php?RR=0&DB=0&groups[]=ALL-ACTIVE&adastats=&SIPmonitorLINK=&IAXmonitorLINK=&usergroup=&UGdisplay=0&UidORname=1&orderby=timeup&SERVdisplay=0&CALLSdisplay=1&PHONEdisplay=0&CUSTPHONEdisplay=0&with_inbound=Y&monitor_active=&monitor_phone=101&ALLINGROUPstats=&DROPINGROUPstats=0&NOLEADSalert=&CARRIERstats=0&PRESETstats=0&AGENTtimeSTATS=0",top:134,w:1000,h:280}];
@@ -418,7 +419,7 @@ async function init(){
   render(1);$("st").textContent=S.length?"Updated "+new Date().toLocaleTimeString()+" • "+mLab(m)+" • "+S.length+" rows":"No data yet for "+mLab(m)+" – pick another month"}
  catch(e){$("st").textContent="⚠ "+e.message+" (check API URL / READ_KEY)"}finally{$("ld").classList.add("off")}}
 const FL=()=>({f:$("f").value,t:$("t").value,l:$("lob").value,d:$("dir").value,q:$("q").value.toLowerCase(),T:+$("thr").value});
-function flt(){const x=FL();return S.filter(r=>r[0]>=x.f&&r[0]<=x.t&&(!x.l||r[2]==x.l)&&(!x.d||r[3]==x.d)&&(!x.q||r[4].toLowerCase().includes(x.q)))}
+function flt(){const x=FL();return S.filter(r=>r[0]>=x.f&&r[0]<=x.t&&LM(r[2],x.l)&&(!x.d||r[3]==x.d)&&(!x.q||r[4].toLowerCase().includes(x.q)))}
 function agg(rows,kf){const m={},i=[5,10,15,20,30].indexOf(FL().T);rows.forEach(r=>{const k=kf(r),a=m[k]=m[k]||{calls:0,conn:0,talk:0,wrap:0,bad:0,sh:0,inb:0,out:0,ci:0,co:0,ti:0,to:0,wi:0,wo:0};
  a.calls+=r[8];a.conn+=r[9];a.talk+=r[10];a.wrap+=r[11];a.bad+=r[12];for(let j=0;j<=i;j++)a.sh+=r[13+j];const I=r[3]=="INBOUND";if(I)a.inb+=r[8];else a.out+=r[8];a[I?"ci":"co"]+=r[9];a[I?"ti":"to"]+=r[10];a[I?"wi":"wo"]+=r[11]});return m}
 const bars=(lb,sets,h)=>()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:lb,datasets:sets},options:{indexAxis:h?"y":"x",responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart",delay:c=>c.type==="data"&&c.mode==="default"?c.dataIndex*60:0}:false,scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true}}}})};
@@ -426,16 +427,16 @@ const GL=(s,g)=>s=="CATV"?"CATV":({INGROUPINBOUND:"BB TECH SUPPORT",IN_BB:"BB TE
 const Q=(a,b)=>{if(!b)return{v:"",d:"–"};const p=100*a/b;return{v:+p.toFixed(1),d:p.toFixed(1)+"%",c:p>=90?"g":p>=80?"o":"r"}};
 function slaTab(mode){
  if(slErr||!SL.length)return{h:["Info"],rows:[[slErr?"Answer-time data not available: "+slErr+" (update Code.gs + run answer_sla_pipeline.py)":"No answer-time rows yet - run answer_sla_pipeline.py"]],kpis:[]};
- const x=FL(),R=SL.filter(r=>{const d=String(r[0]).slice(0,10);return d>=x.f&&d<=x.t&&(!x.l||GL(r[1],r[2])==x.l)&&(!x.q||r[2].toLowerCase().includes(x.q))}),m={},D={},T={t:0,a:0,s:0,n:0},add=(o,k,r)=>{const a=o[k]=o[k]||{t:0,a:0,s:0,n:0};a.t+=r[3];a.a+=r[4];a.s+=r[5];a.n+=r[6]};
+ const x=FL(),R=SL.filter(r=>{const d=String(r[0]).slice(0,10);return d>=x.f&&d<=x.t&&LM(GL(r[1],r[2]),x.l)&&(!x.q||r[2].toLowerCase().includes(x.q))}),m={},D={},T={t:0,a:0,s:0,n:0},add=(o,k,r)=>{const a=o[k]=o[k]||{t:0,a:0,s:0,n:0};a.t+=r[3];a.a+=r[4];a.s+=r[5];a.n+=r[6]};
  R.forEach(r=>{const d=String(r[0]).slice(0,10),l=GL(r[1],r[2]);add(m,mode==0?l:mode==1?r[1]+"|"+r[2]:d+"|"+l,r);add(D,d,r);T.t+=r[3];T.a+=r[4];T.s+=r[5];T.n+=r[6]});
  const LO=LOBS,ks=Object.keys(m).sort(mode==0?(a,b)=>LO.indexOf(a)-LO.indexOf(b):mode==1?(a,b)=>m[b].t-m[a].t:undefined);
- const L=(a,p)=>[...p,a.t,a.a,a.s,Q(a.s,a.t),Q(a.s,a.a),a.n,Q(a.n,a.t),Q(a.n,a.a),a.a-a.n],pc=(a,b)=>b?(100*a/b).toFixed(1)+"%":"–";
+ const L=(a,p)=>[...p,a.t,a.a,a.s,Q(a.s,a.t),a.n,Q(a.n,a.t),a.a-a.n],pc=(a,b)=>b?(100*a/b).toFixed(1)+"%":"–";
  const cs=mode==2?Object.keys(D).sort():ks,src=mode==2?D:m,lab=cs.map(k=>mode==2?k.slice(5):mode==1?k.split("|")[1]:k);
- const ds=(l,f,c)=>({label:l,data:cs.map(k=>src[k].a?+(100*src[k][f]/src[k].a).toFixed(1):0),backgroundColor:c+"cc",borderColor:c,tension:.3});
- return{h:[...(mode==0?["LOB"]:mode==1?["Server","Group","LOB"]:["Date","LOB"]),"Total calls","Answered","Ans ≤60s","≤60s % of calls","≤60s % of answered","Ans ≤90s","≤90s % of calls","≤90s % of answered","Ans >90s"],
+ const ds=(l,f,c)=>({label:l,data:cs.map(k=>src[k].t?+(100*src[k][f]/src[k].t).toFixed(1):0),backgroundColor:c+"cc",borderColor:c,tension:.3});
+ return{h:[...(mode==0?["LOB"]:mode==1?["Server","Group","LOB"]:["Date","LOB"]),"Total calls","Answered","Ans ≤60s","≤60s % of calls","Ans ≤90s","≤90s % of calls","Ans >90s"],
   rows:ks.map(k=>{const p=k.split("|");return L(m[k],mode==0?[k]:mode==1?[p[0],p[1],GL(p[0],p[1])]:p)}),tot:L(T,mode==0?["TOTAL"]:mode==1?["TOTAL","",""]:["TOTAL",""]),
-  kpis:[["Total calls",T.t,""],["Answered",T.a,""],["Answered ≤60s",T.s,""],["≤60s % of calls",null,pc(T.s,T.t)],["≤60s % of answered",null,pc(T.s,T.a)],["Answered ≤90s",T.n,""],["≤90s % of calls",null,pc(T.n,T.t)],["≤90s % of answered",null,pc(T.n,T.a)]],
-  chart:()=>{chart=new Chart($("ch"),{type:mode==2?"line":"bar",data:{labels:lab,datasets:[ds("≤60s % of answered","s","#0891b2"),ds("≤90s % of answered","n","#7c3aed")]},options:{responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false,scales:{y:{min:0,max:100,title:{display:true,text:"% of answered calls"}}}}})},}}
+  kpis:[["Total calls",T.t,""],["Answered",T.a,""],["Answered ≤60s",T.s,""],["≤60s % of calls",null,pc(T.s,T.t)],["Answered ≤90s",T.n,""],["≤90s % of calls",null,pc(T.n,T.t)]],
+  chart:()=>{chart=new Chart($("ch"),{type:mode==2?"line":"bar",data:{labels:lab,datasets:[ds("≤60s % of calls","s","#0891b2"),ds("≤90s % of calls","n","#7c3aed")]},options:{responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false,scales:{y:{min:0,max:100,title:{display:true,text:"% of calls"}}}}})},}}
 const PC=(a,b)=>b?{v:+(100*a/b).toFixed(1),d:(100*a/b).toFixed(1)+"%"}:{v:"",d:"–"};
 function dailyTab(){
  const x=FL();
@@ -468,9 +469,9 @@ function attTab(monthly){
  if(atErr||!AT.length)return msg(atErr?"Login data not available: "+atErr+" (update Code.gs and deploy a new version)":"No login rows for this period yet - run agent_login_pipeline.py");
  const x=FL(),bb=x.l!="CATV",srv=bb?"BB":"CATV";
  if(!x.l)return msg("Choose CATV or a BB LOB above.");
- const R=AT.filter(r=>{const d=String(r[0]).slice(0,10);return r[1]==srv&&(!bb||r[4]==x.l)&&d>=x.f&&d<=x.t&&(!x.q||(r[3]+" "+r[2]).toLowerCase().includes(x.q))});
+ const R=AT.filter(r=>{const d=String(r[0]).slice(0,10);return r[1]==srv&&(!bb||LM(r[4],x.l))&&d>=x.f&&d<=x.t&&(!x.q||(r[3]+" "+r[2]).toLowerCase().includes(x.q))});
  const D=dayRows(R);
- if(!D.length)return msg("No "+x.l+" login rows between "+x.f+" and "+x.t+".");
+ if(!D.length)return msg("No "+LBL(x.l)+" login rows between "+x.f+" and "+x.t+".");
  const L1=["Support hours","Helpdesk hours","Other hours"],GH=bb?"LOB":"Group",nm=a=>bb?a.n.trim().toLowerCase():a.id,ok=D.filter(a=>a.st=="OK"||a.st=="FIXED"),sum=(l,k)=>l.reduce((s,a)=>s+a[k],0),nShort=ok.filter(a=>shortBy(a.s)>0).length,oth=!bb&&sum(D,"oth")>0,
   kpis=[["Agents",new Set(D.map(nm)).size,""],["Avg login hours",null,HR(ok.length?sum(ok,"s")/ok.length:0)],...(bb?[["Total login hours",null,HR(sum(D,"s"))]]:[[L1[0],null,HR(sum(D,"sup"))],[L1[1],null,HR(sum(D,"hlp"))]]),["Days 8:30 met",ok.length-nShort,""],["Days short of 8:30",nShort,""],["Check / open",D.length-ok.length,""]],
   opt=(y,st)=>({responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false,scales:{x:{stacked:st},y:{stacked:st,beginAtZero:true,title:{display:true,text:y}}}});
@@ -491,7 +492,7 @@ function attTab(monthly){
   rows:L.map(a=>{const s=ST[a.st]||[a.st,""],g=isOk(a),span=g?(new Date(a.last.replace(" ","T"))-new Date(a.first.replace(" ","T")))/1000:0;
    return[a.d,a.n,a.id,a.g,dmy(a.first),dmy(a.last),...(bb?[]:[HR(a.sup),HR(a.hlp)]),...(oth?[HR(a.oth)]:[]),HR(a.s),g?(shortBy(a.s)?cell("Short "+HR(shortBy(a.s)),"r"):cell("Met","g")):"–",g?HR(span-a.s):"–",a.ses,cell(s[0],s[1])]}),lim:500,kpis,
   chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:ds.map(d=>d.slice(5)),datasets:[{label:"8:30 met",data:ds.map(d=>cnt(d,a=>isOk(a)&&!shortBy(a.s))),backgroundColor:"#10b981"},{label:"Short of 8:30",data:ds.map(d=>cnt(d,a=>isOk(a)&&shortBy(a.s)>0)),backgroundColor:"#ef4444"},{label:"Check / open",data:ds.map(d=>cnt(d,a=>!isOk(a))),backgroundColor:"#f59e0b"}]},options:opt("Agents",true)})},
-  note:x.l+" • target 8:30 per day (total login) • night shift counts on the login date"}}
+  note:LBL(x.l)+" • target 8:30 per day (total login) • night shift counts on the login date"}}
 function build(t){
  if(t==14||t==15)return attTab(t==15);
  if(t==13)return dailyTab();
@@ -514,44 +515,44 @@ function build(t){
  if(t==4){const ds=[...new Set(ag.map(r=>r[0]))].sort(),m={};ag.forEach(r=>{const k=r[4]+"|"+r[2];(m[k]=m[k]||{})[r[0]]=(m[k][r[0]]||0)+r[8]});const D=agg(ag,r=>r[0]),mx=Math.max(1,...Object.values(m).flatMap(o=>Object.values(o)));
   return{h:["Agent","LOB",...ds.map(d=>d.slice(5)),"Total"],rows:Object.keys(m).sort().map(k=>{const[n,l]=k.split("|");return[n,l,...ds.map(d=>HM(m[k][d]||0,mx,col)),Object.values(m[k]).reduce((a,b)=>a+b,0)]}),tot:["TOTAL","",...ds.map(d=>D[d].calls),A.calls],
    chart:()=>{chart=new Chart($("ch"),{type:"line",data:{labels:ds,datasets:[{label:"Calls",data:ds.map(d=>D[d].calls),borderColor:col,backgroundColor:col+"33",fill:true,tension:.3,pointRadius:5}]},options:{responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart",delay:c=>c.type==="data"&&c.mode==="default"?c.dataIndex*60:0}:false}})}}}
- if(t==5){const x=FL(),L=SH.filter(r=>r[0].slice(0,10)>=x.f&&r[0].slice(0,10)<=x.t&&(!x.l||r[2]==x.l)&&(!x.d||r[3]==x.d)&&(!x.q||r[4].toLowerCase().includes(x.q))&&r[7]<=x.T).sort((a,b)=>a[0]<b[0]?1:-1);
+ if(t==5){const x=FL(),L=SH.filter(r=>r[0].slice(0,10)>=x.f&&r[0].slice(0,10)<=x.t&&LM(r[2],x.l)&&(!x.d||r[3]==x.d)&&(!x.q||r[4].toLowerCase().includes(x.q))&&r[7]<=x.T).sort((a,b)=>a[0]<b[0]?1:-1);
   const M=agg(ag,r=>r[4]),top=Object.keys(M).sort((a,b)=>M[b].sh-M[a].sh).slice(0,15);
   return{h:["Time","LOB","Dir","Agent","Campaign","Dispo","Sec","Phone","Recording"],rows:L.map(r=>[r[0],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[9]?{v:r[9],d:`<a href="${esc(r[9])}" target=_blank>▶ play</a>`}:""]),lim:500,
    chart:bars(top,[{label:"Short calls ≤"+x.T+"s",data:top.map(k=>M[k].sh),backgroundColor:"#ef4444"}],1),note:L.length+" short calls"}}
 
  if(t==9){if(cuErr||!CU.length)return{h:["Info"],rows:[[cuErr?"Customer data not available: "+cuErr:"No customer rows yet – Python uploader must send b.customer (see Code.gs)"]]};
-  const x=FL(),R=CU.filter(r=>r[0].slice(0,10)>=x.f&&r[0].slice(0,10)<=x.t&&(!x.l||r[2]==x.l)&&(!x.d||r[3]==x.d)&&(!x.q||String(r[4]).includes(x.q))),m={},dc={};
+  const x=FL(),R=CU.filter(r=>r[0].slice(0,10)>=x.f&&r[0].slice(0,10)<=x.t&&LM(r[2],x.l)&&(!x.d||r[3]==x.d)&&(!x.q||String(r[4]).includes(x.q))),m={},dc={};
   R.forEach(r=>{const a=m[r[4]]=m[r[4]]||{c:0,n:0,i:0,o:0,d:new Set,l:"",dp:{}};a.c+=r[6];a.n+=r[7];r[3]=="INBOUND"?a.i+=r[6]:a.o+=r[6];a.d.add(r[0].slice(0,10));if(r[0].slice(0,10)>=a.l)a.l=r[0].slice(0,10);a.dp[r[5]]=(a.dp[r[5]]||0)+r[6];dc[r[5]]=(dc[r[5]]||0)+r[6]});
   const cs=Object.keys(dc).sort((a,b)=>dc[b]-dc[a]).slice(0,10),ks=Object.keys(m).sort((a,b)=>m[b].c-m[a].c),mx=Math.max(1,...ks.map(k=>m[k].c));
   return{h:["Mobile","Calls","Connected","Inbound","Outbound","Days","Last call",...cs],rows:ks.map(k=>{const a=m[k];return[k,HM(a.c,mx,col),a.n,a.i,a.o,a.d.size,a.l,...cs.map(c=>a.dp[c]||"")]}),lim:500,
    chart:bars(cs,[{label:"Calls by dispo (top 10)",data:cs.map(c=>dc[c]),backgroundColor:"#db2777"}]),note:ks.length+" customers, "+R.length+" rows"}}
  if(t==10){if(deErr||!DE.length)return{h:["Info"],rows:[[deErr?"Call detail data not available: "+deErr+" (update Code.gs and deploy a new version)":"No call detail rows yet - update Code.gs, then run: python call_report_pipeline.py --force 2026-12-01:<yesterday> --reuse"]],kpis:[]};
-  const x=FL(),ty=$("dty").value,R=DE.filter(r=>{const d=String(r[0]).slice(0,10);return d>=x.f&&d<=x.t&&(!x.l||r[2]==x.l)&&(!x.d||r[3]==x.d)&&(!ty||r[4]==ty)&&(!x.q||String(r[5]).toLowerCase().includes(x.q)||String(r[13]).includes(x.q))}).sort((a,b)=>a[0]<b[0]?1:-1);
+  const x=FL(),ty=$("dty").value,R=DE.filter(r=>{const d=String(r[0]).slice(0,10);return d>=x.f&&d<=x.t&&LM(r[2],x.l)&&(!x.d||r[3]==x.d)&&(!ty||r[4]==ty)&&(!x.q||String(r[5]).toLowerCase().includes(x.q)||String(r[13]).includes(x.q))}).sort((a,b)=>a[0]<b[0]?1:-1);
   const D={};R.forEach(r=>{const d=String(r[0]).slice(0,10),a=D[d]=D[d]||{u:0,o:0};r[4]=="UNATTENDED"?a.u++:a.o++});const ds=Object.keys(D).sort(),nu=R.filter(r=>r[4]=="UNATTENDED").length;
   return{h:["Time","Server","LOB","Dir","Type","Agent","Login","Campaign","Status","Status name","Length (sec)","Queue (sec)","Wrap (sec)","Phone","Recording"],
    rows:R.map(r=>[r[0],r[1],r[2],r[3],r[4]=="UNATTENDED"?"Inbound unattended":"Excluded (call open)",r[5],r[6],r[7],r[8],r[9],r[10],r[11],r[12],r[13],r[14]?{v:r[14],d:`<a href="${esc(r[14])}" target=_blank>▶ play</a>`}:""]),lim:500,
    kpis:[["Calls in list",R.length,""],["Inbound unattended",nu,""],["Excluded bad timers",R.length-nu,""]],
    chart:bars(ds,[{label:"Inbound unattended",data:ds.map(d=>D[d].u),backgroundColor:"#ef4444"},{label:"Excluded (call open)",data:ds.map(d=>D[d].o),backgroundColor:"#f59e0b"}]),note:R.length+" calls listed (use the 'Call list type' filter; Excel has all rows)"}}
  if(t==11){const x=FL(),mk=r=>String(r[0]).slice(0,7),NA={v:"",d:"–"},ML=m=>new Date(m+"-01T00:00:00").toLocaleString("en-GB",{month:"short",year:"numeric"}),
-  R=S.filter(r=>r[4]!="(SYSTEM)"&&(!x.l||r[2]==x.l)&&(!x.d||r[3]==x.d)&&(!x.q||r[4].toLowerCase().includes(x.q))),
-  SY=S.filter(r=>r[4]=="(SYSTEM)"&&r[3]=="INBOUND"&&(!x.l||r[2]==x.l)),
+  R=S.filter(r=>r[4]!="(SYSTEM)"&&LM(r[2],x.l)&&(!x.d||r[3]==x.d)&&(!x.q||r[4].toLowerCase().includes(x.q))),
+  SY=S.filter(r=>r[4]=="(SYSTEM)"&&r[3]=="INBOUND"&&LM(r[2],x.l)),
   MM=agg(R,mk),L=agg(R,r=>mk(r)+"|"+r[2]),DY={},UN={},SA={};
   R.forEach(r=>[mk(r),mk(r)+"|"+r[2]].forEach(k=>(DY[k]=DY[k]||new Set).add(r[0])));
   SY.forEach(r=>[mk(r),mk(r)+"|"+r[2]].forEach(k=>UN[k]=(UN[k]||0)+r[8]));
-  SL.filter(r=>!x.l||GL(r[1],r[2])==x.l).forEach(r=>{const m=mk(r),l=GL(r[1],r[2]);[m,m+"|"+l].forEach(k=>{const a=SA[k]=SA[k]||{a:0,s:0,n:0};a.a+=r[4];a.s+=r[5];a.n+=r[6]})});
+  SL.filter(r=>LM(GL(r[1],r[2]),x.l)).forEach(r=>{const m=mk(r),l=GL(r[1],r[2]);[m,m+"|"+l].forEach(k=>{const a=SA[k]=SA[k]||{a:0,s:0,n:0};a.a+=r[4];a.s+=r[5];a.n+=r[6]})});
   const ms=Object.keys(MM).sort(),row=(k,mo,lob)=>{const a=k.includes("|")?L[k]:MM[k],dy=DY[k]?DY[k].size:0,u=UN[k]||0,s=SA[k];
-   return[mo,lob,dy,a.calls,a.inb,a.out,dy?Math.round(a.calls/dy):"",a.conn,T(a.conn?a.talk/a.conn:0),T(a.conn?a.wrap/a.conn:0),AV(a.talk,a.wrap,a.conn),a.sh,P(a.sh,a.conn,1),u,P(u,a.inb+u,0),s?s.a:"",s?Q(s.s,s.a):NA,s?Q(s.n,s.a):NA]},
+   return[mo,lob,dy,a.calls,a.inb,a.out,dy?Math.round(a.calls/dy):"",a.conn,T(a.conn?a.talk/a.conn:0),T(a.conn?a.wrap/a.conn:0),AV(a.talk,a.wrap,a.conn),a.sh,P(a.sh,a.conn,1),u,P(u,a.inb+u,0),s?s.a:""]},
    mrows=[];
   ms.forEach(m=>{mrows.push(row(m,{v:ML(m),d:"<b>"+ML(m)+"</b>"},{v:"ALL",d:"<b>ALL</b>"}));Object.keys(L).filter(k=>k.startsWith(m+"|")).sort((a,b)=>LOBS.indexOf(a.split("|")[1])-LOBS.indexOf(b.split("|")[1])).forEach(k=>mrows.push(row(k,"",k.split("|")[1])))});
   const tot=ms.reduce((s,m)=>s+MM[m].calls,0),dys=new Set(R.map(r=>r[0])).size;
-  return{h:["Month","LOB","Days","Agent calls","Inbound","Outbound","Avg calls/day","Connected","Talk avg","Wrap avg","AHT","Short","Short %","Unattended","Unattended %","Answered (SLA)","≤60s % of answered","≤90s % of answered"],rows:mrows,
+  return{h:["Month","LOB","Days","Agent calls","Inbound","Outbound","Avg calls/day","Connected","Talk avg","Wrap avg","AHT","Short","Short %","Unattended","Unattended %","Answered (SLA)"],rows:mrows,
    kpis:[["Months with data",ms.length,""],["Total agent calls",tot,""],["Avg calls / month",ms.length?Math.round(tot/ms.length):0,""],["Avg calls / day",dys?Math.round(tot/dys):0,""]],
    chart:bars(ms.map(ML),[{label:"Inbound",data:ms.map(m=>MM[m].inb),backgroundColor:"#2563eb"},{label:"Outbound",data:ms.map(m=>MM[m].out),backgroundColor:"#f59e0b"}]),
    note:"Month Wise shows every month (From/To dates are ignored). LOB, Direction and Agent filters apply."}}
  const have={};LOG.forEach(r=>have[r[1]+"|"+String(r[0]).slice(0,10)]=r);const ds=[];
  {const x=FL(),y=new Date(Date.now()-864e5).toISOString().slice(0,10);for(let d=new Date(x.f||START);;d.setDate(d.getDate()+1)){const s=d.toISOString().slice(0,10);if(s>y||(x.t&&s>x.t))break;ds.push(s)}}
  return{h:["Date","CATV","BB"],rows:ds.map(d=>[d,...["CATV","BB"].map(s=>{const r=have[s+"|"+d];return r?{v:`OK ${r[3]}/${r[2]}`,d:`<span class=${r[2]==r[3]?"g":"r"}>✔ ${r[3]}/${r[2]} rows</span>`}:{v:"MISSING",d:'<span class=r>✖ missing</span>'}})])}}
-const DESC=[["Support hours","Logged-in time in the SUPPORT campaign"],["Helpdesk hours","Logged-in time in the HLPDSK campaign"],["Days 8:30 met","Agent-days with at least 8 hr 30 min total login"],["Days short of 8:30","Agent-days below 8 hr 30 min total login"],["Agents","Agents with at least one login in the selected period"],["Shifts","One shift = first login to last logout (night shift counts on the login date)"],["Avg login hours","Average logged-in time per day present (days with a missing logout are left out)"],["Total login hours","Sum of all logged-in time"],["Check / open","Shifts with a missing login/logout, or still logged in when loaded"],["Hits @ IVR","Calls that reached the IVR (all in-groups)"],["Total Offered","Calls offered to the Customer Care in-groups (Total calls taken in)"],["SL% (≤20s)","Answered within 20 sec ÷ (Offered − abandoned within 20 sec)"],["Total Abandon","All dropped calls (Total DROP calls)"],["Abandon %","Total abandon ÷ Total offered"],["Avg call length (AHT)","Average call length for all calls, weighted by offered calls"],["SLA ≤60s %","% of answered calls picked up within 60 seconds"],["Avg calls / day","Average agent calls per day in the selected period"],["Busiest day","Day with the most agent calls (calls in brackets)"],["Agent calls","Total calls recorded against agents"],["Inbound handled","Inbound calls answered by an agent"],["Outbound dialed","Outbound calls made by agents"],["Connected","Calls where a conversation took place"],["AHT","Average handle time = talk + wrap-up"],["Inbound AHT","Average talk + wrap-up time of inbound calls"],["Outbound AHT","Average talk + wrap-up time of outbound calls"],["Short calls","Very short calls, ended within the selected seconds"],["Inbound unattended","Customer called but no agent answered (dropped in queue / disconnected by system)"],["Excluded bad timers","Call was still open at export time (INCALL / DISPO / QUEUE), so left out of AHT"],["Total calls","All calls received by the in-groups"],["Answered ≤60s","Calls answered within 60 seconds"],["Answered ≤90s","Calls answered within 90 seconds"],["Answered","Total calls answered"],["≤60s % of calls","% of all calls answered within 60s"],["≤60s % of answered","% of answered calls picked up within 60s"],["≤90s % of calls","% of all calls answered within 90s"],["≤90s % of answered","% of answered calls picked up within 90s"]];
+const DESC=[["Support hours","Logged-in time in the SUPPORT campaign"],["Helpdesk hours","Logged-in time in the HLPDSK campaign"],["Days 8:30 met","Agent-days with at least 8 hr 30 min total login"],["Days short of 8:30","Agent-days below 8 hr 30 min total login"],["Agents","Agents with at least one login in the selected period"],["Shifts","One shift = first login to last logout (night shift counts on the login date)"],["Avg login hours","Average logged-in time per day present (days with a missing logout are left out)"],["Total login hours","Sum of all logged-in time"],["Check / open","Shifts with a missing login/logout, or still logged in when loaded"],["Hits @ IVR","Calls that reached the IVR (all in-groups)"],["Total Offered","Calls offered to the Customer Care in-groups (Total calls taken in)"],["SL% (≤20s)","Answered within 20 sec ÷ (Offered − abandoned within 20 sec)"],["Total Abandon","All dropped calls (Total DROP calls)"],["Abandon %","Total abandon ÷ Total offered"],["Avg call length (AHT)","Average call length for all calls, weighted by offered calls"],["Avg calls / day","Average agent calls per day in the selected period"],["Busiest day","Day with the most agent calls (calls in brackets)"],["Agent calls","Total calls recorded against agents"],["Inbound handled","Inbound calls answered by an agent"],["Outbound dialed","Outbound calls made by agents"],["Connected","Calls where a conversation took place"],["AHT","Average handle time = talk + wrap-up"],["Inbound AHT","Average talk + wrap-up time of inbound calls"],["Outbound AHT","Average talk + wrap-up time of outbound calls"],["Short calls","Very short calls, ended within the selected seconds"],["Inbound unattended","Customer called but no agent answered (dropped in queue / disconnected by system)"],["Excluded bad timers","Call was still open at export time (INCALL / DISPO / QUEUE), so left out of AHT"],["Total calls","All calls received by the in-groups"],["Answered ≤60s","Calls answered within 60 seconds"],["Answered ≤90s","Calls answered within 90 seconds"],["Answered","Total calls answered"],["≤60s % of calls","% of all calls answered within 60s"],["≤90s % of calls","% of all calls answered within 90s"]];
 const CL={"Inbound unattended":"UNATTENDED","Excluded bad timers":"OPEN_CALL"};
 function goD(t){$("dty").value=t;$("ts").value="";tab=10;go(1)}
 const DS=l=>{const d=DESC.find(x=>l===x[0]||l.startsWith(x[0]));return d?d[1]+(CL[l]&&tab!=10?" ▸ Click this card for the full call list":""):""};
@@ -572,10 +573,10 @@ function render(a){
  const B=cur=build(tab),rows=flt(),ag=rows.filter(r=>r[4]!="(SYSTEM)"),A=agg(ag,()=>"x").x||{calls:0,conn:0,talk:0,wrap:0,sh:0,bad:0,inb:0,out:0,ci:0,co:0,ti:0,to:0,wi:0,wo:0},
   ab=rows.filter(r=>r[4]=="(SYSTEM)"&&r[3]=="INBOUND").reduce((s,r)=>s+r[8],0),x=FL(),cc=$("chc"),tc=$("tc"),kp=$("kp");
  const dd=agg(ag,r=>r[0]),dk=Object.keys(dd).sort((a,b)=>dd[b].calls-dd[a].calls),
-  sl=SL.filter(r=>{const d=String(r[0]).slice(0,10);return d>=x.f&&d<=x.t&&(!x.l||GL(r[1],r[2])==x.l)}),sa=sl.reduce((s,r)=>s+r[4],0),s6=sl.reduce((s,r)=>s+r[5],0);
+  sl=SL.filter(r=>{const d=String(r[0]).slice(0,10);return d>=x.f&&d<=x.t&&LM(GL(r[1],r[2]),x.l)}),sa=sl.reduce((s,r)=>s+r[4],0),s6=sl.reduce((s,r)=>s+r[5],0);
  const K=B.kpis||[["Agent calls",A.calls,""],["Inbound handled",A.inb,""],["Outbound dialed",A.out,""],["Connected",A.conn,""],["AHT (talk+wrap)",null,mmss((A.talk+A.wrap)/(A.conn||1))],["Inbound AHT",null,mmss((A.ti+A.wi)/(A.ci||1))],["Outbound AHT",null,mmss((A.to+A.wo)/(A.co||1))],
   ["Short calls ≤"+x.T+"s",A.sh," ("+(A.conn?(100*A.sh/A.conn).toFixed(1):0)+"%)"],["Inbound unattended",ab," ("+(A.inb+ab?(100*ab/(A.inb+ab)).toFixed(1):0)+"%)"],["Excluded bad timers",A.bad,""],
-  ["Avg calls / day",dk.length?Math.round(A.calls/dk.length):0,""],["Busiest day",null,dk.length?dk[0].slice(5)+" ("+NF.format(dd[dk[0]].calls)+")":"–"],["SLA ≤60s %",null,sa?(100*s6/sa).toFixed(1)+"%":"–"]];
+  ["Avg calls / day",dk.length?Math.round(A.calls/dk.length):0,""],["Busiest day",null,dk.length?dk[0].slice(5)+" ("+NF.format(dd[dk[0]].calls)+")":"–"]];
  // 1) heavy work FIRST (table HTML) while everything is still hidden, so no animation frame is lost to it
  if(ANIM){kp.innerHTML="";cc.className=B.chart?"card t pre":"h";tc.className="card t pre"}
  if(chart){chart.destroy();chart=null}
@@ -593,7 +594,7 @@ function sheet(B){const a=[B.h,...B.rows.map(r=>r.map(raw))];if(B.tot)a.push(B.t
  w["!cols"]=B.h.map((_,i)=>({wch:Math.min(42,Math.max(String(B.h[i]).length,...a.slice(1,80).map(r=>String(r[i]==null?"":r[i]).length))+2)}));w["!freeze"]={ySplit:1};return w}
 async function xls(all){const x=FL(),wb=XLSX.utils.book_new(),save=tab;
  try{if(all){await ensure(monthsBetween(x.f,x.t),["summary","sla","short","customer","detail","daily","att"]);await ensure(allMonths(),["summary","sla"])}}catch(e){alert("Load error: "+e.message);return}
- const info=[["KCBPL Call Report"],["From",x.f],["To",x.t],["LOB",x.l||"All"],["Direction",x.d||"All"],["Short call ≤ (sec)",x.T],["Agent filter",x.q||"-"],["Generated",new Date().toLocaleString()]];
+ const info=[["KCBPL Call Report"],["From",x.f],["To",x.t],["LOB",x.l?LBL(x.l):"All"],["Direction",x.d||"All"],["Short call ≤ (sec)",x.T],["Agent filter",x.q||"-"],["Generated",new Date().toLocaleString()]];
  try{if(all){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(info),"Info");TABS.forEach((t,i)=>{if(CO.includes(i)&&!lobOk(i,$("lob").value))return;XLSX.utils.book_append_sheet(wb,sheet(build(i)),t[0].slice(0,31))})}
  else XLSX.utils.book_append_sheet(wb,sheet(cur||build(tab)),TABS[tab][0].slice(0,31));
  XLSX.writeFile(wb,`call_report_${all?"ALL":TABS[tab][0].replace(/\W+/g,"_")}_${x.f}_to_${x.t}.xlsx`)}catch(e){alert("Excel error: "+e.message)}}
