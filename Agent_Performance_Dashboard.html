@@ -265,6 +265,12 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 #mpcal .ac-c .mpn{display:block;font-size:19px;font-weight:800;margin:4px 0 2px;text-align:center}
 #mpcal .ac-c.m.sel{outline:4px solid #4338ca;outline-offset:2px;box-shadow:0 0 18px #4338ca88}
 #mpcal .ac-c.m .t{font-size:11px;text-align:center;display:block}
+.mpdt{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 14px}
+.mpdt label{font-weight:800;color:#0f766e;display:flex;align-items:center;gap:8px}
+.mpdt input{padding:7px 10px;border-radius:10px;border:2px solid #0d9488;font-weight:700;color:#134e4a}
+.mpdt button{border:0;border-radius:999px;padding:8px 16px;font-weight:800;color:#fff;background:linear-gradient(135deg,#0d9488,#2563eb);cursor:pointer;transition:.2s}
+.mpdt button:hover:not(:disabled){transform:translateY(-2px)}.mpdt button:disabled{opacity:.35;cursor:default}
+.mpdt .mpdi{margin-left:auto;background:#ccfbf1;border-radius:99px;padding:7px 16px;color:#134e4a}
 #mpcal .mp-sub{font-weight:700;background:#ffffff33;border-radius:99px;padding:5px 14px;position:relative;z-index:2}
 </style></head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
@@ -296,6 +302,7 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 <div class="card t" id="chc"><div style="height:290px"><canvas id="ch"></canvas></div></div>
 <div class="h" id="agcal"></div>
 <div class="h" id="mpcal"></div>
+<div class="h" id="mpdt"></div>
 <div class="card t" id="tc"><div class="ts"><input id="ts" type="search" placeholder="🔍 Search in this table (agent, dispo, date, phone ...)" oninput="dts()"><button class="go" onclick="clr()">✕ Clear</button><span id="tn"></span></div><div class="w" id="tb"></div></div>
 <footer class="ft">
  <span>© 2026 Developed &amp; Maintained by <b class="nm">Kalyan Sarkar</b></span>
@@ -648,10 +655,15 @@ function mpTab(dw){
   kpis:[["Selected date",null,ds],["Manpower on this date",I.tot,""],["Peak manpower",I.pn,""],["Peak hour",null,I.ph<0?"–":mpHr(I.ph)],["Hours with manpower",I.c.filter(n=>n).length,""]],
   chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:Array.from({length:24},(_,h)=>mpP(h)+":00"),datasets:LB.length?LB.map((l,i)=>({label:l,data:Array.from({length:24},(_,h)=>((LH[h]||{})[l]||{size:0}).size),backgroundColor:MPCOL[l]})):[{label:"Manpower",data:I.c,backgroundColor:I.c.map(n=>"hsl("+mpHue(n,mxH)+",70%,52%)")}]},options:{responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false,plugins:{title:{display:true,text:"Hourly manpower – "+ds}},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true,title:{display:true,text:"Agents logged in"}}}}})},
   note:"Hourly manpower on "+ds+" • an agent counts in every hour between first login and last logout (any minute inside the hour) • pick another date from the calendar"}}
+function mpStep(n){const d=mpD();if(!d)return;const i=d.days.indexOf(MP.d)+n;if(i>=0&&i<d.days.length)mpPick(d.days[i])}
+function mpSet(v){const d=mpD();if(d&&d.set.has(v))mpPick(v);else drawMp()}
 function drawMp(){
- const c=$("mpcal");if(!c)return;
+ const c=$("mpcal"),b=$("mpdt");if(!c)return;
+ if(b){b.className="h";b.innerHTML=""}
  if(tab<16||tab>17||atErr||!AT.length){c.className="h";c.innerHTML="";return}
  const d=mpD();if(!d){c.className="h";c.innerHTML="";return}
+ if(b&&tab==16){const i=d.days.indexOf(MP.d),I=d.info[MP.d];b.className="card t mpdt";
+  b.innerHTML=`<label>📅 Select date <input type="date" value="${MP.d}" min="${d.days[0]}" max="${d.days[d.days.length-1]}" onchange="mpSet(this.value)"></label><button onclick="mpStep(-1)"${i<=0?" disabled":""}>‹ Previous day</button><button onclick="mpStep(1)"${i>=d.days.length-1?" disabled":""}>Next day ›</button><span class="mpdi">👥 Manpower: <b>${I.tot}</b> • 🔝 Peak: <b>${I.pn}</b>${I.ph<0?"":" ("+mpHr(I.ph)+")"}</span>`}
  const x=d.x,ms=mpMs(x);if(!ms.includes(MP.m))MP.m=MP.d?MP.d.slice(0,7):ms[ms.length-1];if(!ms.includes(MP.m))MP.m=ms[ms.length-1];
  const [Y,M]=MP.m.split("-").map(Number),first=new Date(Y,M-1,1).getDay(),nd=new Date(Y,M,0).getDate(),now=new Date(),today=now.getFullYear()+"-"+mpP(now.getMonth()+1)+"-"+mpP(now.getDate());
  let cells="",i=0;for(let k=0;k<first;k++)cells+=`<div class="ac-c e" style="--i:0"></div>`;
@@ -665,7 +677,7 @@ function drawMp(){
  <div class="ac-bd"><div class="ac-bg">${ACALP.replace('stroke="#fff"','stroke="#be123c"').replace(/fill="#fff"/g,'fill="#be123c"')}</div>
  <div class="ac-nav"><button onclick="mpMove(-1)"${ms.indexOf(MP.m)<=0?" disabled":""}>‹</button><b>${new Date(Y,M-1,1).toLocaleString("en-GB",{month:"long",year:"numeric"})}</b><button onclick="mpMove(1)"${ms.indexOf(MP.m)>=ms.length-1?" disabled":""}>›</button></div>
  <div class="ac-s"><span class="ac-chb">📅 Days: ${d.days.length}</span><span class="ac-chg">👥 Avg / day: ${(tots.reduce((s,a)=>s+a,0)/tots.length).toFixed(1)}</span><span class="ac-chn">🔝 Highest: ${mx} (${mxd.slice(8)}-${mxd.slice(5,7)})</span></div>
- <div class="ac-ph" style="background:#eef2ff;border-color:#818cf8;color:#3730a3">👆 Date-e click korun — oi din-er hourly manpower count niche list-e dekhabe (colour: red = kom, green = beshi manpower)</div>
+ <div class="ac-ph" style="background:#eef2ff;border-color:#818cf8;color:#3730a3">👆 Click a date to see that day’s hourly manpower count in the list below (colour: red = low, green = high manpower)</div>
  <div class="ac-g">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(w=>`<div class="ac-w">${w}</div>`).join("")}${cells}</div></div>`}
 function build(t){
  if(t==16||t==17)return mpTab(t==17);
