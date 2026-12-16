@@ -299,28 +299,16 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 .mpdt .mpdi{margin-left:auto;background:#ccfbf1;border-radius:99px;padding:7px 16px;color:#134e4a}
 #mpcal .mp-sub{font-weight:700;background:#ffffff33;border-radius:99px;padding:5px 14px;position:relative;z-index:2}
 </style><style>.lgo{margin-left:8px;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 2px 10px #ec489955}.lgo:hover{filter:brightness(1.12)}</style>
-<style>.qwb{display:none;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px;padding:6px 12px;border-radius:10px;background:#ffffff14;border:1px solid #ffffff26;color:#fff;font-size:12px;line-height:1.4}
-.qwb b{font-weight:800}.qwb .g{color:#f472b6;font-weight:700}.qwb .on{color:#34d399;font-weight:700}.qwb .on:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:5px}
-.qwb .id{margin-left:auto;display:flex;gap:12px;flex-wrap:wrap;padding:3px 10px;border:1px solid #2dd4bf66;border-radius:8px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px}.qwb .id span{white-space:nowrap}</style>
+<style>.lrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.lrow .lobt{flex:0 1 auto}
+.qwm{display:none;flex:1 1 260px;min-width:260px;height:27px;margin:2px 0 10px;overflow:hidden;border-radius:999px;background:#ffffff14;border:1px solid #2dd4bf55;align-items:center;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.qwt{display:inline-flex;flex:none;animation:qws 60s linear infinite;color:#fff;font-size:12px}.qwm:hover .qwt{animation-play-state:paused}
+.qwt span{padding:0 22px;white-space:nowrap}.qwt b{font-weight:800}.qwt .g{color:#f472b6;font-weight:700}.qwt .on{color:#34d399;font-weight:700}.qwt .m{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+@keyframes qws{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.qwt{animation:none}}</style>
 </head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
 <div id="ld"><div class="sp"></div><p>Loading call data</p></div>
 <div id="top">
 <canvas id="bgfx" aria-hidden="true"></canvas>
-<div class="qwb" id="qwb"><span>👋 Welcome, <b id="qwN"></b></span><span class="g" id="qwG"></span><span class="on">You are online.</span><div class="id"><span>ID: <b id="qwI"></b></span><span>Login: <b id="qwL"></b></span><span>Previous: <b id="qwP"></b></span></div></div>
-<script>
-/* Welcome strip (read only): shows the index.html login details saved in localStorage. Touches nothing else on the page. */
-(function(){try{
- var g=function(k){return localStorage.getItem(k)||""},n=g("qa_emp_name");if(!n)return;
- var t12=function(x){var m=String(x).match(/^(\d{1,2}):(\d{2}):(\d{2})$/);if(!m)return x;var h=+m[1],a=h>=12?"pm":"am";h=h%12||12;return String(h).padStart(2,"0")+":"+m[2]+":"+m[3]+" "+a};
- var prev=function(r){if(!r||r==="--")return"--";var d=r.match(/^(\d{2})-(\d{2})-(\d{4})/),t=r.match(/(\d{1,2}:\d{2}:\d{2})/);if(!d)return r.replace(/\s*GMT[^\n]*$/i,"").trim();
-  var w=new Date(+d[3],+d[2]-1,+d[1]).toLocaleDateString("en-US",{weekday:"long"});return w+", "+d[1]+"-"+d[2]+"-"+d[3]+(t?", "+t12(t[1]):"")};
- var greet=function(){var m=new Date().getHours()*60+new Date().getMinutes();return m>=150&&m<=719?"Good Morning":m>=720&&m<=1050?"Good Afternoon":m>=1051&&m<=1260?"Good Evening":"Good Night"};
- var $=function(i){return document.getElementById(i)};
- $("qwN").textContent=n;$("qwI").textContent=g("qa_emp_id");$("qwL").textContent=t12(g("qa_emp_login_time_display"))||"--";$("qwP").textContent=prev(g("qa_emp_prev_login"));
- var gr=function(){$("qwG").textContent=greet()};gr();setInterval(gr,60000);$("qwb").style.display="flex";
-}catch(e){}})();
-</script>
 <div class="hd">
  <div id="lgw"><svg viewBox="0 0 48 48" width="48" height="48" aria-label="KCBPL logo"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lgg)"/><text x="24" y="33" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="24" fill="#fff">K</text></svg></div>
  <div class="tt"><div class="brand">KCBPL</div><h1>📞 Call Report Analytics</h1><div class="sub"><span id="st"><i class="mini"></i>loading…</span></div></div>
@@ -329,7 +317,30 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 <button class="lgo" onclick="qaLogout()" title="Logout">⏻ Logout</button>
 <div class="lobt" id="aal"></div>
 </div>
-<div class="lobt" id="lobt"></div>
+<div class="lrow"><div class="lobt" id="lobt"></div><div class="qwm" id="qwm"><div class="qwt" id="qwt"></div></div></div>
+<script>
+/* Scrolling welcome line (read only): shows the index.html login details saved in localStorage. Touches nothing else on the page. */
+(function(){try{
+ var g=function(k){return localStorage.getItem(k)||""},n=g("qa_emp_name");if(!n)return;
+ var e=function(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+ var t12=function(x){var m=String(x).match(/^(\d{1,2}):(\d{2}):(\d{2})$/);if(!m)return x;var h=+m[1],a=h>=12?"pm":"am";h=h%12||12;return String(h).padStart(2,"0")+":"+m[2]+":"+m[3]+" "+a};
+ var prev=function(r){if(!r||r==="--")return"--";var d=r.match(/^(\d{2})-(\d{2})-(\d{4})/),t=r.match(/(\d{1,2}:\d{2}:\d{2})/);if(!d)return r.replace(/\s*GMT[^\n]*$/i,"").trim();
+  var w=new Date(+d[3],+d[2]-1,+d[1]).toLocaleDateString("en-US",{weekday:"long"});return w+", "+d[1]+"-"+d[2]+"-"+d[3]+(t?", "+t12(t[1]):"")};
+ var greet=function(){var m=new Date().getHours()*60+new Date().getMinutes();return m>=150&&m<=719?"Good Morning":m>=720&&m<=1050?"Good Afternoon":m>=1051&&m<=1260?"Good Evening":"Good Night"};
+ var $=function(i){return document.getElementById(i)},lg=t12(g("qa_emp_login_time_display"))||"--",pv=prev(g("qa_emp_prev_login")),id=g("qa_emp_id");
+ var ua=navigator.userAgent,dev=/Mobi|Android/i.test(ua)?"Mobile":/Tablet|iPad/i.test(ua)?"Tablet":"Desktop",
+  br=ua.includes("Edg/")?"Edge":(ua.includes("Chrome/")&&!ua.includes("OPR"))?"Chrome":ua.includes("Firefox/")?"Firefox":(ua.includes("Safari/")&&!ua.includes("Chrome"))?"Safari":ua.includes("OPR")?"Opera":"Unknown";
+ var hms=function(x){x=Math.max(0,Math.round(x));return String(Math.floor(x/3600)).padStart(2,"0")+":"+String(Math.floor(x%3600/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")};
+ var one='<span>\uD83D\uDC4B Welcome, <b>'+e(n)+'</b></span><span class="g q-g"></span><span class="on">\u25CF You are online.</span><span class="m">ID: <b>'+e(id)+'</b></span><span class="m">Login: <b>'+e(lg)+'</b></span><span class="m">Previous: <b>'+e(pv)+'</b></span>'
+  +'<span class="m">IP: <b class="q-ip">Loading...</b></span><span class="m">Session: <b class="q-ses">00:00:00</b></span><span class="m">Today: <b class="q-tod">00:00:00</b></span><span class="m">Device: <b>'+dev+'</b></span><span class="m">Browser: <b>'+br+'</b></span>';
+ $("qwt").innerHTML='<div style="display:inline-flex">'+one+'</div><div style="display:inline-flex" aria-hidden="true">'+one+'</div>';
+ var set=function(c,v){var l=document.querySelectorAll("#qwt ."+c);for(var i=0;i<l.length;i++)l[i].textContent=v};
+ var st=Number(g("qa_emp_session_start"))||0,pr=Number(g("qa_emp_today_prior"))||0;
+ var tick=function(){set("q-g",greet());var el=st?(Date.now()-st)/1000:0;set("q-ses",hms(el));set("q-tod",hms(pr+el))};
+ tick();setInterval(tick,1000);$("qwm").style.display="flex";
+ try{fetch("https://api.ipify.org?format=json").then(function(r){return r.json()}).then(function(d){set("q-ip",d.ip||"Unavailable")}).catch(function(){set("q-ip","Unavailable")})}catch(x){set("q-ip","Unavailable")}
+}catch(e){}})();
+</script>
 <div class="tabs" id="tabs"></div>
 </div>
 <div id="live"></div>
