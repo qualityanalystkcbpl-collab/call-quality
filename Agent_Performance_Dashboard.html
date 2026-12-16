@@ -219,48 +219,53 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 @keyframes acshine{0%{left:-70%}55%,100%{left:150%}}
 @keyframes acpulse{0%,100%{box-shadow:0 0 0 0 #6366f1aa}50%{box-shadow:0 0 0 8px #6366f100}}
 @keyframes acfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-#agcal{position:relative;overflow:hidden;padding:0;border-top:0}
-#agcal .ac-hd{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 24px;color:#fff;background:linear-gradient(110deg,#9f1239,#e11d48,#f97316,#e11d48,#9f1239);background-size:300% 100%;animation:hgrad 14s ease infinite;min-height:84px}
-#agcal .ac-hd h3{margin:0;font-size:19px;font-weight:800;text-shadow:0 2px 6px #0004}
-#agcal .ac-hd label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;position:relative;z-index:2}
-#agcal .ac-hd select{min-width:230px;padding:8px 10px;border-radius:10px;border:2px solid #fff;font-weight:700;color:#9f1239;background:#fff;cursor:pointer}
-#agcal .ac-al{position:absolute;width:130px;height:130px;top:-22px;opacity:.3;pointer-events:none;animation:acspin 45s linear infinite}
-#agcal .ac-al.l{left:-34px}#agcal .ac-al.r{right:-34px;animation-name:acspinr}
-#agcal .ac-sc{height:13px;background:radial-gradient(circle at 10px 0,#e11d48 9px,transparent 10px) repeat-x;background-size:20px 13px;background-color:#fff;position:relative;margin-top:-1px;filter:drop-shadow(0 2px 2px #0002)}
-#agcal .ac-bd{position:relative;padding:16px 18px 20px;background:radial-gradient(circle at 0 0,#fff1f2,transparent 38%),radial-gradient(circle at 100% 100%,#ecfdf5,transparent 42%),#fff}
-#agcal .ac-bg{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;opacity:.07;pointer-events:none;animation:acspin 120s linear infinite}
-#agcal .ac-nav{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:10px}
-#agcal .ac-nav button{border:0;border-radius:50%;width:36px;height:36px;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(135deg,#e11d48,#f97316);cursor:pointer;transition:.2s}
-#agcal .ac-nav button:hover:not(:disabled){transform:scale(1.15) rotate(-6deg)}#agcal .ac-nav button:disabled{opacity:.3;cursor:default}
-#agcal .ac-nav b{font-size:20px;color:#9f1239;min-width:190px;text-align:center;letter-spacing:.5px}
-#agcal .ac-s{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:12px}
-#agcal .ac-s span{padding:6px 14px;border-radius:99px;font-weight:700;font-size:13px;box-shadow:0 3px 8px #0002;animation:acfloat 4s ease-in-out infinite}
-#agcal .ac-s span:nth-child(2){animation-delay:.5s}#agcal .ac-s span:nth-child(3){animation-delay:1s}#agcal .ac-s span:nth-child(4){animation-delay:1.5s}
+#agcal,#mpcal{position:relative;overflow:hidden;padding:0;border-top:0}
+#agcal .ac-hd,#mpcal .ac-hd{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 24px;color:#fff;background:linear-gradient(110deg,#9f1239,#e11d48,#f97316,#e11d48,#9f1239);background-size:300% 100%;animation:hgrad 14s ease infinite;min-height:84px}
+#agcal .ac-hd h3,#mpcal .ac-hd h3{margin:0;font-size:19px;font-weight:800;text-shadow:0 2px 6px #0004}
+#agcal .ac-hd label,#mpcal .ac-hd label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;position:relative;z-index:2}
+#agcal .ac-hd select,#mpcal .ac-hd select{min-width:230px;padding:8px 10px;border-radius:10px;border:2px solid #fff;font-weight:700;color:#9f1239;background:#fff;cursor:pointer}
+#agcal .ac-al,#mpcal .ac-al{position:absolute;width:130px;height:130px;top:-22px;opacity:.3;pointer-events:none;animation:acspin 45s linear infinite}
+#agcal .ac-al.l,#mpcal .ac-al.l{left:-34px}#agcal .ac-al.r,#mpcal .ac-al.r{right:-34px;animation-name:acspinr}
+#agcal .ac-sc,#mpcal .ac-sc{height:13px;background:radial-gradient(circle at 10px 0,#e11d48 9px,transparent 10px) repeat-x;background-size:20px 13px;background-color:#fff;position:relative;margin-top:-1px;filter:drop-shadow(0 2px 2px #0002)}
+#agcal .ac-bd,#mpcal .ac-bd{position:relative;padding:16px 18px 20px;background:radial-gradient(circle at 0 0,#fff1f2,transparent 38%),radial-gradient(circle at 100% 100%,#ecfdf5,transparent 42%),#fff}
+#agcal .ac-bg,#mpcal .ac-bg{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;opacity:.07;pointer-events:none;animation:acspin 120s linear infinite}
+#agcal .ac-nav,#mpcal .ac-nav{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:10px}
+#agcal .ac-nav button,#mpcal .ac-nav button{border:0;border-radius:50%;width:36px;height:36px;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(135deg,#e11d48,#f97316);cursor:pointer;transition:.2s}
+#agcal .ac-nav button:hover:not(:disabled),#mpcal .ac-nav button:hover:not(:disabled){transform:scale(1.15) rotate(-6deg)}#agcal .ac-nav button:disabled,#mpcal .ac-nav button:disabled{opacity:.3;cursor:default}
+#agcal .ac-nav b,#mpcal .ac-nav b{font-size:20px;color:#9f1239;min-width:190px;text-align:center;letter-spacing:.5px}
+#agcal .ac-s,#mpcal .ac-s{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:12px}
+#agcal .ac-s span,#mpcal .ac-s span{padding:6px 14px;border-radius:99px;font-weight:700;font-size:13px;box-shadow:0 3px 8px #0002;animation:acfloat 4s ease-in-out infinite}
+#agcal .ac-s span:nth-child(2),#mpcal .ac-s span:nth-child(2){animation-delay:.5s}#agcal .ac-s span:nth-child(3),#mpcal .ac-s span:nth-child(3){animation-delay:1s}#agcal .ac-s span:nth-child(4),#mpcal .ac-s span:nth-child(4){animation-delay:1.5s}
 .ac-chg{background:#dcfce7;color:#166534;border:1px solid #22c55e}.ac-chr{background:#fee2e2;color:#991b1b;border:1px solid #ef4444}.ac-cho{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}.ac-chb{background:#e0e7ff;color:#3730a3;border:1px solid #6366f1}
-#agcal .ac-g{position:relative;z-index:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-#agcal .ac-w{text-align:center;font-weight:800;font-size:13px;color:#fff;padding:6px 0;border-radius:8px;background:linear-gradient(135deg,#be123c,#f97316)}
-#agcal .ac-c{position:relative;overflow:hidden;min-height:94px;padding:6px 8px;border-radius:12px;border:2px solid transparent;font-size:12px;line-height:1.35;animation:acpop .55s cubic-bezier(.22,.61,.36,1) both;animation-delay:calc(var(--i)*17ms);transition:transform .2s,box-shadow .2s}
-#agcal .ac-c:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 10px 20px #0003;z-index:3}
-#agcal .ac-c .d{font-size:16px;font-weight:800;display:block;margin-bottom:2px}
-#agcal .ac-c.e{visibility:hidden}
-#agcal .ac-c.g{background:linear-gradient(145deg,#d1fae5,#4ade80);border-color:#16a34a;color:#14532d}
-#agcal .ac-c.g::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,#ffffffaa,transparent);transform:skewX(-20deg);animation:acshine 6s ease-in-out infinite;animation-delay:calc(var(--i)*140ms)}
-#agcal .ac-c.r{background:linear-gradient(145deg,#fee2e2,#f87171);border-color:#dc2626;color:#7f1d1d;display:flex;flex-direction:column}
-#agcal .ac-c.r .nl{margin:auto 0;text-align:center;font-weight:800;font-size:14px;letter-spacing:.4px}
-#agcal .ac-c.o{background:linear-gradient(145deg,#fef3c7,#fbbf24);border-color:#d97706;color:#78350f}
-#agcal .ac-c.n{background:#f1f5f9;border:2px dashed #cbd5e1;color:#94a3b8}
-#agcal .ac-c.td{outline:3px solid #6366f1;outline-offset:1px;animation:acpop .55s both,acpulse 2.2s infinite;animation-delay:calc(var(--i)*17ms),1s}
-#agcal .ac-c .t{font-weight:700;white-space:nowrap}#agcal .ac-c .h{display:block;margin-top:2px;font-weight:800;opacity:.85}
-#agcal .ac-ph{position:relative;z-index:1;text-align:center;padding:12px;margin-bottom:10px;border-radius:12px;background:#fff1f2;border:2px dashed #fb7185;color:#9f1239;font-weight:700}
-@media(max-width:760px){#agcal .ac-c{min-height:74px;font-size:10.5px;padding:4px}#agcal .ac-g{gap:4px}#agcal .ac-hd select{min-width:150px}}
-#agcal .ac-c.nt{border-left:6px solid #4338ca;box-shadow:inset 0 0 0 1px #4338ca22}
-#agcal .ac-c .nt{color:#312e81;font-weight:800}
-#agcal .ac-c.nt::before{content:"🌙";position:absolute;right:6px;top:4px;font-size:15px;animation:acfloat 3.5s ease-in-out infinite}
-#agcal .ac-hr{border:0;border-top:1px dashed #4338ca99;margin:5px 0}
+#agcal .ac-g,#mpcal .ac-g{position:relative;z-index:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+#agcal .ac-w,#mpcal .ac-w{text-align:center;font-weight:800;font-size:13px;color:#fff;padding:6px 0;border-radius:8px;background:linear-gradient(135deg,#be123c,#f97316)}
+#agcal .ac-c,#mpcal .ac-c{position:relative;overflow:hidden;min-height:94px;padding:6px 8px;border-radius:12px;border:2px solid transparent;font-size:12px;line-height:1.35;animation:acpop .55s cubic-bezier(.22,.61,.36,1) both;animation-delay:calc(var(--i)*17ms);transition:transform .2s,box-shadow .2s}
+#agcal .ac-c:hover,#mpcal .ac-c:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 10px 20px #0003;z-index:3}
+#agcal .ac-c .d,#mpcal .ac-c .d{font-size:16px;font-weight:800;display:block;margin-bottom:2px}
+#agcal .ac-c.e,#mpcal .ac-c.e{visibility:hidden}
+#agcal .ac-c.g,#mpcal .ac-c.g{background:linear-gradient(145deg,#d1fae5,#4ade80);border-color:#16a34a;color:#14532d}
+#agcal .ac-c.g::after,#mpcal .ac-c.g::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,#ffffffaa,transparent);transform:skewX(-20deg);animation:acshine 6s ease-in-out infinite;animation-delay:calc(var(--i)*140ms)}
+#agcal .ac-c.r,#mpcal .ac-c.r{background:linear-gradient(145deg,#fee2e2,#f87171);border-color:#dc2626;color:#7f1d1d;display:flex;flex-direction:column}
+#agcal .ac-c.r .nl,#mpcal .ac-c.r .nl{margin:auto 0;text-align:center;font-weight:800;font-size:14px;letter-spacing:.4px}
+#agcal .ac-c.o,#mpcal .ac-c.o{background:linear-gradient(145deg,#fef3c7,#fbbf24);border-color:#d97706;color:#78350f}
+#agcal .ac-c.n,#mpcal .ac-c.n{background:#f1f5f9;border:2px dashed #cbd5e1;color:#94a3b8}
+#agcal .ac-c.td,#mpcal .ac-c.td{outline:3px solid #6366f1;outline-offset:1px;animation:acpop .55s both,acpulse 2.2s infinite;animation-delay:calc(var(--i)*17ms),1s}
+#agcal .ac-c .t,#mpcal .ac-c .t{font-weight:700;white-space:nowrap}#agcal .ac-c .h,#mpcal .ac-c .h{display:block;margin-top:2px;font-weight:800;opacity:.85}
+#agcal .ac-ph,#mpcal .ac-ph{position:relative;z-index:1;text-align:center;padding:12px;margin-bottom:10px;border-radius:12px;background:#fff1f2;border:2px dashed #fb7185;color:#9f1239;font-weight:700}
+@media(max-width:760px){#agcal .ac-c,#mpcal .ac-c{min-height:74px;font-size:10.5px;padding:4px}#agcal .ac-g,#mpcal .ac-g{gap:4px}#agcal .ac-hd select,#mpcal .ac-hd select{min-width:150px}}
+#agcal .ac-c.nt,#mpcal .ac-c.nt{border-left:6px solid #4338ca;box-shadow:inset 0 0 0 1px #4338ca22}
+#agcal .ac-c .nt,#mpcal .ac-c .nt{color:#312e81;font-weight:800}
+#agcal .ac-c.nt::before,#mpcal .ac-c.nt::before{content:"🌙";position:absolute;right:6px;top:4px;font-size:15px;animation:acfloat 3.5s ease-in-out infinite}
+#agcal .ac-hr,#mpcal .ac-hr{border:0;border-top:1px dashed #4338ca99;margin:5px 0}
 .ac-chn{background:#e0e7ff;color:#312e81;border:1px solid #4338ca}
-#agcal .ac-c .tt{color:#312e81;border-top:1px solid #4338ca55;margin-top:3px;padding-top:2px}
-#agcal .ac-c .nl2{display:block;font-weight:800;color:#b91c1c;text-align:center;margin-top:2px}
-.na #agcal *{animation:none!important}
+#agcal .ac-c .tt,#mpcal .ac-c .tt{color:#312e81;border-top:1px solid #4338ca55;margin-top:3px;padding-top:2px}
+#agcal .ac-c .nl2,#mpcal .ac-c .nl2{display:block;font-weight:800;color:#b91c1c;text-align:center;margin-top:2px}
+.na #agcal *,.na #mpcal *{animation:none!important}
+#mpcal .ac-c.m{cursor:pointer;border:2px solid;overflow:hidden}
+#mpcal .ac-c .mpn{display:block;font-size:19px;font-weight:800;margin:4px 0 2px;text-align:center}
+#mpcal .ac-c.m.sel{outline:4px solid #4338ca;outline-offset:2px;box-shadow:0 0 18px #4338ca88}
+#mpcal .ac-c.m .t{font-size:11px;text-align:center;display:block}
+#mpcal .mp-sub{font-weight:700;background:#ffffff33;border-radius:99px;padding:5px 14px;position:relative;z-index:2}
 </style></head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
 <div id="ld"><div class="sp"></div><p>Loading call data</p></div>
@@ -290,6 +295,7 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 <div id="kp" class="kpis"></div>
 <div class="card t" id="chc"><div style="height:290px"><canvas id="ch"></canvas></div></div>
 <div class="h" id="agcal"></div>
+<div class="h" id="mpcal"></div>
 <div class="card t" id="tc"><div class="ts"><input id="ts" type="search" placeholder="🔍 Search in this table (agent, dispo, date, phone ...)" oninput="dts()"><button class="go" onclick="clr()">✕ Clear</button><span id="tn"></span></div><div class="w" id="tb"></div></div>
 <footer class="ft">
  <span>© 2026 Developed &amp; Maintained by <b class="nm">Kalyan Sarkar</b></span>
@@ -299,9 +305,9 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 </footer>
 <script>
 const API="https://script.google.com/macros/s/AKfycbyElQPB8yXEqwuMgb33ZBjGYX7YLHSQPJGJCSbQLoJPQp33kwc5YhYf-O_LScq9QdVC/exec", READ_KEY="KALYAN", START="2026-12-01", LOGO="logo2.png";   // logo image (keep logo2.png in the same folder as this html). If missing, the built-in K logo is shown.
-const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Answer 60/90s – LOB","🎯","#059669"],["Answer 60/90s – Group","⏳","#0891b2"],["Answer 60/90s – Date","🗓️","#6366f1"],["Customer (Mobile)","📱","#db2777"],["Call Details","🔎","#f43f5e"],["Month Wise","📆","#8b5cf6"],["Data Coverage","✅","#10b981"],["CATV Daily Summary","📋","#0ea5e9"],["Agent Login – Date","🕘","#0f766e"],["Agent Login – Monthly Avg","📈","#9333ea"]];
-const CO=[13,14,15],lobOk=(t,l)=>t==13?l=="CATV":l!="";   // CATV Daily Summary: CATV only. Agent Login tabs: CATV and the BB LOBs
-const ORD=[0,13,14,15,...TABS.map((_,i)=>i).filter(i=>i&&!CO.includes(i))];   // button order on screen (the tab numbers stay as they are)
+const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Answer 60/90s – LOB","🎯","#059669"],["Answer 60/90s – Group","⏳","#0891b2"],["Answer 60/90s – Date","🗓️","#6366f1"],["Customer (Mobile)","📱","#db2777"],["Call Details","🔎","#f43f5e"],["Month Wise","📆","#8b5cf6"],["Data Coverage","✅","#10b981"],["CATV Daily Summary","📋","#0ea5e9"],["Agent Login – Date","🕘","#0f766e"],["Agent Login – Monthly Avg","📈","#9333ea"],["Manpower – Hourly Count","⏱️","#0d9488"],["Manpower – Day Wise","👥","#f97316"]];
+const CO=[13,14,15],lobOk=(t,l)=>t==13?l=="CATV":t>=16?l!="BB OTHER":l!="";   // CATV Daily Summary: CATV only. Agent Login tabs: CATV and the BB LOBs
+const ORD=[0,13,14,15,16,17,...TABS.map((_,i)=>i).filter(i=>i&&!CO.includes(i)&&i<16)];   // button order on screen (the tab numbers stay as they are)
 const LM=(v,l)=>!l||(l=="BROADBAND"?v=="BB RENEWAL"||v=="BB TECH SUPPORT":v==l),LBL=l=>l=="BROADBAND"?"Broadband LOB (BB RENEWAL + BB TECH SUPPORT)":l;   // LM = LOB match (Broadband LOB = RENEWAL + TECH SUPPORT together)
 const LOBT=[["","🌐 All LOB"],["CATV","📺 CATV LOB"],["BROADBAND","📡 Broadband LOB"],["BB RENEWAL","🔁 BB RENEWAL"],["BB TECH SUPPORT","🛠️ BB TECH SUPPORT"],["BB OTHER","📦 BB OTHER"]];
 // ---- Live view: the two real-time reports, cropped to the counts + agent table ----
@@ -395,7 +401,7 @@ function lvSide(v){LVS=v;try{localStorage.setItem("lvSide",v?"1":"0")}catch(e){}
 async function setLive(v){if(v==LV)return;LV=v;if(v)await PXP;document.body.classList.toggle("livemode",v);if(v)lvDraw();else{clearInterval(pxT);$("live").innerHTML=""}drawL()}
 addEventListener("resize",()=>{if(LV)lvDraw()});
 function drawL(){$("aal").innerHTML=`<a href="#" class="lv${LV?" on":""}" onclick="setLive(true);return false"><i></i>Active Agent Live</a>`;$("lobt").innerHTML=`<b>LOB</b>`+LOBT.map(l=>`<button class="${!LV&&$("lob").value==l[0]?"on":""}" onclick="setL('${l[0]}')">${l[1]}</button>`).join("")}
-function setL(v){setLive(false);$("lob").value=v;drawL();if(CO.includes(tab)&&!lobOk(tab,v))tab=0;go(1)}
+function setL(v){setLive(false);$("lob").value=v;drawL();if((CO.includes(tab)||tab>=16)&&!lobOk(tab,v))tab=0;go(1)}
 const KC=["#2563eb","#7c3aed","#0d9488","#f59e0b","#ec4899","#ef4444","#10b981","#0891b2"],LOBS=["CATV","BB RENEWAL","BB TECH SUPPORT","BB OTHER"];
 let _t;const dq=()=>{clearTimeout(_t);_t=setTimeout(render,250)};
 let RID=0,ANIM=true,tab=0,S=[],SH=[],LOG=[],CU=[],cuErr="",DE=[],deErr="",DLY=[],dyErr="",SL=[],slErr="",AT=[],atErr="",chart,cur;
@@ -426,13 +432,13 @@ async function ensure(months,sets,force){
  if(!jobs.length)return;
  const ld=$("ld");ld.querySelector("p").textContent="Loading "+(months.length>2?months.length+" months":months.map(mLab).join(", "));ld.classList.remove("off");
  try{for(let i=0;i<jobs.length;i+=4)await Promise.all(jobs.slice(i,i+4).map(([a,m])=>loadA(a,m)))}finally{ld.classList.add("off")}}
-const need=t=>t==14||t==15?["att"]:t==13?["daily"]:["summary","sla"].concat(t==5?["short"]:t==9?["customer"]:t==10?["detail"]:[]);
+const need=t=>t==14||t==15||t==16||t==17?["att"]:t==13?["daily"]:["summary","sla"].concat(t==5?["short"]:t==9?["customer"]:t==10?["detail"]:[]);
 async function go(a,force){
  try{const x=FL();await ensure(tab==11?allMonths():monthsBetween(x.f,x.t),need(tab),force)}catch(e){$("st").textContent="⚠ "+e.message;return}
  render(a)}
 function goT(i){setLive(false);tab=i;$("ts").value="";shutM();markT();go(1)}
 // menu bar: the tabs listed in a group go inside one dropdown button (numbers = position in TABS)
-const GRP=[{n:"Dispo",ic:"🏷️",c:"#f59e0b",t:[2,3]},{n:"60/90 Second",ic:"🎯",c:"#059669",t:[6,7,8]},{n:"Agent Login",ic:"🕘",c:"#0f766e",t:[14,15]}];
+const GRP=[{n:"Dispo",ic:"🏷️",c:"#f59e0b",t:[2,3]},{n:"60/90 Second",ic:"🎯",c:"#059669",t:[6,7,8]},{n:"Agent Login",ic:"🕘",c:"#0f766e",t:[14,15]},{n:"Manpower Count",ic:"👥",c:"#0d9488",t:[16,17]}];
 function drawTabs(){
  const btn=i=>{const t=TABS[i];return `<button data-i="${i}" style="--c:${t[2]}" onclick="goT(${i})">${t[1]} ${t[0]}</button>`};
  $("tabs").innerHTML=ORD.map(i=>{const k=GRP.findIndex(g=>g.t.includes(i));if(k<0)return btn(i);const g=GRP[k];
@@ -448,9 +454,10 @@ addEventListener("click",e=>{if(!e.target.closest(".dd"))shutM()});
 addEventListener("keydown",e=>{if(e.key=="Escape")shutM()});
 // highlight the current tab; a group button also shows which of its reports is open
 function markT(){
- document.querySelectorAll("#tabs button[data-i]").forEach(b=>{const i=+b.dataset.i;b.className=i==tab?"on":"";b.style.display=i==13&&!lobOk(i,$("lob").value)?"none":""});
+ document.querySelectorAll("#tabs button[data-i]").forEach(b=>{const i=+b.dataset.i;b.className=i==tab?"on":"";b.style.display=(i==13||i>=16)&&!lobOk(i,$("lob").value)?"none":""});
+ document.querySelectorAll("#tabs button[data-g]").forEach(b=>{const g=GRP[b.dataset.g];b.parentElement.style.display=g.t[0]>=16&&!lobOk(16,$("lob").value)?"none":""});
  document.querySelectorAll("#tabs button[data-g]").forEach(b=>{const g=GRP[b.dataset.g],on=g.t.includes(tab);b.className=on?"on":"";b.style.setProperty("--c",on?TABS[tab][2]:g.c);
-  b.textContent=`${g.ic} ${g.n}`+(on?` : ${TABS[tab][0].replace(/^(Answer 60\/90s|Agent Login) – /,"")}`:"")})}
+  b.textContent=`${g.ic} ${g.n}`+(on?` : ${TABS[tab][0].replace(/^(Answer 60\/90s|Agent Login|Manpower) – /,"")}`:"")})}
 function fillM(){$("mo").innerHTML='<option value="">All months (slower)</option>'+allMonths().reverse().map(k=>`<option value="${k}">${new Date(+k.slice(0,4),+k.slice(5,7)-1,1).toLocaleString("en-GB",{month:"long",year:"numeric"})}</option>`).join("")}
 async function setM(){const v=$("mo").value;
  if(v){$("f").value=v+"-01";$("t").value=mEnd(v);return go(1)}
@@ -588,7 +595,81 @@ function drawCal(){
  <div class="ac-bd"><div class="ac-bg">${ACALP.replace('stroke="#fff"','stroke="#be123c"').replace(/fill="#fff"/g,'fill="#be123c"')}</div>
  <div class="ac-nav"><button onclick="calMove(-1)"${ms.indexOf(CAL.m)<=0?" disabled":""}>‹</button><b>${new Date(Y,M-1,1).toLocaleString("en-GB",{month:"long",year:"numeric"})}</b><button onclick="calMove(1)"${ms.indexOf(CAL.m)>=ms.length-1?" disabled":""}>›</button></div>
  ${sum}<div class="ac-g">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(w=>`<div class="ac-w">${w}</div>`).join("")}${cells}</div></div>`}
+
+// ---- Manpower Count (Hourly + Day wise): agents logged in per hour, from first login to last logout of each agent-day ----
+let MP={d:"",m:""},MPC={k:""};
+const MPLOB=["CATV","BB RENEWAL","BB TECH SUPPORT","BB OTHER"],MPCOL={"CATV":"#0ea5e9","BB RENEWAL":"#ef4444","BB TECH SUPPORT":"#10b981","BB OTHER":"#94a3b8"},
+ mpP=n=>String(n).padStart(2,"0"),mpHr=h=>mpP(h)+":00 – "+mpP((h+1)%24)+":00",mpHue=(n,mx)=>mx?Math.round(125*n/mx):0;
+function mpData(){
+ const x=FL(),k=AT.length+"|"+x.f+"|"+x.t+"|"+x.l;if(MPC.k==k)return MPC.v;
+ const R=AT.filter(r=>{const d=String(r[0]).slice(0,10);return d>=x.f&&d<=x.t&&(!x.l||(x.l=="CATV"?r[1]=="CATV":r[1]=="BB"&&LM(r[4],x.l)))}),D=dayRows(R);
+ let v=null;
+ if(D.length){
+  const LB=!x.l?MPLOB:x.l=="BROADBAND"?["BB RENEWAL","BB TECH SUPPORT"]:[],H={},LH={},names={},now=new Date();let maxD="";
+  const dk=t=>t.getFullYear()+"-"+mpP(t.getMonth()+1)+"-"+mpP(t.getDate());
+  D.forEach(a=>{if(a.d>maxD)maxD=a.d;if(!a.first)return;
+   const key=a.srv+"|"+(a.srv=="BB"?a.n.trim().toLowerCase():a.id),lob=a.srv=="CATV"?"CATV":a.g,st=new Date(a.first.replace(" ","T"));
+   let en=a.last?new Date(a.last.replace(" ","T")):null;if(!en&&a.st=="OPEN")en=now;if(!en||!(en>st))return;
+   names[key]=a.n.trim();let n=0;
+   for(const t=new Date(st.getFullYear(),st.getMonth(),st.getDate(),st.getHours());t<en&&n<48;t.setHours(t.getHours()+1),n++){
+    const ds=dk(t),h=t.getHours();
+    (H[ds]=H[ds]||Array.from({length:24},()=>new Set))[h].add(key);
+    const L=(LH[ds]=LH[ds]||Array.from({length:24},()=>({})))[h];(L[lob]=L[lob]||new Set).add(key)}});
+  const last=x.t<maxD?x.t:maxD,days=[];
+  const minD=D.reduce((m,a)=>a.d<m?a.d:m,"9");   // first day that really has login data
+  for(let t=new Date(+minD.slice(0,4),+minD.slice(5,7)-1,+minD.slice(8,10));dk(t)<=last;t.setDate(t.getDate()+1))days.push(dk(t));
+  const info={};
+  days.forEach(ds=>{const hs=H[ds]||Array.from({length:24},()=>new Set),U=new Set,LU={};
+   hs.forEach((s,h)=>{s.forEach(a=>U.add(a));const L=(LH[ds]||[])[h]||{};LB.forEach(l=>{if(L[l]){LU[l]=LU[l]||new Set;L[l].forEach(a=>LU[l].add(a))}})});
+   const c=hs.map(s=>s.size),mx=Math.max(...c);info[ds]={tot:U.size,c,ph:mx?c.indexOf(mx):-1,pn:mx,lt:LB.map(l=>LU[l]?LU[l].size:0)}});
+  v={x,LB,H,LH,names,days,info,set:new Set(days),max:Math.max(1,...days.map(d=>info[d].tot))}}
+ MPC={k,v};return v}
+function mpD(){const d=mpData();if(d&&!d.set.has(MP.d))MP.d=d.days[d.days.length-1];return d}
+function mpPick(ds){MP.d=ds;if(tab==17)goT(16);else render(1)}
+function mpMove(n){const x=FL(),ms=mpMs(x),i=ms.indexOf(MP.m)+n;if(i>=0&&i<ms.length){MP.m=ms[i];drawMp()}}
+function mpMs(x){const ms=[];for(let y=+x.f.slice(0,4),m=+x.f.slice(5,7);y*12+m<=(+x.t.slice(0,4))*12+(+x.t.slice(5,7));m++>11&&(m=1,y++))ms.push(y+"-"+mpP(m));return ms}
+function mpTab(dw){
+ const msg=t=>({h:["Info"],rows:[[t]],kpis:[]});
+ if(atErr||!AT.length)return msg(atErr?"Login data not available: "+atErr+" (update Code.gs and deploy a new version)":"No login rows for this period yet - run agent_login_pipeline.py");
+ if(FL().l=="BB OTHER")return msg("Manpower Count is available for All LOB, CATV LOB, Broadband LOB, BB RENEWAL and BB TECH SUPPORT.");
+ const d=mpD(),x=FL();if(!d)return msg("No login rows between "+x.f+" and "+x.t+".");
+ const LB=d.LB,hcell=(n,mx)=>({v:n,d:n,c:"",s:`text-align:center;font-weight:700;background:hsl(${mpHue(n,mx)},75%,${n?80:90}%);color:#1e293b`});
+ if(dw){
+  const ds=d.days.slice().reverse(),I=d.info,tots=d.days.map(a=>I[a].tot),mxH=Math.max(1,...d.days.map(a=>I[a].pn)),dn=n=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(+n.slice(0,4),+n.slice(5,7)-1,+n.slice(8,10)).getDay()];
+  const hi=tots.indexOf(Math.max(...tots)),lo=tots.indexOf(Math.min(...tots)),av=tots.reduce((s,a)=>s+a,0)/tots.length,pk=d.days.reduce((b,a)=>I[a].pn>I[b].pn?a:b,d.days[0]);
+  return{h:["Date","Day","Total manpower",...LB,"Peak hour","Peak manpower",...Array.from({length:24},(_,h)=>mpP(h)+"h")],
+   rows:ds.map(a=>[a,dn(a),{v:I[a].tot,d:"<b>"+I[a].tot+"</b>",c:"",s:"text-align:center"},...I[a].lt,I[a].ph<0?"–":mpHr(I[a].ph),I[a].pn,...I[a].c.map(n=>hcell(n,mxH))]),
+   kpis:[["Days covered",d.days.length,""],["Avg manpower / day",null,av.toFixed(1)],["Highest day",null,d.days[hi].slice(5)+" ("+tots[hi]+")"],["Lowest day",null,d.days[lo].slice(5)+" ("+tots[lo]+")"],["Peak hourly manpower",null,I[pk].pn+" ("+pk.slice(5)+" "+(I[pk].ph<0?"":mpP(I[pk].ph)+"h")+")"]],
+   chart:()=>{chart=new Chart($("ch"),{data:{labels:d.days.map(a=>a.slice(5)),datasets:[{type:"bar",label:"Total manpower (day)",data:tots,backgroundColor:tots.map(n=>"hsl("+mpHue(n,d.max)+",70%,55%)")},{type:"line",label:"Peak hourly manpower",data:d.days.map(a=>I[a].pn),borderColor:"#7c3aed",backgroundColor:"#7c3aed",tension:.3}]},options:{responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false,scales:{y:{beginAtZero:true,title:{display:true,text:"Agents"}}}}})},
+   note:LBL(x.l||"")+(x.l?"":"All LOB")+" • Total manpower = different agents logged in at any time that day (night shift counts in both days) • click a date in the calendar for its hourly count"}}
+ const ds=MP.d,I=d.info[ds],H=d.H[ds]||Array.from({length:24},()=>new Set),LH=d.LH[ds]||[],mxH=Math.max(1,I.pn);
+ return{h:["Hour","Manpower",...LB,"Agents logged in"],
+  rows:Array.from({length:24},(_,h)=>{const nm=[...H[h]].map(k=>d.names[k]).sort((a,b)=>a.localeCompare(b)).join(", ");
+   return[mpHr(h),hcell(H[h].size,mxH),...LB.map(l=>((LH[h]||{})[l]||{size:0}).size),{v:nm,d:esc(nm),c:"",s:"text-align:left;font-size:11px;white-space:normal;min-width:240px"}]}),
+  kpis:[["Selected date",null,ds],["Manpower on this date",I.tot,""],["Peak manpower",I.pn,""],["Peak hour",null,I.ph<0?"–":mpHr(I.ph)],["Hours with manpower",I.c.filter(n=>n).length,""]],
+  chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:Array.from({length:24},(_,h)=>mpP(h)+":00"),datasets:LB.length?LB.map((l,i)=>({label:l,data:Array.from({length:24},(_,h)=>((LH[h]||{})[l]||{size:0}).size),backgroundColor:MPCOL[l]})):[{label:"Manpower",data:I.c,backgroundColor:I.c.map(n=>"hsl("+mpHue(n,mxH)+",70%,52%)")}]},options:{responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false,plugins:{title:{display:true,text:"Hourly manpower – "+ds}},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true,title:{display:true,text:"Agents logged in"}}}}})},
+  note:"Hourly manpower on "+ds+" • an agent counts in every hour between first login and last logout (any minute inside the hour) • pick another date from the calendar"}}
+function drawMp(){
+ const c=$("mpcal");if(!c)return;
+ if(tab<16||tab>17||atErr||!AT.length||FL().l=="BB OTHER"){c.className="h";c.innerHTML="";return}
+ const d=mpD();if(!d){c.className="h";c.innerHTML="";return}
+ const x=d.x,ms=mpMs(x);if(!ms.includes(MP.m))MP.m=MP.d?MP.d.slice(0,7):ms[ms.length-1];if(!ms.includes(MP.m))MP.m=ms[ms.length-1];
+ const [Y,M]=MP.m.split("-").map(Number),first=new Date(Y,M-1,1).getDay(),nd=new Date(Y,M,0).getDate(),now=new Date(),today=now.getFullYear()+"-"+mpP(now.getMonth()+1)+"-"+mpP(now.getDate());
+ let cells="",i=0;for(let k=0;k<first;k++)cells+=`<div class="ac-c e" style="--i:0"></div>`;
+ for(let day=1;day<=nd;day++){const ds=MP.m+"-"+mpP(day),I=d.info[ds],td=ds==today?" td":"";i++;
+  if(!I){cells+=`<div class="ac-c n${td}" style="--i:${i}" title="no data"><span class="d">${day}</span></div>`;continue}
+  const h=mpHue(I.tot,d.max),sel=tab==16&&ds==MP.d?" sel":"";
+  cells+=`<div class="ac-c m${sel}${td}" style="--i:${i};background:linear-gradient(145deg,hsl(${h},85%,92%),hsl(${h},75%,66%));border-color:hsl(${h},65%,38%);color:hsl(${h},70%,16%)" onclick="mpPick('${ds}')" title="${ds} • click for hourly count"><span class="d">${day}</span><span class="mpn">👥 ${I.tot}</span><span class="t">⏱ peak ${I.ph<0?"–":mpP(I.ph)+":00"} → ${I.pn}</span></div>`}
+ const tots=d.days.map(a=>d.info[a].tot),mx=Math.max(...tots),mxd=d.days[tots.indexOf(mx)];
+ c.className="card t"+(ANIM?" fade":"");
+ c.innerHTML=`<div class="ac-hd"><div class="ac-al l">${ACALP}</div><div class="ac-al r">${ACALP}</div><h3>👥 Manpower Calendar</h3><span class="mp-sub">${tab==16?"Hourly Manpower Count":"Total Manpower – Day Wise"}</span></div><div class="ac-sc"></div>
+ <div class="ac-bd"><div class="ac-bg">${ACALP.replace('stroke="#fff"','stroke="#be123c"').replace(/fill="#fff"/g,'fill="#be123c"')}</div>
+ <div class="ac-nav"><button onclick="mpMove(-1)"${ms.indexOf(MP.m)<=0?" disabled":""}>‹</button><b>${new Date(Y,M-1,1).toLocaleString("en-GB",{month:"long",year:"numeric"})}</b><button onclick="mpMove(1)"${ms.indexOf(MP.m)>=ms.length-1?" disabled":""}>›</button></div>
+ <div class="ac-s"><span class="ac-chb">📅 Days: ${d.days.length}</span><span class="ac-chg">👥 Avg / day: ${(tots.reduce((s,a)=>s+a,0)/tots.length).toFixed(1)}</span><span class="ac-chn">🔝 Highest: ${mx} (${mxd.slice(8)}-${mxd.slice(5,7)})</span></div>
+ <div class="ac-ph" style="background:#eef2ff;border-color:#818cf8;color:#3730a3">👆 Date-e click korun — oi din-er hourly manpower count niche list-e dekhabe (colour: red = kom, green = beshi manpower)</div>
+ <div class="ac-g">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(w=>`<div class="ac-w">${w}</div>`).join("")}${cells}</div></div>`}
 function build(t){
+ if(t==16||t==17)return mpTab(t==17);
  if(t==14||t==15)return attTab(t==15);
  if(t==13)return dailyTab();
  if(t>=6&&t<=8)return slaTab(t-6);
@@ -650,6 +731,7 @@ function build(t){
 const DESC=[["Support hours","Logged-in time in the SUPPORT campaign"],["Helpdesk hours","Logged-in time in the HLPDSK campaign"],["Days 8:30 met","Agent-days with at least 8 hr 30 min total login"],["Days short of 8:30","Agent-days below 8 hr 30 min total login"],["Agents","Agents with at least one login in the selected period"],["Shifts","One shift = first login to last logout (night shift counts on the login date)"],["Avg login hours","Average logged-in time per day present (days with a missing logout are left out)"],["Total login hours","Sum of all logged-in time"],["Check / open","Shifts with a missing login/logout, or still logged in when loaded"],["Hits @ IVR","Calls that reached the IVR (all in-groups)"],["Total Offered","Calls offered to the Customer Care in-groups (Total calls taken in)"],["SL% (≤20s)","Answered within 20 sec ÷ (Offered − abandoned within 20 sec)"],["Total Abandon","All dropped calls (Total DROP calls)"],["Abandon %","Total abandon ÷ Total offered"],["Avg call length (AHT)","Average call length for all calls, weighted by offered calls"],["Avg calls / day","Average agent calls per day in the selected period"],["Busiest day","Day with the most agent calls (calls in brackets)"],["Agent calls","Total calls recorded against agents"],["Inbound handled","Inbound calls answered by an agent"],["Outbound dialed","Outbound calls made by agents"],["Connected","Calls where a conversation took place"],["AHT","Average handle time = talk + wrap-up"],["Inbound AHT","Average talk + wrap-up time of inbound calls"],["Outbound AHT","Average talk + wrap-up time of outbound calls"],["Short calls","Very short calls, ended within the selected seconds"],["Inbound unattended","Customer called but no agent answered (dropped in queue / disconnected by system)"],["Excluded bad timers","Call was still open at export time (INCALL / DISPO / QUEUE), so left out of AHT"],["Total calls","All calls received by the in-groups"],["Answered ≤60s","Calls answered within 60 seconds"],["Answered ≤90s","Calls answered within 90 seconds"],["Answered","Total calls answered"],["≤60s % of calls","% of all calls answered within 60s"],["≤90s % of calls","% of all calls answered within 90s"]];
 const CL={"Inbound unattended":"UNATTENDED","Excluded bad timers":"OPEN_CALL"};
 function goD(t){$("dty").value=t;$("ts").value="";tab=10;go(1)}
+DESC.push(["Days covered","Number of days with login data in the selected period"],["Avg manpower / day","Average number of different agents logged in per day"],["Highest day","Day with the most agents logged in (date and count)"],["Lowest day","Day with the fewest agents logged in (date and count)"],["Peak hourly manpower","Most agents logged in together in one hour (date and hour)"],["Selected date","Date chosen in the calendar"],["Manpower on this date","Different agents logged in at any time on this date"],["Peak manpower","Most agents logged in together in one hour of this date"],["Peak hour","Hour of the day with the most agents logged in"],["Hours with manpower","Hours of this date having at least one agent logged in"]);
 const DS=l=>{const d=DESC.find(x=>l===x[0]||l.startsWith(x[0]));return d?d[1]+(CL[l]&&tab!=10?" ▸ Click this card for the full call list":""):""};
 const BL=l=>/^≤(60|90)s % of calls$/.test(l);   // these two headings blink so they catch the eye
 const NF=new Intl.NumberFormat("en-IN");
@@ -683,14 +765,14 @@ function render(a){
   kp.innerHTML=K.map((k,i)=>`<div class="k${BL(k[0])?" bl":""}" style="--k:${KC[i%8]};animation-delay:${i*110}ms${CL[k[0]]&&tab!=10?";cursor:pointer":""}"${CL[k[0]]&&tab!=10?` onclick="goD('${CL[k[0]]}')"`:""}><b>${k[1]===null?k[2]:""}</b><span>${k[0]}</span><small>${DS(k[0])}</small></div>`).join("");
   [...kp.children].forEach((e,i)=>{if(K[i][1]!==null)cnt(e.firstChild,K[i][1],K[i][2])});
   cc.className=B.chart?"card t"+(ANIM?" fade":""):"h";tc.className="card t"+(ANIM?" fade":"");
-  if(B.chart)B.chart();drawCal()};
+  if(B.chart)B.chart();drawCal();drawMp()};
  ANIM?requestAnimationFrame(()=>requestAnimationFrame(paint)):paint()}
 function sheet(B){const a=[B.h,...B.rows.map(r=>r.map(raw))];if(B.tot)a.push(B.tot.map(raw));const w=XLSX.utils.aoa_to_sheet(a);
  w["!cols"]=B.h.map((_,i)=>({wch:Math.min(42,Math.max(String(B.h[i]).length,...a.slice(1,80).map(r=>String(r[i]==null?"":r[i]).length))+2)}));w["!freeze"]={ySplit:1};return w}
 async function xls(all){const x=FL(),wb=XLSX.utils.book_new(),save=tab;
  try{if(all){await ensure(monthsBetween(x.f,x.t),["summary","sla","short","customer","detail","daily","att"]);await ensure(allMonths(),["summary","sla"])}}catch(e){alert("Load error: "+e.message);return}
  const info=[["KCBPL Call Report"],["From",x.f],["To",x.t],["LOB",x.l?LBL(x.l):"All"],["Direction",x.d||"All"],["Short call ≤ (sec)",x.T],["Agent filter",x.q||"-"],["Generated",new Date().toLocaleString()]];
- try{if(all){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(info),"Info");TABS.forEach((t,i)=>{if(CO.includes(i)&&!lobOk(i,$("lob").value))return;XLSX.utils.book_append_sheet(wb,sheet(build(i)),t[0].slice(0,31))})}
+ try{if(all){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(info),"Info");TABS.forEach((t,i)=>{if((CO.includes(i)||i>=16)&&!lobOk(i,$("lob").value))return;XLSX.utils.book_append_sheet(wb,sheet(build(i)),t[0].slice(0,31))})}
  else XLSX.utils.book_append_sheet(wb,sheet(cur||build(tab)),TABS[tab][0].slice(0,31));
  XLSX.writeFile(wb,`call_report_${all?"ALL":TABS[tab][0].replace(/\W+/g,"_")}_${x.f}_to_${x.t}.xlsx`)}catch(e){alert("Excel error: "+e.message)}}
 // ---- scrolling notice: last date available in the Google Sheet (+ missing-upload warning after 12 PM) ----
