@@ -195,6 +195,14 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 .lvw.px{height:auto;min-height:80px;overflow:auto}
 .lvg section{position:relative;max-width:100%}
 .lvg.unlock .lvshield{display:none}.lvg.unlock .lvw,.lvg.unlock .lvw *{-webkit-user-select:text;user-select:text}
+#lvpop{position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,.72);display:grid;place-items:center;backdrop-filter:blur(3px)}
+#lvpop .lvpb{width:min(1180px,95vw);height:90vh;background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+#lvpop .lvph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:linear-gradient(90deg,#1e1b4b,#4c1d95);color:#fff;font:700 14px system-ui,sans-serif}
+#lvpop .lvph span{display:flex;gap:8px;align-items:center}
+#lvpop .lvph a,#lvpop .lvph button{background:#ffffff26;color:#fff;border:0;border-radius:8px;padding:6px 11px;font:700 12px system-ui,sans-serif;cursor:pointer;text-decoration:none}
+#lvpop .lvph button:hover,#lvpop .lvph a:hover{background:#ffffff44}
+#lvpop iframe{flex:1;width:100%;border:0;background:#fff}
+.lvg.unlock .lvw.px a,.lvg.unlock .lvw.px [data-href]{cursor:pointer}
 .lvwrap{position:relative}.lvshield{position:absolute;inset:0;z-index:4;cursor:default;background:transparent}
 .lvw,.lvw *{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .lvgrip{position:absolute;right:0;bottom:0;width:24px;height:24px;cursor:nwse-resize;z-index:5;touch-action:none;background:linear-gradient(135deg,transparent 45%,#7c3aed 45%,#7c3aed 55%,transparent 55%,transparent 68%,#7c3aed 68%,#7c3aed 78%,transparent 78%)}
@@ -376,10 +384,10 @@ const LM=(v,l)=>!l||(l=="BROADBAND"?v=="BB RENEWAL"||v=="BB TECH SUPPORT":v==l),
 const LOBT=[["","🌐 All LOB"],["CATV","📺 CATV LOB"],["BROADBAND","📡 Broadband LOB"],["BB RENEWAL","🔁 BB RENEWAL"],["BB TECH SUPPORT","🛠️ BB TECH SUPPORT"],["BB OTHER","📦 BB OTHER"]];
 // ---- Live view: the two real-time reports, cropped to the counts + agent table ----
 const LIVE=[{n:"Broadband Realtime View",u:"http://192.168.51.30/omtel/realtime_report.php?RR=0&DB=0&groups[]=ALL-ACTIVE&user_group_filter[]=ALL-GROUPS&user_group_filter[]=ALL-GROUPS&ingroup_filter[]=ALL-INGROUPS&adastats=1&SIPmonitorLINK=&IAXmonitorLINK=&usergroup=&UGdisplay=0&UidORname=1&orderby=timeup&SERVdisplay=0&CALLSdisplay=1&PHONEdisplay=0&CUSTPHONEdisplay=0&with_inbound=Y&monitor_active=&monitor_phone=&ALLINGROUPstats=&DROPINGROUPstats=0&NOLEADSalert=&CARRIERstats=0&PRESETstats=0&AGENTtimeSTATS=0&parkSTATS=0&SLAinSTATS=0&INGROUPcolorOVERRIDE=0&droppedOFtotal=0&report_display_type=TEXT",top:120,w:1000,h:290},
- {n:"CATV Realtime View",u:"http://192.168.145.35/omtel/realtime_report.php?RR=0&DB=0&groups[]=ALL-ACTIVE&adastats=&SIPmonitorLINK=&IAXmonitorLINK=&usergroup=&UGdisplay=0&UidORname=1&orderby=timeup&SERVdisplay=0&CALLSdisplay=1&PHONEdisplay=0&CUSTPHONEdisplay=0&with_inbound=Y&monitor_active=&monitor_phone=101&ALLINGROUPstats=&DROPINGROUPstats=0&NOLEADSalert=&CARRIERstats=0&PRESETstats=0&AGENTtimeSTATS=0",top:134,w:1000,h:280}];
+ {n:"CATV Realtime View",u:"http://192.168.145.35/omtel/realtime_report.php?RR=0&DB=0&groups[]=ALL-ACTIVE&adastats=&SIPmonitorLINK=&IAXmonitorLINK=&usergroup=&UGdisplay=0&UidORname=1&orderby=timeup&SERVdisplay=0&CALLSdisplay=1&PHONEdisplay=0&CUSTPHONEdisplay=0&with_inbound=Y&monitor_active=&monitor_phone=101&ALLINGROUPstats=&DROPINGROUPstats=0&NOLEADSalert=&CARRIERstats=0&PRESETstats=0&AGENTtimeSTATS=0",top:134,w:1000,h:280,lh:"146.196.46.254:151"}];
 // auto-login for the full-page links / popups (Chrome does not allow id:pass inside the small boxes)
 const LCRED={"192.168.145.35":["ANWESHA","tl2020"],"192.168.51.30":["tathagataray","tathagataray"]};
-LIVE.forEach(l=>{const x=new URL(l.u),c=LCRED[x.hostname];if(c){x.username=c[0];x.password=c[1]}l.lu=x.href});
+LIVE.forEach(l=>{const x=new URL(l.u),c=LCRED[x.hostname];if(c){x.username=c[0];x.password=c[1]}if(l.lh)x.host=l.lh;l.lu=x.href});
 try{const sv=JSON.parse(localStorage.getItem("lvAdj")||"{}");LIVE.forEach((l,k)=>{if(sv[k]){l.top=sv[k].top;l.h=sv[k].h}})}catch(e){}
 let LVL=(()=>{try{return localStorage.getItem("lvLock")!=="0"}catch(e){return true}})();   // picture (lock) mode on/off
 let LV=false,LVS=(()=>{try{return localStorage.getItem("lvSide")!=="0"}catch(e){return true}})();   // LVS: side by side
@@ -395,18 +403,20 @@ const PXP=(async()=>{for(const b of [PXB,""])for(const o of [{targetAddressSpace
 function lvDrawPx(){
  clearInterval(pxT);
  $("live").innerHTML=`<div class="lvh"><b class="lvt"><em>📡</em><span>Live Agent Report</span></b><span><button onclick="lvSide(false)" class="${LVS?"":"on"}">⬍ Top / bottom</button><button onclick="lvSide(true)" class="${LVS?"on":""}">⬌ Side by side</button><button onclick="lvLock()" class="${LVL?"on":""}" title="Picture mode: select/copy/click block on/off">${LVL?"🔒 Locked":"🔓 Unlocked"}</button><button onclick="pxLoad()">🔄 Reload</button></span></div>
- <div class="lvg${LVS?" side":""}${LVL?"":" unlock"}">${LIVE.map((l,k)=>`<section><header><b><i></i>${l.n}</b><strong class="lvlive"><span class="lv3d"><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em></span></strong><span><em class="pxt" data-k="${k}" style="font-style:normal;opacity:.75;font-size:11px"></em> Font <button onclick="lvZoom(${k},-.1)">A−</button><button onclick="lvZoom(${k},.1)">A+</button> <a href="${esc(l.lu)}" target="_blank" rel="noopener">🔑 Login / full page</a></span></header><div class="lvwrap"><div class="lvw px" data-k="${k}"></div><div class="lvshield"></div></div></section>`).join("")}</div>`;
+ <div class="lvg${LVS?" side":""}${LVL?"":" unlock"}">${LIVE.map((l,k)=>`<section><header><b><i></i>${l.n}</b><strong class="lvlive"><span class="lv3d"><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em></span></strong><span><em class="pxt" data-k="${k}" style="font-style:normal;opacity:.75;font-size:11px"></em> <button onclick="lvOpts(${k})" title="Choose Report Display Options - campaign / group select">⚙ Campaigns${LQ[KEYS[k]]?" ●":""}</button>${LQ[KEYS[k]]?`<button onclick="lvQreset(${k})" title="Back to the default campaigns (ALL-ACTIVE)">↺</button>`:""} Font <button onclick="lvZoom(${k},-.1)">A−</button><button onclick="lvZoom(${k},.1)">A+</button><button onclick="lvFitZ(${k})" title="Auto fit to box width">⤢</button> <a href="${esc(l.lu)}" target="_blank" rel="noopener">🔑 Login / full page</a></span></header><div class="lvwrap"><div class="lvw px" data-k="${k}"></div><div class="lvshield"></div></div></section>`).join("")}</div>`;
  document.querySelectorAll(".lvw.px").forEach(w=>w.attachShadow({mode:"open"}));
  lvInit();pxLoad();pxT=setInterval(pxLoad,1000);
 }
+let LQ={};try{LQ=JSON.parse(localStorage.getItem("lvQ")||"{}")}catch(e){}   // campaign selection per report (from "Choose Report Display Options")
+const lvQs=()=>{try{localStorage.setItem("lvQ",JSON.stringify(LQ))}catch(e){}};
 let pxBusy=false;   // do not start a new fetch while the previous one is still running (refresh = every 1 sec)
 async function pxLoad(){
  const ws=document.querySelectorAll(".lvw.px");
  if(!ws.length){clearInterval(pxT);return}
  if(pxBusy)return;pxBusy=true;
  try{await Promise.all([...ws].map(async w=>{const k=w.dataset.k,t=document.querySelector(`.pxt[data-k="${k}"]`);
-  try{const j=await (await pxF(PXB+"api/"+KEYS[k],8000)).json();
-   if(j.ok){w.shadowRoot.innerHTML="<style>"+(LVL?":host,*{-webkit-user-select:none;user-select:none}":"")+".rep{zoom:var(--z,1)}</style>"+j.html;if(t)t.textContent="⏱ "+j.time}
+  try{const j=await (await pxF(PXB+"api/"+KEYS[k]+"?"+[LVL?"":"full=1",LQ[KEYS[k]]?"q="+encodeURIComponent(LQ[KEYS[k]]):""].filter(Boolean).join("&"),8000)).json();
+   if(j.ok){w.shadowRoot.innerHTML="<style>"+(LVL?":host,*{-webkit-user-select:none;user-select:none}":"")+".rep{zoom:var(--z,1)}"+(LVL?"":".rep{min-width:960px}.rep [data-href]{cursor:pointer}")+"</style>"+j.html;w.style.setProperty("--z",lvZe(w));if(t)t.textContent="⏱ "+j.time}
    else w.shadowRoot.innerHTML=`<div style="padding:12px;color:#b91c1c;font:14px sans-serif">⚠ ${esc(j.error)}</div>`}
   catch(e){w.shadowRoot.innerHTML=`<div style="padding:12px;color:#b91c1c;font:14px sans-serif">⚠ Cannot connect to the proxy. Is proxy.py running on the office PC?</div>`}}))}finally{pxBusy=false}}
 // per-box size / font zoom, remembered in this browser
@@ -415,6 +425,7 @@ const lvSave=()=>{try{localStorage.setItem("lvUI",JSON.stringify(LUI))}catch(e){
 const lvM=()=>LVS?"s":"t";   // size/font are remembered separately for Side-by-side and Top/bottom
 function lvu(k,mk){const m=LUI[lvM()]=LUI[lvM()]||{};return mk?(m[k]=m[k]||{}):(m[k]||{})}
 const lvZ=k=>lvu(k).z||1;
+const lvZe=w=>lvu(w.dataset.k).z||(LVL?1:Math.max(.35,Math.min(1.3,w.clientWidth/990)));   // Locked: as before (1x). Unlocked: font auto-fits the box width until A−/A+ is used
 const lvS=w=>(+w.dataset.s0||1)*lvZ(w.dataset.k);
 function lvLayout(w){const k=w.dataset.k,l=LIVE[k],f=w.firstChild;if(!f||f.tagName!=="IFRAME")return;
  const s=lvS(w),hv=lvu(k).h||l.h*s;
@@ -431,25 +442,47 @@ const ALP=(()=>{const ring=(n,el)=>Array.from({length:n},(_,i)=>`<g transform="r
 function lvInit(){
  document.querySelectorAll(".lvg section").forEach((sec,k)=>{const u=lvu(k),w=sec.querySelector(".lvw");
   if(u.w){sec.style.width=u.w+"px";sec.style.justifySelf="start"}
-  if(w.classList.contains("px")){w.style.setProperty("--z",lvZ(k));if(u.h)w.style.height=u.h+"px"}
+  if(w.classList.contains("px")){w.style.setProperty("--z",lvZe(w));if(u.h)w.style.height=u.h+"px"}
   const sh=sec.querySelector(".lvshield");sh.onwheel=e=>{if(w.classList.contains("px")&&w.scrollHeight>w.clientHeight){w.scrollBy(e.deltaX,e.deltaY);e.preventDefault()}};
   const g=document.createElement("div");g.className="lvgrip";g.title="Drag to resize";g.onpointerdown=ev=>lvDrag(ev,sec,k);sec.appendChild(g);sec.insertAdjacentHTML("beforeend",ALP)});
  lvFit()}
 function lvDrag(ev,sec,k){ev.preventDefault();const w=sec.querySelector(".lvw"),x0=ev.clientX,y0=ev.clientY,W0=sec.offsetWidth,H0=w.offsetHeight;
  const mv=e=>{const u=lvu(k,1);u.w=Math.max(260,Math.round(W0+e.clientX-x0));u.h=Math.max(80,Math.round(H0+e.clientY-y0));
   sec.style.width=u.w+"px";sec.style.justifySelf="start";
-  if(w.classList.contains("px"))w.style.height=u.h+"px";else lvLayout(w)};
+  if(w.classList.contains("px")){w.style.height=u.h+"px";w.style.setProperty("--z",lvZe(w))}else lvLayout(w)};
  const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);lvSave()};
  addEventListener("pointermove",mv);addEventListener("pointerup",up)}
-function lvZoom(k,d){const u=lvu(k,1);u.z=Math.min(3,Math.max(.5,+((u.z||1)+d).toFixed(2)));lvSave();
- const w=document.querySelector(`.lvw[data-k="${k}"]`);if(w.classList.contains("px"))w.style.setProperty("--z",u.z);else lvLayout(w)}
+function lvZoom(k,d){const w=document.querySelector(`.lvw[data-k="${k}"]`),u=lvu(k,1),px=w.classList.contains("px"),base=px?lvZe(w):(u.z||1);
+ u.z=Math.min(3,Math.max(.3,+(base+d).toFixed(2)));lvSave();if(px)w.style.setProperty("--z",u.z);else lvLayout(w)}
+function lvFitZ(k){const w=document.querySelector(`.lvw[data-k="${k}"]`);delete lvu(k).z;lvSave();if(w.classList.contains("px"))w.style.setProperty("--z",lvZe(w));else lvLayout(w)}
+// Unlocked: clicking any option/link of a live box opens the real, working report in a popup (through proxy.py)
+let lvOpenQ=null;   // the query the popup was opened with (so only a real change is saved)
+function lvPopup(k,href,opts){
+ let u;try{u=new URL(href||"",LIVE[k].u)}catch(e){u=new URL(LIVE[k].u)}
+ if(!/(realtime_report|AST_timeonVDADall)\.php$/.test(u.pathname))u=new URL(LIVE[k].u);
+ if(!href&&LQ[KEYS[k]])u.search=LQ[KEYS[k]];
+ lvOpenQ={k:KEYS[k],q:u.search};
+ const src=PXB+"s/"+KEYS[k]+u.pathname+u.search+(opts?"#opts":"");lvPopClose();
+ document.body.insertAdjacentHTML("beforeend",`<div id="lvpop" onclick="if(event.target===this)lvPopClose()"><div class="lvpb"><div class="lvph"><b>📡 ${esc(LIVE[k].n)}</b><span><em id="lvpmsg" style="font-style:normal;color:#86efac"></em><a href="${esc(src)}" target="_blank" rel="noopener">↗ New tab</a><button onclick="lvPopClose()">✕ Close</button></span></div><iframe src="${esc(src)}"></iframe></div></div>`)}
+const lvOpts=k=>lvPopup(k,"",true);
+function lvQreset(k){delete LQ[KEYS[k]];lvQs();lvDraw()}
+addEventListener("message",e=>{const d=e.data;if(!d||typeof d.lvq!=="string"||!KEYS.includes(d.key))return;
+ try{if(e.origin!==new URL(PXB||location.href,location.href).origin)return}catch(x){return}
+ if(!lvOpenQ||lvOpenQ.k!==d.key||d.lvq===lvOpenQ.q||!/groups(\[\]|%5B%5D)=/.test(d.lvq))return;   // not changed / not a campaign selection
+ LQ[d.key]=d.lvq;lvQs();lvOpenQ.q=d.lvq;pxLoad();const m=document.getElementById("lvpmsg");if(m)m.textContent="✔ Box e apply hoyeche";
+ document.querySelectorAll(".lvg section header button[onclick^='lvOpts']").forEach(b=>{if(!/●/.test(b.textContent))b.textContent+=" ●"})});
+function lvPopClose(){const m=document.getElementById("lvpop");if(m)m.remove()}
+addEventListener("keydown",e=>{if(e.key==="Escape")lvPopClose()});
+document.addEventListener("click",e=>{if(LVL||!PX)return;const w=e.target.closest&&e.target.closest(".lvw.px");if(!w)return;
+ const n=e.composedPath().find(x=>x.getAttribute&&(x.hasAttribute("data-href")||x.tagName==="A"));if(!n)return;
+ e.preventDefault();lvPopup(+w.dataset.k,n.getAttribute("data-href")||"")});
 function lvLock(){LVL=!LVL;try{localStorage.setItem("lvLock",LVL?"1":"0")}catch(e){}lvDraw()}
 function lvReset(k){delete (LUI[lvM()]||{})[k];lvSave();lvDraw()}
 function lvDraw(){
  if(PX)return lvDrawPx();
  const link=(l,t)=>`<a href="${esc(l.lu)}" target="_blank" rel="noopener">${t}</a>`;
  $("live").innerHTML=`<div class="lvh"><b class="lvt"><em>📡</em><span>Live Agent Report</span></b><span><button onclick="lvSide(false)" class="${LVS?"":"on"}">⬍ Top / bottom</button><button onclick="lvSide(true)" class="${LVS?"on":""}">⬌ Side by side</button><button onclick="lvLock()" class="${LVL?"on":""}" title="Picture mode: select/copy/click block on/off">${LVL?"🔒 Locked":"🔓 Unlocked"}</button><button onclick="lvDraw()">🔄 Reload</button><button onclick="lvPop()" style="background:#dc2626">🗗 Open both reports</button></span></div>
- <div class="lvg${LVS?" side":""}${LVL?"":" unlock"}">${LIVE.map((l,k)=>`<section><header><b><i></i>${l.n}</b><strong class="lvlive"><span class="lv3d"><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em></span></strong><span>Font <button onclick="lvZoom(${k},-.1)">A−</button><button onclick="lvZoom(${k},.1)">A+</button> Start <button onclick="lvAdj(${k},'top',-6)">▲</button><button onclick="lvAdj(${k},'top',6)">▼</button> ${link(l,"🔑 Login / full page")}</span></header><div class="lvwrap"><div class="lvw" data-k="${k}"><iframe allow="local-network-access; local-network" title="${l.n}" src="${esc(l.u)}" style="width:${l.w}px;height:${l.top+l.h}px;top:0;margin-top:0" data-top="${l.top}"></iframe></div><div class="lvshield"></div></div></section>`).join("")}</div>`;
+ <div class="lvg${LVS?" side":""}${LVL?"":" unlock"}">${LIVE.map((l,k)=>`<section><header><b><i></i>${l.n}</b><strong class="lvlive"><span class="lv3d"><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em></span></strong><span>Font <button onclick="lvZoom(${k},-.1)">A−</button><button onclick="lvZoom(${k},.1)">A+</button><button onclick="lvFitZ(${k})" title="Auto fit to box width">⤢</button> Start <button onclick="lvAdj(${k},'top',-6)">▲</button><button onclick="lvAdj(${k},'top',6)">▼</button> ${link(l,"🔑 Login / full page")}</span></header><div class="lvwrap"><div class="lvw" data-k="${k}"><iframe allow="local-network-access; local-network" title="${l.n}" src="${esc(l.u)}" style="width:${l.w}px;height:${l.top+l.h}px;top:0;margin-top:0" data-top="${l.top}"></iframe></div><div class="lvshield"></div></div></section>`).join("")}</div>`;
  document.querySelectorAll(".lvw").forEach(w=>{const f=w.firstChild,l=LIVE[w.dataset.k];f.style.top="0";f.style.marginTop="0";f.style.left="0";w.dataset.s0=Math.min(1.35,w.clientWidth/LIVE[w.dataset.k].w)});
  lvInit()}
 // two separate browser windows placed next to each other: works on https without any browser setting
