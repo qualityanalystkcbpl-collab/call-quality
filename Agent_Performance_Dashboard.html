@@ -312,6 +312,7 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 .qwt{display:inline-flex;flex:none;animation:qws 60s linear infinite;color:#fff;font-size:12px}.qwm:hover .qwt{animation-play-state:paused}
 .qwt span{padding:0 22px;white-space:nowrap}.qwt b{font-weight:800}.qwt .g{color:#f472b6;font-weight:700}.qwt .on{color:#34d399;font-weight:700}.qwt .m{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
 @keyframes qws{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.qwt{animation:none}}</style>
+<style>.lvg.unlock .alp{display:none!important}</style>
 </head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
 <div id="ld"><div class="sp"></div><p>Loading call data</p></div>
@@ -403,7 +404,7 @@ const PXP=(async()=>{for(const b of [PXB,""])for(const o of [{targetAddressSpace
 function lvDrawPx(){
  clearInterval(pxT);
  $("live").innerHTML=`<div class="lvh"><b class="lvt"><em>📡</em><span>Live Agent Report</span></b><span><button onclick="lvSide(false)" class="${LVS?"":"on"}">⬍ Top / bottom</button><button onclick="lvSide(true)" class="${LVS?"on":""}">⬌ Side by side</button><button onclick="lvLock()" class="${LVL?"on":""}" title="Picture mode: select/copy/click block on/off">${LVL?"🔒 Locked":"🔓 Unlocked"}</button><button onclick="pxLoad()">🔄 Reload</button></span></div>
- <div class="lvg${LVS?" side":""}${LVL?"":" unlock"}">${LIVE.map((l,k)=>`<section><header><b><i></i>${l.n}</b><strong class="lvlive"><span class="lv3d"><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em></span></strong><span><em class="pxt" data-k="${k}" style="font-style:normal;opacity:.75;font-size:11px"></em> <button onclick="lvOpts(${k})" title="Choose Report Display Options - campaign / group select">⚙ Campaigns${LQ[KEYS[k]]?" ●":""}</button>${LQ[KEYS[k]]?`<button onclick="lvQreset(${k})" title="Back to the default campaigns (ALL-ACTIVE)">↺</button>`:""} Font <button onclick="lvZoom(${k},-.1)">A−</button><button onclick="lvZoom(${k},.1)">A+</button><button onclick="lvFitZ(${k})" title="Auto fit to box width">⤢</button> <a href="${esc(l.lu)}" target="_blank" rel="noopener">🔑 Login / full page</a></span></header><div class="lvwrap"><div class="lvw px" data-k="${k}"></div><div class="lvshield"></div></div></section>`).join("")}</div>`;
+ <div class="lvg${LVS?" side":""}${LVL?"":" unlock"}">${LIVE.map((l,k)=>`<section><header><b><i></i>${l.n}</b><strong class="lvlive"><span class="lv3d"><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em><em>LIVE</em></span></strong><span><em class="pxt" data-k="${k}" style="font-style:normal;opacity:.75;font-size:11px"></em> ${LVL?"":`<button onclick="lvOpts(${k})" title="Choose Report Display Options - campaign / group select">⚙ Campaigns${LQ[KEYS[k]]?" ●":""}</button>${LQ[KEYS[k]]?`<button onclick="lvQreset(${k})" title="Back to the default campaigns (ALL-ACTIVE)">↺</button>`:""}`} Font <button onclick="lvZoom(${k},-.1)">A−</button><button onclick="lvZoom(${k},.1)">A+</button><button onclick="lvFitZ(${k})" title="Auto fit to box width">⤢</button>${LVL?"":` <a href="${esc(l.lu)}" target="_blank" rel="noopener">🔑 Login / full page</a>`}</span></header><div class="lvwrap"><div class="lvw px" data-k="${k}"></div><div class="lvshield"></div></div></section>`).join("")}</div>`;
  document.querySelectorAll(".lvw.px").forEach(w=>w.attachShadow({mode:"open"}));
  lvInit();pxLoad();pxT=setInterval(pxLoad,1000);
 }
@@ -472,7 +473,7 @@ function lvUser(k,href){
 const lvHref=n=>n&&(n.getAttribute("data-href")||n.getAttribute("href"))||"";
 const lvIsUser=n=>/user_status\.php/.test(lvHref(n));
 // pointerdown (not click): the box is redrawn every second, so a click can get lost
-document.addEventListener("pointerdown",e=>{if(!PX||e.button!==0||!e.target.closest)return;
+document.addEventListener("pointerdown",e=>{if(!PX||LVL||e.button!==0||!e.target.closest)return;
  const box=e.target.closest(".lvwrap");if(!box)return;const w=box.querySelector(".lvw.px");if(!w||!w.shadowRoot)return;
  let el=e.composedPath()[0];
  if(el.classList&&el.classList.contains("lvshield")){el.style.pointerEvents="none";el=w.shadowRoot.elementFromPoint(e.clientX,e.clientY);box.querySelector(".lvshield").style.pointerEvents=""}
