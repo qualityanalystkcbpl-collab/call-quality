@@ -7681,14 +7681,16 @@ function renderOnlineCount(count){
 async function fetchOnlineSessionsMap(){
   try{
     const cutoffIso = new Date(Date.now() - ONLINE_TIMEOUT_MS).toISOString();
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/online_sessions?select=session_id,agent_id,agent_name,updated_at&updated_at=gte.${encodeURIComponent(cutoffIso)}`,
+    const read = cols => fetch(
+      `${SUPABASE_URL}/rest/v1/online_sessions?select=${cols}&updated_at=gte.${encodeURIComponent(cutoffIso)}`,
       { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }
     );
+    let res = await read('session_id,agent_id,agent_name,updated_at,process');
+    if(res.status === 400) res = await read('session_id,agent_id,agent_name,updated_at');
     const rows = await res.json().catch(()=>[]);
     const sessions = {};
     (Array.isArray(rows) ? rows : []).forEach(r=>{
-      sessions[r.session_id] = { ts: new Date(r.updated_at).getTime(), name: r.agent_name || null, id: r.agent_id || null };
+      sessions[r.session_id] = { ts: new Date(r.updated_at).getTime(), name: r.agent_name || null, id: r.agent_id || null, process: r.process || null };
     });
     return sessions;
   }catch(e){
@@ -7773,6 +7775,7 @@ function buildOnlineListHtml(sessions, dailyMap, fetchTs){
   const seen = new Map();
   const nameMap = new Map();
   let anonymousCount = 0;
+  const processMap = new Map();
   entries.forEach(e=>{
     const name = e && e.name;
     if(!name){ anonymousCount++; return; }
@@ -7780,6 +7783,7 @@ function buildOnlineListHtml(sessions, dailyMap, fetchTs){
     if(seen.has(key)) seen.set(key, seen.get(key) + 1);
     else seen.set(key, 1);
     if(!nameMap.has(key)) nameMap.set(key, name);
+    if(e.process) processMap.set(key, e.process);
   });
 
   if(seen.size === 0 && anonymousCount === 0){
@@ -7800,6 +7804,7 @@ function buildOnlineListHtml(sessions, dailyMap, fetchTs){
         <span class="pulse-dot" style="display:inline-block;"></span>
         <span class="online-agent-name-wrap">
           <span class="online-agent-name">${escapeHtml(displayName)}</span>
+          ${processMap.has(key) ? `<span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:#7c3aed;color:#fff;font-size:10px;font-weight:700;">${escapeHtml(processMap.get(key))}</span>` : ''}
           <span class="online-agent-daily-time" data-agent-key="${escapeAttr(key)}">${formatDailyDuration(todaySec)}</span>
         </span>
         ${tabCount > 1 ? `<span class="online-agent-tabs">${tabCount} sessions</span>` : ''}
@@ -7842,7 +7847,8 @@ async function pingOnlinePresence(){
 
     // Atomic upsert of ONLY my own row (Postgres ON CONFLICT) — unlike the old single-JSON-blob
     // approach, this can never overwrite/clobber another agent's session that pinged at the same time.
-    await fetch(`${SUPABASE_URL}/rest/v1/online_sessions?on_conflict=session_id`, {
+    const myProcess = localStorage.getItem('qa_emp_process') || null;
+    const sendPresence = withProcess => fetch(`${SUPABASE_URL}/rest/v1/online_sessions?on_conflict=session_id`, {
       method: 'POST',
       headers: {
         apikey: SUPABASE_ANON_KEY,
@@ -7852,9 +7858,12 @@ async function pingOnlinePresence(){
       },
       body: JSON.stringify({
         session_id: mySessionId, agent_id: myEmpId, agent_name: myName,
-        updated_at: new Date(now).toISOString()
+        updated_at: new Date(now).toISOString(),
+        ...(withProcess ? { process: myProcess } : {})
       })
     });
+    const sent = await sendPresence(true);
+    if(sent.status === 400) await sendPresence(false);   // "process" column not added in Supabase yet
 
     const sessions = await fetchOnlineSessionsMap();
     await renderPresenceUI(sessions);
