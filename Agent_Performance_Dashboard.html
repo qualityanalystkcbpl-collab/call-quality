@@ -2,13 +2,13 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KCBPL | Call Report Analytics</title>
 <script>
-/* LOGIN GATE: same session as index.html (localStorage qa_role + qa_login_time, valid 1 hour - same rule as index.html checkLoginSession).
+/* LOGIN GATE: same session as index.html (localStorage qa_role + qa_login_time).  Checked ONCE when the page opens - no auto-logout on this page.
    Not logged in -> index.html login page, and after login it comes straight back here (index.html ?return=). */
 (function(){
- var ok=function(){try{var r=localStorage.getItem("qa_role"),t=Number(localStorage.getItem("qa_login_time"));return !!r&&t>0&&Date.now()-t<36e5}catch(e){return false}};
- if(!ok()){document.documentElement.style.display="none";location.replace("index.html?return=Agent_Performance_Dashboard.html");return}
- setInterval(function(){if(!ok())location.replace("index.html?return=Agent_Performance_Dashboard.html")},30000);
+ var ok=false;try{var r=localStorage.getItem("qa_role"),t=Number(localStorage.getItem("qa_login_time"));ok=!!r&&t>0&&Date.now()-t<432e5}catch(e){}   // login valid 12 hours
+ if(!ok){document.documentElement.style.display="none";location.replace("index.html?return=Agent_Performance_Dashboard.html")}
 })();
+function qaLogout(){try{localStorage.removeItem("qa_role");localStorage.removeItem("qa_login_time")}catch(e){}location.replace("index.html?logout=1")}
 </script>
 
 <link id="fav" rel="icon" type="image/png" href="logo2.png"><link rel="apple-touch-icon" href="logo2.png">
@@ -298,7 +298,8 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 .mpdt button:hover:not(:disabled){transform:translateY(-2px)}.mpdt button:disabled{opacity:.35;cursor:default}
 .mpdt .mpdi{margin-left:auto;background:#ccfbf1;border-radius:99px;padding:7px 16px;color:#134e4a}
 #mpcal .mp-sub{font-weight:700;background:#ffffff33;border-radius:99px;padding:5px 14px;position:relative;z-index:2}
-</style></head><body>
+</style><style>.lgo{margin-left:8px;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 2px 10px #ec489955}.lgo:hover{filter:brightness(1.12)}</style>
+</head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
 <div id="ld"><div class="sp"></div><p>Loading call data</p></div>
 <div id="top">
@@ -308,6 +309,7 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
  <div class="tt"><div class="brand">KCBPL</div><h1>📞 Call Report Analytics</h1><div class="sub"><span id="st"><i class="mini"></i>loading…</span></div></div>
 <div class="mq"><div class="mqi">🔔 This report is auto-updated regularly at 12 PM, and the previous day's report is always available.</div><div class="clk"><b id="cd"></b><b id="ct" class="tm"></b></div></div>
 <a class="home" href="https://qualityanalystkcbpl-collab.github.io/call-quality/" title="Back to the Call Quality home page"><i>←</i><span class="hb"><b>🏠 Back to Home</b><small>Call Quality Page</small></span></a>
+<button class="lgo" onclick="qaLogout()" title="Logout">⏻ Logout</button>
 <div class="lobt" id="aal"></div>
 </div>
 <div class="lobt" id="lobt"></div>
