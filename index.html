@@ -7678,6 +7678,22 @@ function renderOnlineCount(count){
    rest of the presence UI code already expects: { sessionId: { ts, name, id } }.
    The 90-second staleness cutoff is applied server-side (in the query itself), so a stale
    session simply stops being returned — no client ever needs to "clean up" someone else's row. */
+/* employee id -> Process from the Supabase agent list (agent_access), re-read every 5 minutes.
+   Used when the login response / presence row has no Process. */
+let onlineProcCache = { ts: 0, map: {} };
+async function getOnlineProcessMap(){
+  if(Date.now() - onlineProcCache.ts < 5 * 60 * 1000) return onlineProcCache.map;
+  try{
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/agent_access?select=employee_id,process`,
+      { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
+    if(r.ok){
+      const map = {};
+      (await r.json()).forEach(a=>{ if(a.employee_id && a.process) map[String(a.employee_id).trim().toLowerCase()] = a.process; });
+      onlineProcCache = { ts: Date.now(), map };
+    }
+  }catch(e){ console.error('Failed to load agent processes', e); }
+  return onlineProcCache.map;
+}
 async function fetchOnlineSessionsMap(){
   try{
     const cutoffIso = new Date(Date.now() - ONLINE_TIMEOUT_MS).toISOString();
@@ -7688,9 +7704,10 @@ async function fetchOnlineSessionsMap(){
     let res = await read('session_id,agent_id,agent_name,updated_at,process');
     if(res.status === 400) res = await read('session_id,agent_id,agent_name,updated_at');
     const rows = await res.json().catch(()=>[]);
+    const procs = await getOnlineProcessMap();
     const sessions = {};
     (Array.isArray(rows) ? rows : []).forEach(r=>{
-      sessions[r.session_id] = { ts: new Date(r.updated_at).getTime(), name: r.agent_name || null, id: r.agent_id || null, process: r.process || null };
+      sessions[r.session_id] = { ts: new Date(r.updated_at).getTime(), name: r.agent_name || null, id: r.agent_id || null, process: r.process || procs[String(r.agent_id || '').trim().toLowerCase()] || null };
     });
     return sessions;
   }catch(e){
