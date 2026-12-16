@@ -460,7 +460,10 @@ const need=t=>t==14||t==15||t==16||t==17?["att"]:t==13?["daily"]:["summary","sla
 async function go(a,force){
  try{const x=FL();await ensure(tab==11?allMonths():monthsBetween(x.f,x.t),need(tab),force)}catch(e){$("st").textContent="⚠ "+e.message;return}
  render(a)}
-function goT(i){setLive(false);tab=i;$("ts").value="";shutM();markT();go(1)}
+function goT(i){setLive(false);tab=i;$("ts").value="";shutM();markT();
+ if(i>=14&&i<=17){const y=new Date(Date.now()-864e5).toLocaleDateString("sv-SE"),t=$("t").value;   // attendance tabs: "To" follows yesterday (Call Report may lag behind)
+  if(t&&t<y&&t.slice(0,7)==y.slice(0,7))$("t").value=y}
+ go(1)}
 // menu bar: the tabs listed in a group go inside one dropdown button (numbers = position in TABS)
 const GRP=[{n:"Dispo",ic:"🏷️",c:"#f59e0b",t:[2,3]},{n:"60/90 Second",ic:"🎯",c:"#059669",t:[6,7,8]},{n:"Agent Login",ic:"🕘",c:"#0f766e",t:[14,15]},{n:"Manpower Count",ic:"👥",c:"#0d9488",t:[16,17]}];
 function drawTabs(){
