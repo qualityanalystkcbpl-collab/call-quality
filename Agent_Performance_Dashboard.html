@@ -213,6 +213,47 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 .lvg.unlock .alp{display:none}
 @keyframes lvturn{to{transform:rotate(360deg)}}
 #aal{flex:none;display:flex;margin:0;padding:0}#aal .lv{margin:0;white-space:nowrap}
+/* ---- Agent login calendar (alpona style) ---- */
+@keyframes acspin{to{transform:rotate(360deg)}}@keyframes acspinr{to{transform:rotate(-360deg)}}
+@keyframes acpop{from{opacity:0;transform:translateY(12px) scale(.86)}to{opacity:1;transform:none}}
+@keyframes acshine{0%{left:-70%}55%,100%{left:150%}}
+@keyframes acpulse{0%,100%{box-shadow:0 0 0 0 #6366f1aa}50%{box-shadow:0 0 0 8px #6366f100}}
+@keyframes acfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+#agcal{position:relative;overflow:hidden;padding:0;border-top:0}
+#agcal .ac-hd{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 24px;color:#fff;background:linear-gradient(110deg,#9f1239,#e11d48,#f97316,#e11d48,#9f1239);background-size:300% 100%;animation:hgrad 14s ease infinite;min-height:84px}
+#agcal .ac-hd h3{margin:0;font-size:19px;font-weight:800;text-shadow:0 2px 6px #0004}
+#agcal .ac-hd label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;position:relative;z-index:2}
+#agcal .ac-hd select{min-width:230px;padding:8px 10px;border-radius:10px;border:2px solid #fff;font-weight:700;color:#9f1239;background:#fff;cursor:pointer}
+#agcal .ac-al{position:absolute;width:130px;height:130px;top:-22px;opacity:.3;pointer-events:none;animation:acspin 45s linear infinite}
+#agcal .ac-al.l{left:-34px}#agcal .ac-al.r{right:-34px;animation-name:acspinr}
+#agcal .ac-sc{height:13px;background:radial-gradient(circle at 10px 0,#e11d48 9px,transparent 10px) repeat-x;background-size:20px 13px;background-color:#fff;position:relative;margin-top:-1px;filter:drop-shadow(0 2px 2px #0002)}
+#agcal .ac-bd{position:relative;padding:16px 18px 20px;background:radial-gradient(circle at 0 0,#fff1f2,transparent 38%),radial-gradient(circle at 100% 100%,#ecfdf5,transparent 42%),#fff}
+#agcal .ac-bg{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;opacity:.07;pointer-events:none;animation:acspin 120s linear infinite}
+#agcal .ac-nav{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:10px}
+#agcal .ac-nav button{border:0;border-radius:50%;width:36px;height:36px;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(135deg,#e11d48,#f97316);cursor:pointer;transition:.2s}
+#agcal .ac-nav button:hover:not(:disabled){transform:scale(1.15) rotate(-6deg)}#agcal .ac-nav button:disabled{opacity:.3;cursor:default}
+#agcal .ac-nav b{font-size:20px;color:#9f1239;min-width:190px;text-align:center;letter-spacing:.5px}
+#agcal .ac-s{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:12px}
+#agcal .ac-s span{padding:6px 14px;border-radius:99px;font-weight:700;font-size:13px;box-shadow:0 3px 8px #0002;animation:acfloat 4s ease-in-out infinite}
+#agcal .ac-s span:nth-child(2){animation-delay:.5s}#agcal .ac-s span:nth-child(3){animation-delay:1s}#agcal .ac-s span:nth-child(4){animation-delay:1.5s}
+.ac-chg{background:#dcfce7;color:#166534;border:1px solid #22c55e}.ac-chr{background:#fee2e2;color:#991b1b;border:1px solid #ef4444}.ac-cho{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}.ac-chb{background:#e0e7ff;color:#3730a3;border:1px solid #6366f1}
+#agcal .ac-g{position:relative;z-index:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+#agcal .ac-w{text-align:center;font-weight:800;font-size:13px;color:#fff;padding:6px 0;border-radius:8px;background:linear-gradient(135deg,#be123c,#f97316)}
+#agcal .ac-c{position:relative;overflow:hidden;min-height:94px;padding:6px 8px;border-radius:12px;border:2px solid transparent;font-size:12px;line-height:1.35;animation:acpop .55s cubic-bezier(.22,.61,.36,1) both;animation-delay:calc(var(--i)*17ms);transition:transform .2s,box-shadow .2s}
+#agcal .ac-c:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 10px 20px #0003;z-index:3}
+#agcal .ac-c .d{font-size:16px;font-weight:800;display:block;margin-bottom:2px}
+#agcal .ac-c.e{visibility:hidden}
+#agcal .ac-c.g{background:linear-gradient(145deg,#d1fae5,#4ade80);border-color:#16a34a;color:#14532d}
+#agcal .ac-c.g::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,#ffffffaa,transparent);transform:skewX(-20deg);animation:acshine 6s ease-in-out infinite;animation-delay:calc(var(--i)*140ms)}
+#agcal .ac-c.r{background:linear-gradient(145deg,#fee2e2,#f87171);border-color:#dc2626;color:#7f1d1d;display:flex;flex-direction:column}
+#agcal .ac-c.r .nl{margin:auto 0;text-align:center;font-weight:800;font-size:14px;letter-spacing:.4px}
+#agcal .ac-c.o{background:linear-gradient(145deg,#fef3c7,#fbbf24);border-color:#d97706;color:#78350f}
+#agcal .ac-c.n{background:#f1f5f9;border:2px dashed #cbd5e1;color:#94a3b8}
+#agcal .ac-c.td{outline:3px solid #6366f1;outline-offset:1px;animation:acpop .55s both,acpulse 2.2s infinite;animation-delay:calc(var(--i)*17ms),1s}
+#agcal .ac-c .t{font-weight:700;white-space:nowrap}#agcal .ac-c .h{display:block;margin-top:2px;font-weight:800;opacity:.85}
+#agcal .ac-ph{position:relative;z-index:1;text-align:center;padding:12px;margin-bottom:10px;border-radius:12px;background:#fff1f2;border:2px dashed #fb7185;color:#9f1239;font-weight:700}
+@media(max-width:760px){#agcal .ac-c{min-height:74px;font-size:10.5px;padding:4px}#agcal .ac-g{gap:4px}#agcal .ac-hd select{min-width:150px}}
+.na #agcal *{animation:none!important}
 </style></head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
 <div id="ld"><div class="sp"></div><p>Loading call data</p></div>
@@ -241,6 +282,7 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 </div>
 <div id="kp" class="kpis"></div>
 <div class="card t" id="chc"><div style="height:290px"><canvas id="ch"></canvas></div></div>
+<div class="h" id="agcal"></div>
 <div class="card t" id="tc"><div class="ts"><input id="ts" type="search" placeholder="🔍 Search in this table (agent, dispo, date, phone ...)" oninput="dts()"><button class="go" onclick="clr()">✕ Clear</button><span id="tn"></span></div><div class="w" id="tb"></div></div>
 <footer class="ft">
  <span>© 2026 Developed &amp; Maintained by <b class="nm">Kalyan Sarkar</b></span>
@@ -493,6 +535,43 @@ function attTab(monthly){
    return[a.d,a.n,a.id,a.g,dmy(a.first),dmy(a.last),...(bb?[]:[HR(a.sup),HR(a.hlp)]),...(oth?[HR(a.oth)]:[]),HR(a.s),g?(shortBy(a.s)?cell("Short "+HR(shortBy(a.s)),"r"):cell("Met","g")):"–",g?HR(span-a.s):"–",a.ses,cell(s[0],s[1])]}),lim:500,kpis,
   chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:ds.map(d=>d.slice(5)),datasets:[{label:"8:30 met",data:ds.map(d=>cnt(d,a=>isOk(a)&&!shortBy(a.s))),backgroundColor:"#10b981"},{label:"Short of 8:30",data:ds.map(d=>cnt(d,a=>isOk(a)&&shortBy(a.s)>0)),backgroundColor:"#ef4444"},{label:"Check / open",data:ds.map(d=>cnt(d,a=>!isOk(a))),backgroundColor:"#f59e0b"}]},options:opt("Agents",true)})},
   note:LBL(x.l)+" • target 8:30 per day (total login) • night shift counts on the login date"}}
+// ---- Agent login calendar (Agent Login : Date tab) : pick an agent -> month calendar, green = logged in (login / logout time), red = No login ----
+let CAL={a:"",m:"",ms:[]};
+const ACALP=(()=>{let p="";for(let i=0;i<8;i++){p+=`<path d="M0-12C9-24 9-38 0-48C-9-38-9-24 0-12Z" transform="rotate(${i*45})"/><path d="M0-28C4-34 4-40 0-44C-4-40-4-34 0-28Z" transform="rotate(${i*45+22.5})"/>`}
+ let d="";for(let i=0;i<24;i++){const a=i*15*Math.PI/180;d+=`<circle cx="${(54*Math.sin(a)).toFixed(1)}" cy="${(-54*Math.cos(a)).toFixed(1)}" r="1.6" fill="#fff" stroke="none"/>`}
+ return`<svg viewBox="-60 -60 120 120" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round">${p}<circle r="50"/><circle r="57" stroke-dasharray="1 4"/><circle r="8"/><circle r="3" fill="#fff" stroke="none"/>${d}</svg>`})();
+function calSet(k,v){CAL[k]=v;drawCal()}
+function calMove(n){const i=CAL.ms.indexOf(CAL.m)+n;if(i>=0&&i<CAL.ms.length){CAL.m=CAL.ms[i];drawCal()}}
+function drawCal(){
+ const c=$("agcal");if(!c)return;
+ const x=FL();
+ if(tab!=14||atErr||!AT.length||!x.l){c.className="h";c.innerHTML="";return}
+ const bb=x.l!="CATV",srv=bb?"BB":"CATV",pad=n=>String(n).padStart(2,"0");
+ const R=AT.filter(r=>{const d=String(r[0]).slice(0,10);return r[1]==srv&&(!bb||LM(r[4],x.l))&&d>=x.f&&d<=x.t});
+ const D=dayRows(R);
+ if(!D.length){c.className="h";c.innerHTML="";return}
+ const key=a=>bb?a.n.trim().toLowerCase():a.id,names={},mp={};let maxD="";
+ D.forEach(a=>{const k=key(a);names[k]=a.n.trim();(mp[k]=mp[k]||{})[a.d]=a;if(a.d>maxD)maxD=a.d});
+ const ks=Object.keys(names).sort((a,b)=>names[a].localeCompare(names[b]));
+ if(!names[CAL.a])CAL.a="";
+ const ms=[];for(let y=+x.f.slice(0,4),m=+x.f.slice(5,7);y*12+m<=(+x.t.slice(0,4))*12+(+x.t.slice(5,7));m++>11&&(m=1,y++)){ms.push(y+"-"+pad(m))}
+ CAL.ms=ms;if(!ms.includes(CAL.m))CAL.m=ms[ms.length-1];
+ const [Y,M]=CAL.m.split("-").map(Number),first=new Date(Y,M-1,1).getDay(),nd=new Date(Y,M,0).getDate(),lastD=x.t<maxD?x.t:maxD,now=new Date(),today=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+ const rows=CAL.a?mp[CAL.a]:null;let g=0,o=0,r=0,hrs=0,cells="",i=0;
+ for(let k=0;k<first;k++)cells+=`<div class="ac-c e" style="--i:0"></div>`;
+ for(let d=1;d<=nd;d++){const ds=CAL.m+"-"+pad(d),a=rows&&rows[ds],td=ds==today?" td":"";i++;
+  if(!CAL.a){cells+=`<div class="ac-c n${td}" style="--i:${i}"><span class="d">${d}</span></div>`;continue}
+  if(a){const ok=a.st=="OK"||a.st=="FIXED",op=a.st=="OPEN",li=a.first?a.first.slice(11,16):"–",lo=a.last?a.last.slice(11,16)+(a.last.slice(0,10)>ds?" (+1)":""):"–";
+   if(ok||op){g++;hrs+=a.s}else o++;
+   cells+=`<div class="ac-c ${ok||op?"g":"o"}${td}" style="--i:${i}" title="${esc(names[CAL.a])} • ${ds}"><span class="d">${d}</span><span class="t">🟢 IN ${li}</span><span class="t">🔴 OUT ${op?"logged in":lo}</span><span class="h">${a.s?"⏱ "+HR(a.s)+" hr":""}${ok||op?"":"⚠ check"}</span></div>`}
+  else if(ds>=x.f&&ds<=lastD){r++;cells+=`<div class="ac-c r${td}" style="--i:${i}" title="${esc(names[CAL.a])} • ${ds}"><span class="d">${d}</span><span class="nl">❌ No login</span></div>`}
+  else cells+=`<div class="ac-c n${td}" style="--i:${i}" title="no data"><span class="d">${d}</span></div>`}
+ const sum=CAL.a?`<div class="ac-s"><span class="ac-chg">🟢 Login days: ${g}</span><span class="ac-chr">🔴 No login days: ${r}</span>${o?`<span class="ac-cho">🟠 Check days: ${o}</span>`:""}<span class="ac-chb">⏱ Total ${HR(hrs)} hr${g?" • Avg "+HR(hrs/g)+" hr/day":""}</span></div>`:`<div class="ac-ph">👆 Upore theke ekjon agent select korun — tar login / logout calendar ekhane dekhabe</div>`;
+ c.className="card t"+(ANIM?" fade":"");
+ c.innerHTML=`<div class="ac-hd"><div class="ac-al l">${ACALP}</div><div class="ac-al r">${ACALP}</div><h3>🌸 Agent Login Calendar</h3><label>👤 Agent<select onchange="calSet('a',this.value)"><option value="">— Select agent —</option>${ks.map(k=>`<option value="${esc(k)}"${k==CAL.a?" selected":""}>${esc(names[k])}</option>`).join("")}</select></label></div><div class="ac-sc"></div>
+ <div class="ac-bd"><div class="ac-bg">${ACALP.replace('stroke="#fff"','stroke="#be123c"').replace(/fill="#fff"/g,'fill="#be123c"')}</div>
+ <div class="ac-nav"><button onclick="calMove(-1)"${ms.indexOf(CAL.m)<=0?" disabled":""}>‹</button><b>${new Date(Y,M-1,1).toLocaleString("en-GB",{month:"long",year:"numeric"})}</b><button onclick="calMove(1)"${ms.indexOf(CAL.m)>=ms.length-1?" disabled":""}>›</button></div>
+ ${sum}<div class="ac-g">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(w=>`<div class="ac-w">${w}</div>`).join("")}${cells}</div></div>`}
 function build(t){
  if(t==14||t==15)return attTab(t==15);
  if(t==13)return dailyTab();
@@ -588,7 +667,7 @@ function render(a){
   kp.innerHTML=K.map((k,i)=>`<div class="k${BL(k[0])?" bl":""}" style="--k:${KC[i%8]};animation-delay:${i*110}ms${CL[k[0]]&&tab!=10?";cursor:pointer":""}"${CL[k[0]]&&tab!=10?` onclick="goD('${CL[k[0]]}')"`:""}><b>${k[1]===null?k[2]:""}</b><span>${k[0]}</span><small>${DS(k[0])}</small></div>`).join("");
   [...kp.children].forEach((e,i)=>{if(K[i][1]!==null)cnt(e.firstChild,K[i][1],K[i][2])});
   cc.className=B.chart?"card t"+(ANIM?" fade":""):"h";tc.className="card t"+(ANIM?" fade":"");
-  if(B.chart)B.chart()};
+  if(B.chart)B.chart();drawCal()};
  ANIM?requestAnimationFrame(()=>requestAnimationFrame(paint)):paint()}
 function sheet(B){const a=[B.h,...B.rows.map(r=>r.map(raw))];if(B.tot)a.push(B.tot.map(raw));const w=XLSX.utils.aoa_to_sheet(a);
  w["!cols"]=B.h.map((_,i)=>({wch:Math.min(42,Math.max(String(B.h[i]).length,...a.slice(1,80).map(r=>String(r[i]==null?"":r[i]).length))+2)}));w["!freeze"]={ySplit:1};return w}
