@@ -16309,6 +16309,14 @@ function restoreEmployeeSessionIfAny(){
   }
 }
 window.addEventListener('load', ()=> setTimeout(restoreEmployeeSessionIfAny, 300));
+/* Logout pressed on Agent_Performance_Dashboard.html -> index.html?logout=1 : end the employee session properly (same as the header Logout button). */
+window.addEventListener('load', ()=> setTimeout(async ()=>{
+  try{
+    if(new URLSearchParams(window.location.search).get('logout') !== '1') return;
+    history.replaceState(null, '', window.location.pathname);
+    if(localStorage.getItem('qa_emp_session_id') || empSessionId) await employeeLogout('Manual'); else doLogout();
+  }catch(e){ console.error('dashboard logout failed', e); }
+}, 700));
 
 /* ===================== TOTAL VISITOR COUNTER (footer) =====================
    Uses the SAME Supabase project/anon key already configured above for banners —
