@@ -465,6 +465,19 @@ function lvPopup(k,href,opts){
  const src=PXB+"s/"+KEYS[k]+u.pathname+u.search+(opts?"#opts":"");lvPopClose();
  document.body.insertAdjacentHTML("beforeend",`<div id="lvpop" onclick="if(event.target===this)lvPopClose()"><div class="lvpb"><div class="lvph"><b>📡 ${esc(LIVE[k].n)}</b><span><em id="lvpmsg" style="font-style:normal;color:#86efac"></em><a href="${esc(src)}" target="_blank" rel="noopener">↗ New tab</a><button onclick="lvPopClose()">✕ Close</button></span></div><iframe src="${esc(src)}"></iframe></div></div>`)}
 const lvOpts=k=>lvPopup(k,"",true);
+// Agent name click: user status (with Emergency Log Agent Out) in a popup instead of a new tab
+function lvUser(k,href){
+ const u=new URL(href,LIVE[k].u),src=PXB+"s/"+KEYS[k]+u.pathname+u.search;lvOpenQ=null;lvPopClose();
+ document.body.insertAdjacentHTML("beforeend",`<div id="lvpop" onclick="if(event.target===this)lvPopClose()"><div class="lvpb" style="max-width:1000px"><div class="lvph"><b>👤 ${esc(u.searchParams.get("user")||"")} - ${esc(LIVE[k].n)}</b><span><button onclick="lvPopClose()">✕ Close</button></span></div><iframe src="${esc(src)}"></iframe></div></div>`)}
+const lvHref=n=>n&&(n.getAttribute("data-href")||n.getAttribute("href"))||"";
+const lvIsUser=n=>/user_status\.php/.test(lvHref(n));
+// pointerdown (not click): the box is redrawn every second, so a click can get lost
+document.addEventListener("pointerdown",e=>{if(!PX||e.button!==0||!e.target.closest)return;
+ const box=e.target.closest(".lvwrap");if(!box)return;const w=box.querySelector(".lvw.px");if(!w||!w.shadowRoot)return;
+ let el=e.composedPath()[0];
+ if(el.classList&&el.classList.contains("lvshield")){el.style.pointerEvents="none";el=w.shadowRoot.elementFromPoint(e.clientX,e.clientY);box.querySelector(".lvshield").style.pointerEvents=""}
+ const a=el&&el.closest&&el.closest("a,[data-href]");if(!a||!lvIsUser(a))return;
+ e.preventDefault();lvUser(+w.dataset.k,lvHref(a))});
 function lvQreset(k){delete LQ[KEYS[k]];lvQs();lvDraw()}
 addEventListener("message",e=>{const d=e.data;if(!d||typeof d.lvq!=="string"||!KEYS.includes(d.key))return;
  try{if(e.origin!==new URL(PXB||location.href,location.href).origin)return}catch(x){return}
@@ -475,7 +488,7 @@ function lvPopClose(){const m=document.getElementById("lvpop");if(m)m.remove()}
 addEventListener("keydown",e=>{if(e.key==="Escape")lvPopClose()});
 document.addEventListener("click",e=>{if(LVL||!PX)return;const w=e.target.closest&&e.target.closest(".lvw.px");if(!w)return;
  const n=e.composedPath().find(x=>x.getAttribute&&(x.hasAttribute("data-href")||x.tagName==="A"));if(!n)return;
- e.preventDefault();const hr=n.getAttribute("data-href")||"",isOpt=/choose report display|campaign/i.test(n.textContent||"")||/^(#|javascript)/i.test(hr);
+ e.preventDefault();if(lvIsUser(n))return;const hr=n.getAttribute("data-href")||"",isOpt=/choose report display|campaign/i.test(n.textContent||"")||/^(#|javascript)/i.test(hr);
  lvPopup(+w.dataset.k,/^(#|javascript)/i.test(hr)?"":hr,isOpt)});
 function lvLock(){LVL=!LVL;try{localStorage.setItem("lvLock",LVL?"1":"0")}catch(e){}lvDraw()}
 function lvReset(k){delete (LUI[lvM()]||{})[k];lvSave();lvDraw()}
