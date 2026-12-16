@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KCBPL | Call Report Analytics</title>
+<script>
+/* LOGIN GATE: same session as index.html (localStorage qa_role + qa_login_time, valid 1 hour - same rule as index.html checkLoginSession).
+   Not logged in -> index.html login page, and after login it comes straight back here (index.html ?return=). */
+(function(){
+ var ok=function(){try{var r=localStorage.getItem("qa_role"),t=Number(localStorage.getItem("qa_login_time"));return !!r&&t>0&&Date.now()-t<36e5}catch(e){return false}};
+ if(!ok()){document.documentElement.style.display="none";location.replace("index.html?return=Agent_Performance_Dashboard.html");return}
+ setInterval(function(){if(!ok())location.replace("index.html?return=Agent_Performance_Dashboard.html")},30000);
+})();
+</script>
+
 <link id="fav" rel="icon" type="image/png" href="logo2.png"><link rel="apple-touch-icon" href="logo2.png">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
