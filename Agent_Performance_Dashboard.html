@@ -258,6 +258,8 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 #agcal .ac-c.nt::before{content:"🌙";position:absolute;right:6px;top:4px;font-size:15px;animation:acfloat 3.5s ease-in-out infinite}
 #agcal .ac-hr{border:0;border-top:1px dashed #4338ca99;margin:5px 0}
 .ac-chn{background:#e0e7ff;color:#312e81;border:1px solid #4338ca}
+#agcal .ac-c .tt{color:#312e81;border-top:1px solid #4338ca55;margin-top:3px;padding-top:2px}
+#agcal .ac-c .nl2{display:block;font-weight:800;color:#b91c1c;text-align:center;margin-top:2px}
 .na #agcal *{animation:none!important}
 </style></head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
@@ -571,13 +573,13 @@ function drawCal(){
  for(let d=1;d<=nd;d++){const ds=CAL.m+"-"+pad(d),a=rows&&rows[ds],pv=rows&&rows[pd(ds)],cy=isN(pv)?pv:null,td=ds==today?" td":"";i++;
   if(!CAL.a){cells+=`<div class="ac-c n${td}" style="--i:${i}"><span class="d">${d}</span></div>`;continue}
   const ttl=`${esc(names[CAL.a])} • ${ds}`;
-  const carry=cy?`<span class="t nt">🌙 Night shift (from ${pd(ds).slice(8)}th)</span><span class="t">🟢 IN 00:00 → 🔴 OUT ${T(cy.last)}</span><span class="h">⏱ ${HR(aft(cy))} hr</span>`:"";
+  const carry=cy?`<span class="t nt">🌙 Night shift (from ${pd(ds).slice(8)}th)</span><span class="t">🟢 IN 00:00</span><span class="t">🔴 OUT ${T(cy.last)}</span><span class="h">⏱ ${HR(aft(cy))} hr</span><span class="h tt">🌙 Total shift: ${HR(bef(cy)+aft(cy))} hr</span>`:"";
   if(a){const ok=a.st=="OK"||a.st=="FIXED",op=a.st=="OPEN",ni=isN(a)&&(ok||op);
    if(ok||op){g++;hrs+=a.s}else o++;if(ni)nn++;
-   const own=ni?`<span class="t nt">🌙 Night shift</span><span class="t">🟢 IN ${T(a.first)}</span><span class="t">🔴 OUT ${T(a.last)} (+1)</span><span class="h">⏱ ${HR(bef(a))} hr (till 24:00)</span>`
+   const own=ni?`<span class="t nt">🌙 Night shift</span><span class="t">🟢 IN ${T(a.first)}</span><span class="t">🔴 OUT ${T(a.last)} (+1)</span><span class="h">⏱ ${HR(bef(a))} hr (till 24:00)</span><span class="h tt">🌙 Total shift: ${HR(bef(a)+aft(a))} hr</span>`
     :`<span class="t">🟢 IN ${T(a.first)}</span><span class="t">🔴 OUT ${op?"logged in":T(a.last)}</span><span class="h">${a.s?"⏱ "+HR(a.s)+" hr":""}${ok||op?"":"⚠ check"}</span>`;
    cells+=`<div class="ac-c ${ok||op?"g":"o"}${ni||cy?" nt":""}${td}" style="--i:${i}" title="${ttl}"><span class="d">${d}</span>${cy?carry+'<hr class="ac-hr">':""}${own}</div>`}
-  else if(cy){cells+=`<div class="ac-c g nt${td}" style="--i:${i}" title="${ttl}"><span class="d">${d}</span>${carry}</div>`}
+  else if(cy){const nl=ds>=x.f&&ds<=lastD;if(nl)r++;cells+=`<div class="ac-c g nt${td}" style="--i:${i}" title="${ttl}"><span class="d">${d}</span>${carry}${nl?'<hr class="ac-hr"><span class="nl2">❌ No login (night)</span>':""}</div>`}
   else if(ds>=x.f&&ds<=lastD){r++;cells+=`<div class="ac-c r${td}" style="--i:${i}" title="${ttl}"><span class="d">${d}</span><span class="nl">❌ No login</span></div>`}
   else cells+=`<div class="ac-c n${td}" style="--i:${i}" title="no data"><span class="d">${d}</span></div>`}
  const sum=CAL.a?`<div class="ac-s"><span class="ac-chg">🟢 Login days: ${g}</span><span class="ac-chr">🔴 No login days: ${r}</span>${o?`<span class="ac-cho">🟠 Check days: ${o}</span>`:""}${nn?`<span class="ac-chn">🌙 Night shifts: ${nn}</span>`:""}<span class="ac-chb">⏱ Total ${HR(hrs)} hr${g?" • Avg "+HR(hrs/g)+" hr/day":""}</span></div>`:`<div class="ac-ph">👆 Upore theke ekjon agent select korun — tar login / logout calendar ekhane dekhabe</div>`;
