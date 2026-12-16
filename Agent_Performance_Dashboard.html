@@ -265,6 +265,7 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 #mpcal .ac-c .mpn{display:block;font-size:19px;font-weight:800;margin:4px 0 2px;text-align:center}
 #mpcal .ac-c.m.sel{outline:4px solid #4338ca;outline-offset:2px;box-shadow:0 0 18px #4338ca88}
 #mpcal .ac-c.m .t{font-size:11px;text-align:center;display:block}
+.mpki{font:inherit;font-size:22px;font-weight:800;color:#2563eb;border:2px solid #93c5fd;border-radius:10px;padding:2px 6px;background:#eff6ff;cursor:pointer;max-width:100%}
 .mpdt{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 14px}
 .mpdt label{font-weight:800;color:#0f766e;display:flex;align-items:center;gap:8px}
 .mpdt input{padding:7px 10px;border-radius:10px;border:2px solid #0d9488;font-weight:700;color:#134e4a}
@@ -652,7 +653,7 @@ function mpTab(dw){
  return{h:["Hour","Manpower",...LB,"Agents logged in"],
   rows:Array.from({length:24},(_,h)=>{const nm=[...H[h]].map(k=>d.names[k]).sort((a,b)=>a.localeCompare(b)).join(", ");
    return[mpHr(h),hcell(H[h].size,mxH),...LB.map(l=>((LH[h]||{})[l]||{size:0}).size),{v:nm,d:esc(nm),c:"",s:"text-align:left;font-size:11px;white-space:normal;min-width:240px"}]}),
-  kpis:[["Selected date",null,ds],["Manpower on this date",I.tot,""],["Peak manpower",I.pn,""],["Peak hour",null,I.ph<0?"–":mpHr(I.ph)],["Hours with manpower",I.c.filter(n=>n).length,""]],
+  kpis:[["Selected date",null,`<input type="date" class="mpki" value="${ds}" min="${d.days[0]}" max="${d.days[d.days.length-1]}" onchange="mpSet(this.value)" onclick="event.stopPropagation()">`],["Manpower on this date",I.tot,""],["Peak manpower",I.pn,""],["Peak hour",null,I.ph<0?"–":mpHr(I.ph)],["Hours with manpower",I.c.filter(n=>n).length,""]],
   chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:Array.from({length:24},(_,h)=>mpP(h)+":00"),datasets:LB.length?LB.map((l,i)=>({label:l,data:Array.from({length:24},(_,h)=>((LH[h]||{})[l]||{size:0}).size),backgroundColor:MPCOL[l]})):[{label:"Manpower",data:I.c,backgroundColor:I.c.map(n=>"hsl("+mpHue(n,mxH)+",70%,52%)")}]},options:{responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false,plugins:{title:{display:true,text:"Hourly manpower – "+ds}},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true,title:{display:true,text:"Agents logged in"}}}}})},
   note:"Hourly manpower on "+ds+" • an agent counts in every hour between first login and last logout (any minute inside the hour) • pick another date from the calendar"}}
 function mpStep(n){const d=mpD();if(!d)return;const i=d.days.indexOf(MP.d)+n;if(i>=0&&i<d.days.length)mpPick(d.days[i])}
