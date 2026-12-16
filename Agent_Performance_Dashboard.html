@@ -416,7 +416,7 @@ async function pxLoad(){
  if(pxBusy)return;pxBusy=true;
  try{await Promise.all([...ws].map(async w=>{const k=w.dataset.k,t=document.querySelector(`.pxt[data-k="${k}"]`);
   try{const j=await (await pxF(PXB+"api/"+KEYS[k]+"?"+[LVL?"":"full=1",LQ[KEYS[k]]?"q="+encodeURIComponent(LQ[KEYS[k]]):""].filter(Boolean).join("&"),8000)).json();
-   if(j.ok){w.shadowRoot.innerHTML="<style>"+(LVL?":host,*{-webkit-user-select:none;user-select:none}":"")+".rep{zoom:var(--z,1)}"+(LVL?"":".rep{min-width:960px}.rep [data-href]{cursor:pointer}")+"</style>"+j.html;w.style.setProperty("--z",lvZe(w));if(t)t.textContent="⏱ "+j.time}
+   if(j.ok){w.shadowRoot.innerHTML="<style>"+(LVL?":host,*{-webkit-user-select:none;user-select:none}":"")+".rep{zoom:var(--z,1);position:relative}.rep pre,.rep tt{white-space:pre}"+(LVL?"":".rep{min-width:960px}.rep [data-href]{cursor:pointer}.rhead,.rbody{position:relative}")+"</style>"+j.html;w.style.setProperty("--z",lvZe(w));if(t)t.textContent="⏱ "+j.time}
    else w.shadowRoot.innerHTML=`<div style="padding:12px;color:#b91c1c;font:14px sans-serif">⚠ ${esc(j.error)}</div>`}
   catch(e){w.shadowRoot.innerHTML=`<div style="padding:12px;color:#b91c1c;font:14px sans-serif">⚠ Cannot connect to the proxy. Is proxy.py running on the office PC?</div>`}}))}finally{pxBusy=false}}
 // per-box size / font zoom, remembered in this browser
@@ -475,7 +475,8 @@ function lvPopClose(){const m=document.getElementById("lvpop");if(m)m.remove()}
 addEventListener("keydown",e=>{if(e.key==="Escape")lvPopClose()});
 document.addEventListener("click",e=>{if(LVL||!PX)return;const w=e.target.closest&&e.target.closest(".lvw.px");if(!w)return;
  const n=e.composedPath().find(x=>x.getAttribute&&(x.hasAttribute("data-href")||x.tagName==="A"));if(!n)return;
- e.preventDefault();lvPopup(+w.dataset.k,n.getAttribute("data-href")||"")});
+ e.preventDefault();const hr=n.getAttribute("data-href")||"",isOpt=/choose report display|campaign/i.test(n.textContent||"")||/^(#|javascript)/i.test(hr);
+ lvPopup(+w.dataset.k,/^(#|javascript)/i.test(hr)?"":hr,isOpt)});
 function lvLock(){LVL=!LVL;try{localStorage.setItem("lvLock",LVL?"1":"0")}catch(e){}lvDraw()}
 function lvReset(k){delete (LUI[lvM()]||{})[k];lvSave();lvDraw()}
 function lvDraw(){
