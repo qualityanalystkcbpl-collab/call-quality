@@ -1012,4 +1012,26 @@ init();
 (function(){var d=document,R=document.documentElement;function r(){var lv0=d.getElementById("live");if(lv0)lv0.classList.toggle("lvside",!!lv0.querySelector(".lvg.side"));var t=d.getElementById("top"),l=d.querySelector("#live .lvh"),th=t?t.offsetHeight:0;R.style.setProperty("--toph",th+"px");R.style.setProperty("--lvtop",(th+(l?l.offsetHeight:0))+"px")}
 addEventListener("resize",r);var lv=d.getElementById("live");if(lv&&window.MutationObserver)new MutationObserver(r).observe(lv,{childList:true,subtree:true});if(window.ResizeObserver){var ro=new ResizeObserver(r);var t=d.getElementById("top");if(t)ro.observe(t)}r();setInterval(r,1500)})();
 </script>
+<script>
+/* "Currently Online" presence - same Supabase tables and session id as index.html, so a user on this page stays in that list */
+(function(){
+ var U="https://iqjmlkpkrtdrwhksmvai.supabase.co",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlxam1sa3BrcnRkcndoa3NtdmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5NzIyMDIsImV4cCI6MjEwMDU0ODIwMn0.sXxh4eXLmDax2be9yYmKTT2oUF7NwgLOmaHTfdFO2pY",H={apikey:K,Authorization:"Bearer "+K};
+ var J=Object.assign({"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},H);
+ var g=function(k){try{return localStorage.getItem(k)||""}catch(e){return ""}};
+ function sid(){var id=sessionStorage.getItem("qa_session_id");if(!id){id="sess_"+Date.now()+"_"+Math.random().toString(36).slice(2,10);sessionStorage.setItem("qa_session_id",id)}return id}
+ var post=function(path,body){return fetch(U+"/rest/v1/"+path,{method:"POST",headers:J,body:JSON.stringify(body),keepalive:true})};
+ function ping(){try{
+  var name=g("qa_emp_name"),id=g("qa_emp_id");
+  if(!g("qa_role")||!(name||id))return;   // logged out, or no employee name to show
+  var now=Date.now();
+  var row={session_id:sid(),agent_id:id||null,agent_name:name||null,updated_at:new Date(now).toISOString()};
+  post("online_sessions?on_conflict=session_id",Object.assign({process:g("qa_emp_process")||null},row)).then(function(r){if(r.status===400)return post("online_sessions?on_conflict=session_id",row)}).catch(function(){});
+  var st=Number(g("qa_emp_session_start")),d=new Date(),p=function(n){return String(n).padStart(2,"0")};
+  if(st)post("daily_online_time?on_conflict=day,agent_key",{day:d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()),agent_key:id||name,agent_name:name||null,total_sec:(Number(g("qa_emp_today_prior"))||0)+Math.max(0,(now-st)/1000)}).catch(function(){});
+ }catch(e){}}
+ ping();setInterval(ping,30000);
+ addEventListener("pagehide",function(){try{fetch(U+"/rest/v1/online_sessions?session_id=eq."+encodeURIComponent(sid()),{method:"DELETE",headers:H,keepalive:true}).catch(function(){})}catch(e){}});
+ addEventListener("pageshow",function(e){if(e.persisted)ping()});
+})();
+</script>
 </body></html>
