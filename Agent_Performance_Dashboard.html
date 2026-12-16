@@ -306,7 +306,7 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 <script>
 const API="https://script.google.com/macros/s/AKfycbyElQPB8yXEqwuMgb33ZBjGYX7YLHSQPJGJCSbQLoJPQp33kwc5YhYf-O_LScq9QdVC/exec", READ_KEY="KALYAN", START="2026-12-01", LOGO="logo2.png";   // logo image (keep logo2.png in the same folder as this html). If missing, the built-in K logo is shown.
 const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Answer 60/90s – LOB","🎯","#059669"],["Answer 60/90s – Group","⏳","#0891b2"],["Answer 60/90s – Date","🗓️","#6366f1"],["Customer (Mobile)","📱","#db2777"],["Call Details","🔎","#f43f5e"],["Month Wise","📆","#8b5cf6"],["Data Coverage","✅","#10b981"],["CATV Daily Summary","📋","#0ea5e9"],["Agent Login – Date","🕘","#0f766e"],["Agent Login – Monthly Avg","📈","#9333ea"],["Manpower – Hourly Count","⏱️","#0d9488"],["Manpower – Day Wise","👥","#f97316"]];
-const CO=[13,14,15],lobOk=(t,l)=>t==13?l=="CATV":t>=16?l!="BB OTHER":l!="";   // CATV Daily Summary: CATV only. Agent Login tabs: CATV and the BB LOBs
+const CO=[13,14,15],lobOk=(t,l)=>t==13?l=="CATV":t>=16?true:l!="";   // CATV Daily Summary: CATV only. Agent Login tabs: CATV and the BB LOBs
 const ORD=[0,13,14,15,16,17,...TABS.map((_,i)=>i).filter(i=>i&&!CO.includes(i)&&i<16)];   // button order on screen (the tab numbers stay as they are)
 const LM=(v,l)=>!l||(l=="BROADBAND"?v=="BB RENEWAL"||v=="BB TECH SUPPORT":v==l),LBL=l=>l=="BROADBAND"?"Broadband LOB (BB RENEWAL + BB TECH SUPPORT)":l;   // LM = LOB match (Broadband LOB = RENEWAL + TECH SUPPORT together)
 const LOBT=[["","🌐 All LOB"],["CATV","📺 CATV LOB"],["BROADBAND","📡 Broadband LOB"],["BB RENEWAL","🔁 BB RENEWAL"],["BB TECH SUPPORT","🛠️ BB TECH SUPPORT"],["BB OTHER","📦 BB OTHER"]];
@@ -631,7 +631,6 @@ function mpMs(x){const ms=[];for(let y=+x.f.slice(0,4),m=+x.f.slice(5,7);y*12+m<
 function mpTab(dw){
  const msg=t=>({h:["Info"],rows:[[t]],kpis:[]});
  if(atErr||!AT.length)return msg(atErr?"Login data not available: "+atErr+" (update Code.gs and deploy a new version)":"No login rows for this period yet - run agent_login_pipeline.py");
- if(FL().l=="BB OTHER")return msg("Manpower Count is available for All LOB, CATV LOB, Broadband LOB, BB RENEWAL and BB TECH SUPPORT.");
  const d=mpD(),x=FL();if(!d)return msg("No login rows between "+x.f+" and "+x.t+".");
  const LB=d.LB,hcell=(n,mx)=>({v:n,d:n,c:"",s:`text-align:center;font-weight:700;background:hsl(${mpHue(n,mx)},75%,${n?80:90}%);color:#1e293b`});
  if(dw){
@@ -651,7 +650,7 @@ function mpTab(dw){
   note:"Hourly manpower on "+ds+" • an agent counts in every hour between first login and last logout (any minute inside the hour) • pick another date from the calendar"}}
 function drawMp(){
  const c=$("mpcal");if(!c)return;
- if(tab<16||tab>17||atErr||!AT.length||FL().l=="BB OTHER"){c.className="h";c.innerHTML="";return}
+ if(tab<16||tab>17||atErr||!AT.length){c.className="h";c.innerHTML="";return}
  const d=mpD();if(!d){c.className="h";c.innerHTML="";return}
  const x=d.x,ms=mpMs(x);if(!ms.includes(MP.m))MP.m=MP.d?MP.d.slice(0,7):ms[ms.length-1];if(!ms.includes(MP.m))MP.m=ms[ms.length-1];
  const [Y,M]=MP.m.split("-").map(Number),first=new Date(Y,M-1,1).getDay(),nd=new Date(Y,M,0).getDate(),now=new Date(),today=now.getFullYear()+"-"+mpP(now.getMonth()+1)+"-"+mpP(now.getDate());
