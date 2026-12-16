@@ -253,6 +253,11 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 #agcal .ac-c .t{font-weight:700;white-space:nowrap}#agcal .ac-c .h{display:block;margin-top:2px;font-weight:800;opacity:.85}
 #agcal .ac-ph{position:relative;z-index:1;text-align:center;padding:12px;margin-bottom:10px;border-radius:12px;background:#fff1f2;border:2px dashed #fb7185;color:#9f1239;font-weight:700}
 @media(max-width:760px){#agcal .ac-c{min-height:74px;font-size:10.5px;padding:4px}#agcal .ac-g{gap:4px}#agcal .ac-hd select{min-width:150px}}
+#agcal .ac-c.nt{border-left:6px solid #4338ca;box-shadow:inset 0 0 0 1px #4338ca22}
+#agcal .ac-c .nt{color:#312e81;font-weight:800}
+#agcal .ac-c.nt::before{content:"🌙";position:absolute;right:6px;top:4px;font-size:15px;animation:acfloat 3.5s ease-in-out infinite}
+#agcal .ac-hr{border:0;border-top:1px dashed #4338ca99;margin:5px 0}
+.ac-chn{background:#e0e7ff;color:#312e81;border:1px solid #4338ca}
 .na #agcal *{animation:none!important}
 </style></head><body>
 <button id="bt" title="Back to top">⬆ Top</button>
@@ -557,16 +562,25 @@ function drawCal(){
  const ms=[];for(let y=+x.f.slice(0,4),m=+x.f.slice(5,7);y*12+m<=(+x.t.slice(0,4))*12+(+x.t.slice(5,7));m++>11&&(m=1,y++)){ms.push(y+"-"+pad(m))}
  CAL.ms=ms;if(!ms.includes(CAL.m))CAL.m=ms[ms.length-1];
  const [Y,M]=CAL.m.split("-").map(Number),first=new Date(Y,M-1,1).getDay(),nd=new Date(Y,M,0).getDate(),lastD=x.t<maxD?x.t:maxD,now=new Date(),today=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
- const rows=CAL.a?mp[CAL.a]:null;let g=0,o=0,r=0,hrs=0,cells="",i=0;
+ const rows=CAL.a?mp[CAL.a]:null;let g=0,o=0,r=0,nn=0,hrs=0,cells="",i=0;
+ const pd=ds=>{const t=new Date(+ds.slice(0,4),+ds.slice(5,7)-1,+ds.slice(8,10)-1);return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())},
+  T=v=>v?v.slice(11,16):"–",isN=a=>a&&a.first&&a.last&&a.last.slice(0,10)>a.d,
+  mid=a=>{const t=new Date(+a.d.slice(0,4),+a.d.slice(5,7)-1,+a.d.slice(8,10)+1);return t},
+  bef=a=>(mid(a)-new Date(a.first.replace(" ","T")))/1000,aft=a=>Math.max(0,(new Date(a.last.replace(" ","T"))-mid(a))/1000);
  for(let k=0;k<first;k++)cells+=`<div class="ac-c e" style="--i:0"></div>`;
- for(let d=1;d<=nd;d++){const ds=CAL.m+"-"+pad(d),a=rows&&rows[ds],td=ds==today?" td":"";i++;
+ for(let d=1;d<=nd;d++){const ds=CAL.m+"-"+pad(d),a=rows&&rows[ds],pv=rows&&rows[pd(ds)],cy=isN(pv)?pv:null,td=ds==today?" td":"";i++;
   if(!CAL.a){cells+=`<div class="ac-c n${td}" style="--i:${i}"><span class="d">${d}</span></div>`;continue}
-  if(a){const ok=a.st=="OK"||a.st=="FIXED",op=a.st=="OPEN",li=a.first?a.first.slice(11,16):"–",lo=a.last?a.last.slice(11,16)+(a.last.slice(0,10)>ds?" (+1)":""):"–";
-   if(ok||op){g++;hrs+=a.s}else o++;
-   cells+=`<div class="ac-c ${ok||op?"g":"o"}${td}" style="--i:${i}" title="${esc(names[CAL.a])} • ${ds}"><span class="d">${d}</span><span class="t">🟢 IN ${li}</span><span class="t">🔴 OUT ${op?"logged in":lo}</span><span class="h">${a.s?"⏱ "+HR(a.s)+" hr":""}${ok||op?"":"⚠ check"}</span></div>`}
-  else if(ds>=x.f&&ds<=lastD){r++;cells+=`<div class="ac-c r${td}" style="--i:${i}" title="${esc(names[CAL.a])} • ${ds}"><span class="d">${d}</span><span class="nl">❌ No login</span></div>`}
+  const ttl=`${esc(names[CAL.a])} • ${ds}`;
+  const carry=cy?`<span class="t nt">🌙 Night shift (from ${pd(ds).slice(8)}th)</span><span class="t">🟢 IN 00:00 → 🔴 OUT ${T(cy.last)}</span><span class="h">⏱ ${HR(aft(cy))} hr</span>`:"";
+  if(a){const ok=a.st=="OK"||a.st=="FIXED",op=a.st=="OPEN",ni=isN(a)&&(ok||op);
+   if(ok||op){g++;hrs+=a.s}else o++;if(ni)nn++;
+   const own=ni?`<span class="t nt">🌙 Night shift</span><span class="t">🟢 IN ${T(a.first)}</span><span class="t">🔴 OUT ${T(a.last)} (+1)</span><span class="h">⏱ ${HR(bef(a))} hr (till 24:00)</span>`
+    :`<span class="t">🟢 IN ${T(a.first)}</span><span class="t">🔴 OUT ${op?"logged in":T(a.last)}</span><span class="h">${a.s?"⏱ "+HR(a.s)+" hr":""}${ok||op?"":"⚠ check"}</span>`;
+   cells+=`<div class="ac-c ${ok||op?"g":"o"}${ni||cy?" nt":""}${td}" style="--i:${i}" title="${ttl}"><span class="d">${d}</span>${cy?carry+'<hr class="ac-hr">':""}${own}</div>`}
+  else if(cy){cells+=`<div class="ac-c g nt${td}" style="--i:${i}" title="${ttl}"><span class="d">${d}</span>${carry}</div>`}
+  else if(ds>=x.f&&ds<=lastD){r++;cells+=`<div class="ac-c r${td}" style="--i:${i}" title="${ttl}"><span class="d">${d}</span><span class="nl">❌ No login</span></div>`}
   else cells+=`<div class="ac-c n${td}" style="--i:${i}" title="no data"><span class="d">${d}</span></div>`}
- const sum=CAL.a?`<div class="ac-s"><span class="ac-chg">🟢 Login days: ${g}</span><span class="ac-chr">🔴 No login days: ${r}</span>${o?`<span class="ac-cho">🟠 Check days: ${o}</span>`:""}<span class="ac-chb">⏱ Total ${HR(hrs)} hr${g?" • Avg "+HR(hrs/g)+" hr/day":""}</span></div>`:`<div class="ac-ph">👆 Upore theke ekjon agent select korun — tar login / logout calendar ekhane dekhabe</div>`;
+ const sum=CAL.a?`<div class="ac-s"><span class="ac-chg">🟢 Login days: ${g}</span><span class="ac-chr">🔴 No login days: ${r}</span>${o?`<span class="ac-cho">🟠 Check days: ${o}</span>`:""}${nn?`<span class="ac-chn">🌙 Night shifts: ${nn}</span>`:""}<span class="ac-chb">⏱ Total ${HR(hrs)} hr${g?" • Avg "+HR(hrs/g)+" hr/day":""}</span></div>`:`<div class="ac-ph">👆 Upore theke ekjon agent select korun — tar login / logout calendar ekhane dekhabe</div>`;
  c.className="card t"+(ANIM?" fade":"");
  c.innerHTML=`<div class="ac-hd"><div class="ac-al l">${ACALP}</div><div class="ac-al r">${ACALP}</div><h3>🌸 Agent Login Calendar</h3><label>👤 Agent<select onchange="calSet('a',this.value)"><option value="">— Select agent —</option>${ks.map(k=>`<option value="${esc(k)}"${k==CAL.a?" selected":""}>${esc(names[k])}</option>`).join("")}</select></label></div><div class="ac-sc"></div>
  <div class="ac-bd"><div class="ac-bg">${ACALP.replace('stroke="#fff"','stroke="#be123c"').replace(/fill="#fff"/g,'fill="#be123c"')}</div>
