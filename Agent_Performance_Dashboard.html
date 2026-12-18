@@ -790,8 +790,8 @@ function drawMp(){
 
 // ---- Data Coverage tab: when each report is updated (daily tasks on the office PC) ----
 const DCS=[["10:00","CallReport","call_report_pipeline.py","Summary, Short, Customer, Detail, DayLog","Overview • Agent Report • Dispo Summary • Agent x Dispo • Date Wise • Short Calls • Customer (Mobile) • Call Details • Month Wise • Data Coverage","#2563eb"],
- ["10:15","AnswerSLA","answer_sla_pipeline.py","AnswerSLA (answered within 60 / 90 sec per in-group)","Answer 60/90s – LOB • Group • Date, plus the “Answered (SLA)” part of Overview and Month Wise","#059669"],
- ["10:20","InboundStats","inbound_stats_pipeline.py","InbSummary, InbBuckets, InbHangup, InbStatus, InbAgent, InbInterval (everything on the Inbound Report page)","Inbound – Summary • Date Wise • Time Buckets • 15 Min Interval • Hangup Reason • Dispo • Agent • Queue Position","#2563eb"],
+ ["10:15","InboundStats","inbound_stats_pipeline.py","InbSummary, InbBuckets, InbHangup, InbStatus, InbAgent, InbInterval (everything on the Inbound Report page; also fills AnswerSLA)","Answer 60/90s • Inbound – Summary • Date Wise • Time Buckets • 15 Min Interval • Hangup Reason • Dispo • Agent • Queue Position","#2563eb"],
+ ["10:20","AnswerSLA","answer_sla_pipeline.py","AnswerSLA (answered within 60 / 90 sec per in-group)","Answer 60/90s – LOB • Group • Date, plus the “Answered (SLA)” part of Overview and Month Wise","#059669"],
  ["10:30","DailyDashboard","daily_dashboard_pipeline.py","“Daily Summary” tab – columns C, H, J, K, O, Q of that date’s row","CATV Daily Summary (CATV only)","#f59e0b"],
  ["10:45","AgentLogin","agent_login_pipeline.py","Attendance (first login, last logout, login hours of every agent)","Agent Login – Date (with agent calendar) • Agent Login – Monthly Avg • Manpower – Hourly Count • Manpower – Day Wise","#db2777"]];
 function drawDc(){
