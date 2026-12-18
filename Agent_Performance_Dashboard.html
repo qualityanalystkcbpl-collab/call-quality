@@ -861,7 +861,7 @@ function inbTab(t){
    chart:bars(top.map(z=>m[z].n),[{label:"Inbound calls",data:top.map(z=>m[z].c),backgroundColor:col}],1),note:"Agent Stats of the Inbound Report (inbound calls answered per agent). System users VDAD / VDCL are left out. Name is shortened by the report when long."}}
 }
 // ---- Agent Pause tabs (28-31): Agent Performance Detail = call stats + pause codes (Google Sheet tabs PausePerf / PauseCodes, loaded by agent_pause_pipeline.py) ----
-const PSEL=new Set((()=>{try{return JSON.parse(localStorage.getItem("pauseSel")||"[]")}catch(e){return[]}})()),pSave=()=>{try{localStorage.setItem("pauseSel",JSON.stringify([...PSEL]))}catch(e){}},pk=n=>String(n).trim().replace(/\s+/g," ").toLowerCase(),HC=s=>({v:+(s/3600).toFixed(2),d:HR(s)}),
+const pCell=s=>({v:+(s/3600).toFixed(3),d:s?HMS(Math.round(s)).d:"–"}),PSEL=new Set((()=>{try{return JSON.parse(localStorage.getItem("pauseSel")||"[]")}catch(e){return[]}})()),pSave=()=>{try{localStorage.setItem("pauseSel",JSON.stringify([...PSEL]))}catch(e){}},pk=n=>String(n).trim().replace(/\s+/g," ").toLowerCase(),HC=s=>({v:+(s/3600).toFixed(2),d:HR(s)}),
  pHeat=p=>p>0?`background:rgba(239,68,68,${Math.min(.75,.06+p/40*.7).toFixed(2)})`:"",
  pNoCode="(NO CODE)";
 function pNameList(){const x=FL(),m=new Map;X.pauseperf.forEach(r=>{const d=String(r[0]).slice(0,10);if(d>=x.f&&d<=x.t&&LM(r[2],x.l))m.set(pk(r[4]),r[4])});return[...m].sort((a,b)=>a[1].localeCompare(b[1]))}
@@ -895,14 +895,17 @@ function pauseTab(t){
   const row=(a,k)=>[a.name,a.lob,a.nd,HC(a.login),HC(a.nonpause),HC(a.pause),P(a.pause,a.login,1),HC(a.nd?a.pause/a.nd:0),a.calls,HC(a.talk),T(a.calls?a.talk/a.calls:0),HC(a.wait),PC(a.handle,a.handle+a.wait),PC(a.handle,a.login),k?top(k):"–"];
   return{h:["Agent","LOB","Days","Login hrs","Non-pause hrs","Pause hrs","Pause %","Pause / day","Calls","Talk hrs","Avg talk","Wait hrs","Occupancy %","Utilization %","Top pause code"],
    rows:ks.map(k=>row(G[k],k)),tot:row({name:"TOTAL",lob:"",nd:new Set(R.map(r=>String(r[0]).slice(0,10))).size,...Z}),
+   avg:[(n=>row({name:"AVERAGE / agent",lob:"",nd:+(ks.reduce((z,k)=>z+G[k].nd,0)/n).toFixed(1),login:Z.login/n,nonpause:Z.nonpause/n,pause:Z.pause/n,calls:Math.round(Z.calls/n),talk:Z.talk/n,wait:Z.wait/n,handle:Z.handle/n}))(ks.length)],
    kpis:[["Agents",ks.length,""],["Login hrs",null,HR(Z.login)],["Pause hrs",null,HR(Z.pause)],["Pause % of login",null,ps(Z.pause,Z.login)],["Calls",Z.calls,""],["Occupancy %",null,ps(Z.handle,Z.handle+Z.wait)],["Top pause code",null,codes[0]?codes[0]+" ("+HR(cc[codes[0]])+")":"–"]],
    chart:bars(ks.slice(0,15).map(k=>G[k].name),[{label:"Pause % of login",data:ks.slice(0,15).map(k=>G[k].login?+(100*G[k].pause/G[k].login).toFixed(1):0),backgroundColor:col}],1),
    note:"Agent Performance Detail: one row per agent for the selected dates (highest pause % first). Same person with two IDs / groups is added together. Agent (multi) filter appears above."}}
  if(t==29){
   const mx=Math.max(1,...ks.flatMap(k=>codes.map(c=>(cm[k]||{})[c]||0)));
-  return{h:["Agent","LOB",...codes,"Total pause"],
-   rows:ks.sort((a,b)=>G[b].pause-G[a].pause).map(k=>[G[k].name,G[k].lob,...codes.map(c=>{const s=(cm[k]||{})[c]||0;return s?{v:+(s/3600).toFixed(3),d:HMS(s).d,s:`background:rgba(245,158,11,${(.12+.6*s/mx).toFixed(2)})`}:{v:0,d:"–",s:"color:#94a3b8"}}),{v:+(G[k].pause/3600).toFixed(3),d:"<b>"+(G[k].pause?HMS(G[k].pause).d:"–")+"</b>"}]),
-   tot:["TOTAL","",...codes.map(c=>({v:+(cc[c]/3600).toFixed(3),d:HMS(cc[c]).d})),{v:+(Z.pause/3600).toFixed(3),d:HMS(Z.pause).d}],
+  const nA=ks.length,aD=ks.reduce((z,k)=>z+G[k].nd,0)||1;
+  return{h:["Agent","LOB",...codes,"Total pause","Avg pause / day"],
+   rows:ks.sort((a,b)=>G[b].pause-G[a].pause).map(k=>[G[k].name,G[k].lob,...codes.map(c=>{const s=(cm[k]||{})[c]||0;return s?{v:+(s/3600).toFixed(3),d:HMS(s).d,s:`background:rgba(245,158,11,${(.12+.6*s/mx).toFixed(2)})`}:{v:0,d:"–",s:"color:#94a3b8"}}),{v:+(G[k].pause/3600).toFixed(3),d:"<b>"+(G[k].pause?HMS(G[k].pause).d:"–")+"</b>"},pCell(G[k].pause/(G[k].nd||1))]),
+   tot:["TOTAL","",...codes.map(c=>({v:+(cc[c]/3600).toFixed(3),d:HMS(cc[c]).d})),{v:+(Z.pause/3600).toFixed(3),d:HMS(Z.pause).d},pCell(Z.pause/aD)],
+   avg:[["AVERAGE / agent","",...codes.map(c=>pCell(cc[c]/nA)),pCell(Z.pause/nA),pCell(Z.pause/aD)],["AVERAGE / agent / day","",...codes.map(c=>pCell(cc[c]/aD)),pCell(Z.pause/aD),""]],
    kpis:codes.slice(0,6).map(c=>[c,null,HR(cc[c])+" hrs ("+ps(cc[c],Z.pause)+")"]),
    chart:bars(codes,[{label:"Pause hours",data:codes.map(c=>+(cc[c]/3600).toFixed(1)),backgroundColor:col}]),
    note:"Pause time by pause code (h:mm:ss, – = none). "+pNoCode+" = paused without choosing a code. Darker = more time."}}
@@ -913,12 +916,14 @@ function pauseTab(t){
   ds.forEach(d=>D[d].cnt=cnt(d));
   return{h:["Date","Day","Agents","Login hrs","Pause hrs","Pause %","Pause / agent","Calls","Occupancy %"],
    rows:ds.map(d=>row(D[d],d,new Date(d+"T00:00:00").toLocaleDateString("en-GB",{weekday:"long"}))),tot:row({...Z,cnt:ks.length},"TOTAL",""),
+   avg:[row({login:Z.login/ds.length,pause:Z.pause/ds.length,calls:Math.round(Z.calls/ds.length),handle:Z.handle/ds.length,wait:Z.wait/ds.length,cnt:+(ds.reduce((z,d)=>z+D[d].cnt,0)/ds.length).toFixed(1)},"AVERAGE / day","")],
    kpis:[["Days",ds.length,""],["Agents",ks.length,""],["Pause hrs",null,HR(Z.pause)],["Pause % of login",null,ps(Z.pause,Z.login)],["Avg pause / agent / day",null,HR(Z.pause/Math.max(1,ds.reduce((s,d)=>s+D[d].cnt,0)))]],
    chart:()=>{chart=new Chart($("ch"),{type:"line",data:{labels:ds.map(d=>d.slice(5)),datasets:[{label:"Pause % of login",data:ds.map(d=>D[d].login?+(100*D[d].pause/D[d].login).toFixed(1):0),borderColor:"#ef4444",backgroundColor:"#ef444433",tension:.3},{label:"Occupancy %",data:ds.map(d=>D[d].handle+D[d].wait?+(100*D[d].handle/(D[d].handle+D[d].wait)).toFixed(1):0),borderColor:"#059669",backgroundColor:"#05966933",tension:.3}]},options:{...opt,scales:{y:{min:0,title:{display:true,text:"%"}}}}})},
    note:"Day wise totals for the selected agents / LOB"}}
  const AD=pgAgg(R,r=>pk(r[4])+"|"+String(r[0]).slice(0,10));
  return{h:["Agent","LOB",...ds.map(d=>d.slice(5)),"Avg pause %"],
   rows:ks.sort((a,b)=>(G[b].login?G[b].pause/G[b].login:0)-(G[a].login?G[a].pause/G[a].login:0)).map(k=>[G[k].name,G[k].lob,...ds.map(d=>{const a=AD[k+"|"+d];if(!a)return"";const p=a.login?100*a.pause/a.login:0;return{v:+p.toFixed(1),d:p.toFixed(1)+"%",s:pHeat(p)}}),(p=>({v:+p.toFixed(1),d:p.toFixed(1)+"%",s:pHeat(p)}))(G[k].login?100*G[k].pause/G[k].login:0)]),
+  tot:["AVERAGE (all agents)","",...ds.map(d=>{const a=D[d],p=a.login?100*a.pause/a.login:0;return{v:+p.toFixed(1),d:p.toFixed(1)+"%",s:pHeat(p)}}),(p=>({v:+p.toFixed(1),d:p.toFixed(1)+"%",s:pHeat(p)}))(Z.login?100*Z.pause/Z.login:0)],
   kpis:[["Agents",ks.length,""],["Days",ds.length,""],["Pause % of login",null,ps(Z.pause,Z.login)]],
   note:"Pause % of login time per agent per day (red = more pause). Blank = agent not logged in that day."}}
 function build(t){
@@ -995,7 +1000,7 @@ function cnt(el,to,suf){if(!ANIM){el.textContent=NF.format(to)+suf;return}const 
 // table with in-table search (searches every row of the current tab, not only the rows on screen)
 function drawT(){const B=cur,qq=$("ts").value.trim().toLowerCase(),all=qq?B.rows.filter(r=>r.map(raw).join(" ").toLowerCase().includes(qq)):B.rows,rs=B.lim?all.slice(0,B.lim):all,
  td=c=>c&&typeof c==="object"?`<td style="${c.s||""}" class="${c.c||""}">${c.d}</td>`:`<td>${esc(c)}</td>`;
- $("tb").innerHTML="<table><tr>"+B.h.map(h=>`<th${BL(h)?' class="bl"':""}>${esc(h)}</th>`).join("")+"</tr>"+(rs.length?rs.map(r=>"<tr>"+r.map(td).join("")+"</tr>").join(""):`<tr><td class=l colspan=${B.h.length}>No rows match "${esc(qq)}"</td></tr>`)+(B.tot&&!qq?'<tr class=tot>'+B.tot.map(td).join("")+"</tr>":"")+"</table>";
+ $("tb").innerHTML="<table><tr>"+B.h.map(h=>`<th${BL(h)?' class="bl"':""}>${esc(h)}</th>`).join("")+"</tr>"+(rs.length?rs.map(r=>"<tr>"+r.map(td).join("")+"</tr>").join(""):`<tr><td class=l colspan=${B.h.length}>No rows match "${esc(qq)}"</td></tr>`)+(B.tot&&!qq?'<tr class=tot>'+B.tot.map(td).join("")+"</tr>"+(B.avg||[]).map(r=>'<tr class=tot>'+r.map(td).join("")+"</tr>").join(""):"")+"</table>";
  $("tn").textContent=qq?all.length+" of "+B.rows.length+" rows match":""}
 function dts(){clearTimeout(window._ts);window._ts=setTimeout(()=>{$("tc").classList.remove("fade");drawT()},200)}
 function clr(){$("ts").value="";dts()}
@@ -1023,7 +1028,7 @@ function render(a){
   cc.className=B.chart?"card t"+(ANIM?" fade":""):"h";tc.className="card t"+(ANIM?" fade":"");
   if(B.chart)B.chart();drawCal();drawMp();drawDc()};
  ANIM?requestAnimationFrame(()=>requestAnimationFrame(paint)):paint()}
-function sheet(B){const a=[B.h,...B.rows.map(r=>r.map(raw))];if(B.tot)a.push(B.tot.map(raw));const w=XLSX.utils.aoa_to_sheet(a);
+function sheet(B){const a=[B.h,...B.rows.map(r=>r.map(raw))];if(B.tot){a.push(B.tot.map(raw));(B.avg||[]).forEach(r=>a.push(r.map(raw)))}const w=XLSX.utils.aoa_to_sheet(a);
  w["!cols"]=B.h.map((_,i)=>({wch:Math.min(42,Math.max(String(B.h[i]).length,...a.slice(1,80).map(r=>String(r[i]==null?"":r[i]).length))+2)}));w["!freeze"]={ySplit:1};return w}
 async function xls(all){const x=FL(),wb=XLSX.utils.book_new(),save=tab;
  try{if(all){await ensure(monthsBetween(x.f,x.t),["summary","sla","short","customer","detail","daily","dailybb","att","pauseperf","pausecodes"]);await ensure(allMonths(),["summary","sla"])}}catch(e){alert("Load error: "+e.message);return}
