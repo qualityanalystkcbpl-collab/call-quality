@@ -306,6 +306,7 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 .mpdt button:hover:not(:disabled){transform:translateY(-2px)}.mpdt button:disabled{opacity:.35;cursor:default}
 .mpdt .mpdi{margin-left:auto;background:#ccfbf1;border-radius:99px;padding:7px 16px;color:#134e4a}
 #mpcal .mp-sub{font-weight:700;background:#ffffff33;border-radius:99px;padding:5px 14px;position:relative;z-index:2}
+.pms{position:relative}.pms>button{min-width:170px;text-align:left}.pmsp{display:none;position:absolute;z-index:60;top:100%;left:0;width:290px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px #0003;padding:8px}.pmsp.open{display:block}.pmsl{max-height:260px;overflow:auto;margin-top:6px}.pmsl label{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:13px;padding:2px 0;color:#1e293b}.pmsr{display:flex;gap:6px;margin-top:6px}
 </style><style>.lgo{margin-left:8px;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 2px 10px #ec489955}.lgo:hover{filter:brightness(1.12)}</style>
 <style>.lrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.lrow .lobt{flex:0 1 auto}
 .qwm{display:none;flex:1 1 260px;min-width:260px;height:27px;margin:2px 0 10px;overflow:hidden;border-radius:999px;background:#ffffff14;border:1px solid #2dd4bf55;align-items:center;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
@@ -360,6 +361,7 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
  <label>Direction<select id="dir" onchange="render()"><option value="">Inbound + Outbound</option><option>INBOUND</option><option>OUTBOUND</option></select></label>
  <label>Short call ≤<select id="thr" onchange="render()"><option value="5">5 sec</option><option value="10" selected>10 sec</option><option value="15">15 sec</option><option value="20">20 sec</option><option value="30">30 sec</option></select></label>
  <label>Agent<input id="q" placeholder="agent name / mobile" oninput="dq()"></label>
+ <label id="pmsw" style="display:none">Agent names (multi)<div class="pms"><button type="button" id="pmsb">All agents</button><div class="pmsp" id="pmsp"><input id="pmss" placeholder="🔍 search name..." style="width:100%"><div class="pmsr"><button type="button" id="pmsAll">Select all shown</button><button type="button" id="pmsNone">Clear</button></div><div class="pmsl" id="pmsl"></div><div style="font-size:11px;color:#64748b;margin-top:4px">Selection is saved in this browser.</div></div></div></label>
  <label>Call list type<select id="dty" onchange="render()"><option value="">All</option><option value="UNATTENDED">Inbound unattended</option><option value="OPEN_CALL">Excluded (call open)</option></select></label>
  <button class="go" onclick="go(1,true)">🔄 Apply</button><button class="xl" onclick="xls(false)">⬇ Excel (this tab)</button><button class="xl" onclick="xls(true)">⬇ Excel (all reports)</button>
 </div>
@@ -378,9 +380,9 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 </footer>
 <script>
 const API="https://script.google.com/macros/s/AKfycbyElQPB8yXEqwuMgb33ZBjGYX7YLHSQPJGJCSbQLoJPQp33kwc5YhYf-O_LScq9QdVC/exec", READ_KEY="KALYAN", START="2026-12-01", LOGO="logo2.png";   // logo image (keep logo2.png in the same folder as this html). If missing, the built-in K logo is shown.
-const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Answer 60/90s – LOB","🎯","#059669"],["Answer 60/90s – Group","⏳","#0891b2"],["Answer 60/90s – Date","🗓️","#6366f1"],["Customer (Mobile)","📱","#db2777"],["Call Details","🔎","#f43f5e"],["Month Wise","📆","#8b5cf6"],["Data Coverage","✅","#10b981"],["CATV Daily Summary","📋","#0ea5e9"],["Agent Login – Date","🕘","#0f766e"],["Agent Login – Monthly Avg","📈","#9333ea"],["Manpower – Hourly Count","⏱️","#0d9488"],["Manpower – Day Wise","👥","#f97316"],["Inbound – Summary","📞","#2563eb"],["Inbound – Date Wise","🗓️","#0891b2"],["Inbound – Time Buckets","⏳","#7c3aed"],["Inbound – 15 Min Interval","🕒","#0d9488"],["Inbound – Hangup Reason","📴","#ef4444"],["Inbound – Dispo","🏷️","#f59e0b"],["Inbound – Agent","👤","#ec4899"],["Inbound – Queue Position","🚦","#64748b"],["BB Tech Support Daily Summary","📋","#0ea5e9"],["BB Renewal Daily Summary","📋","#f59e0b"]];
+const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Answer 60/90s – LOB","🎯","#059669"],["Answer 60/90s – Group","⏳","#0891b2"],["Answer 60/90s – Date","🗓️","#6366f1"],["Customer (Mobile)","📱","#db2777"],["Call Details","🔎","#f43f5e"],["Month Wise","📆","#8b5cf6"],["Data Coverage","✅","#10b981"],["CATV Daily Summary","📋","#0ea5e9"],["Agent Login – Date","🕘","#0f766e"],["Agent Login – Monthly Avg","📈","#9333ea"],["Manpower – Hourly Count","⏱️","#0d9488"],["Manpower – Day Wise","👥","#f97316"],["Inbound – Summary","📞","#2563eb"],["Inbound – Date Wise","🗓️","#0891b2"],["Inbound – Time Buckets","⏳","#7c3aed"],["Inbound – 15 Min Interval","🕒","#0d9488"],["Inbound – Hangup Reason","📴","#ef4444"],["Inbound – Dispo","🏷️","#f59e0b"],["Inbound – Agent","👤","#ec4899"],["Inbound – Queue Position","🚦","#64748b"],["BB Tech Support Daily Summary","📋","#0ea5e9"],["BB Renewal Daily Summary","📋","#f59e0b"],["Pause – Agent Summary","⏸️","#d97706"],["Pause – Code Wise","🧾","#ea580c"],["Pause – Date Wise","📅","#dc2626"],["Pause – Agent x Day","🔥","#be123c"]];
 const CO=[13,14,15,26,27],lobOk=(t,l)=>t==13?l=="CATV":t==26?l=="BB TECH SUPPORT":t==27?l=="BB RENEWAL":t>=16?true:l!="";   // CATV Daily Summary: CATV only. Agent Login tabs: CATV and the BB LOBs
-const ORD=[0,13,26,27,14,15,16,17,18,...TABS.map((_,i)=>i).filter(i=>i&&!CO.includes(i)&&i<16)];   // button order on screen (the tab numbers stay as they are)
+const ORD=[0,13,26,27,14,15,16,17,18,28,...TABS.map((_,i)=>i).filter(i=>i&&!CO.includes(i)&&i<16)];   // button order on screen (the tab numbers stay as they are)
 const LM=(v,l)=>!l||(l=="BROADBAND"?v=="BB RENEWAL"||v=="BB TECH SUPPORT":v==l),LBL=l=>l=="BROADBAND"?"Broadband LOB (BB RENEWAL + BB TECH SUPPORT)":l;   // LM = LOB match (Broadband LOB = RENEWAL + TECH SUPPORT together)
 const LOBT=[["","🌐 All LOB"],["CATV","📺 CATV LOB"],["BROADBAND","📡 Broadband LOB"],["BB RENEWAL","🔁 BB RENEWAL"],["BB TECH SUPPORT","🛠️ BB TECH SUPPORT"],["BB OTHER","📦 BB OTHER"]];
 // ---- Live view: the two real-time reports, cropped to the counts + agent table ----
@@ -531,7 +533,7 @@ const todayL=()=>new Date().toLocaleDateString("sv-SE"),
 function allMonths(){let[y,m]=START.slice(0,7).split("-").map(Number);const end=todayL().slice(0,7),o=[];for(;;){const k=y+"-"+String(m).padStart(2,"0");o.push(k);if(k>=end)break;if(++m>12){m=1;y++}}return o}
 const monthsBetween=(f,t)=>f&&t?allMonths().filter(m=>m>=f.slice(0,7)&&m<=t.slice(0,7)):[];
 // ---- month-wise loading: only the months you look at are fetched from the Google Sheet (then kept in memory) ----
-const LA={summary:[8,18],short:[7,8],sla:[3,7],customer:[6,9],detail:[10,13],daily:[1,7],att:[7,10],inbsum:[3,17],inbbk:[5,6],inbhang:[4,5],inbstat:[5,7],inbagent:[5,7],inbint:[4,11],dailybb:[2,8]},LD={summary:new Set,short:new Set,sla:new Set,customer:new Set,detail:new Set,daily:new Set,att:new Set,inbsum:new Set,inbbk:new Set,inbhang:new Set,inbstat:new Set,inbagent:new Set,inbint:new Set,dailybb:new Set},X={inbsum:[],inbbk:[],inbhang:[],inbstat:[],inbagent:[],inbint:[],dailybb:[]},XE={};
+const LA={summary:[8,18],short:[7,8],sla:[3,7],customer:[6,9],detail:[10,13],daily:[1,7],att:[7,10],inbsum:[3,17],inbbk:[5,6],inbhang:[4,5],inbstat:[5,7],inbagent:[5,7],inbint:[4,11],dailybb:[2,8],pauseperf:[6,17],pausecodes:[7,8]},LD={summary:new Set,short:new Set,sla:new Set,customer:new Set,detail:new Set,daily:new Set,att:new Set,inbsum:new Set,inbbk:new Set,inbhang:new Set,inbstat:new Set,inbagent:new Set,inbint:new Set,dailybb:new Set,pauseperf:new Set,pausecodes:new Set},X={inbsum:[],inbbk:[],inbhang:[],inbstat:[],inbagent:[],inbint:[],dailybb:[],pauseperf:[],pausecodes:[]},XE={};
 const getArr=a=>({summary:S,short:SH,sla:SL,customer:CU,detail:DE,daily:DLY,att:AT})[a]||X[a];
 function setArr(a,v){if(a=="summary")S=v;else if(a=="short")SH=v;else if(a=="sla")SL=v;else if(a=="daily")DLY=v;else if(a=="att")AT=v;else if(a=="customer")CU=v;else if(a=="detail")DE=v;else X[a]=v}
 async function loadA(a,m){
@@ -544,7 +546,7 @@ async function ensure(months,sets,force){
  if(!jobs.length)return;
  const ld=$("ld");ld.querySelector("p").textContent="Loading "+(months.length>2?months.length+" months":months.map(mLab).join(", "));ld.classList.remove("off");
  try{for(let i=0;i<jobs.length;i+=4)await Promise.all(jobs.slice(i,i+4).map(([a,m])=>loadA(a,m)))}finally{ld.classList.add("off")}}
-const IN_NEED={18:["inbsum"],19:["inbsum"],20:["inbbk"],21:["inbint"],22:["inbhang"],23:["inbstat"],24:["inbagent"],25:["inbbk"]},need=t=>t>=26?["dailybb"]:t>=18?IN_NEED[t]:t==14||t==15||t==16||t==17?["att"]:t==13?["daily"]:["summary","sla"].concat(t==5?["short"]:t==9?["customer"]:t==10?["detail"]:[]);
+const IN_NEED={18:["inbsum"],19:["inbsum"],20:["inbbk"],21:["inbint"],22:["inbhang"],23:["inbstat"],24:["inbagent"],25:["inbbk"]},need=t=>t>=28?["pauseperf","pausecodes"]:t>=26?["dailybb"]:t>=18?IN_NEED[t]:t==14||t==15||t==16||t==17?["att"]:t==13?["daily"]:["summary","sla"].concat(t==5?["short"]:t==9?["customer"]:t==10?["detail"]:[]);
 async function go(a,force){
  try{const x=FL();await ensure(tab==11?allMonths():monthsBetween(x.f,x.t),need(tab),force)}catch(e){$("st").textContent="⚠ "+e.message;return}
  render(a)}
@@ -553,7 +555,7 @@ function goT(i){setLive(false);tab=i;$("ts").value="";shutM();markT();
   if(t&&t<y&&t.slice(0,7)==y.slice(0,7))$("t").value=y}
  go(1)}
 // menu bar: the tabs listed in a group go inside one dropdown button (numbers = position in TABS)
-const GRP=[{n:"Dispo",ic:"🏷️",c:"#f59e0b",t:[2,3]},{n:"60/90 Second",ic:"🎯",c:"#059669",t:[6,7,8]},{n:"Agent Login",ic:"🕘",c:"#0f766e",t:[14,15]},{n:"Manpower Count",ic:"👥",c:"#0d9488",t:[16,17]},{n:"Inbound Report",ic:"📞",c:"#2563eb",t:[18,19,20,21,22,23,24,25]}];
+const GRP=[{n:"Dispo",ic:"🏷️",c:"#f59e0b",t:[2,3]},{n:"60/90 Second",ic:"🎯",c:"#059669",t:[6,7,8]},{n:"Agent Login",ic:"🕘",c:"#0f766e",t:[14,15]},{n:"Manpower Count",ic:"👥",c:"#0d9488",t:[16,17]},{n:"Inbound Report",ic:"📞",c:"#2563eb",t:[18,19,20,21,22,23,24,25]},{n:"Agent Pause",ic:"⏸️",c:"#d97706",t:[28,29,30,31]}];
 function drawTabs(){
  const btn=i=>{const t=TABS[i];return `<button data-i="${i}" style="--c:${t[2]}" onclick="goT(${i})">${t[1]} ${t[0]}</button>`};
  $("tabs").innerHTML=ORD.map(i=>{const k=GRP.findIndex(g=>g.t.includes(i));if(k<0)return btn(i);const g=GRP[k];
@@ -569,10 +571,11 @@ addEventListener("click",e=>{if(!e.target.closest(".dd"))shutM()});
 addEventListener("keydown",e=>{if(e.key=="Escape")shutM()});
 // highlight the current tab; a group button also shows which of its reports is open
 function markT(){
+ $("pmsw").style.display=tab>=28?"":"none";
  document.querySelectorAll("#tabs button[data-i]").forEach(b=>{const i=+b.dataset.i;b.className=i==tab?"on":"";b.style.display=(i==13||i>=16)&&!lobOk(i,$("lob").value)?"none":""});
  document.querySelectorAll("#tabs button[data-g]").forEach(b=>{const g=GRP[b.dataset.g];b.parentElement.style.display=g.t[0]>=16&&!lobOk(16,$("lob").value)?"none":""});
  document.querySelectorAll("#tabs button[data-g]").forEach(b=>{const g=GRP[b.dataset.g],on=g.t.includes(tab);b.className=on?"on":"";b.style.setProperty("--c",on?TABS[tab][2]:g.c);
-  b.textContent=`${g.ic} ${g.n}`+(on?` : ${TABS[tab][0].replace(/^(Answer 60\/90s|Agent Login|Manpower|Inbound) – /,"")}`:"")})}
+  b.textContent=`${g.ic} ${g.n}`+(on?` : ${TABS[tab][0].replace(/^(Answer 60\/90s|Agent Login|Manpower|Inbound|Pause) – /,"")}`:"")})}
 function fillM(){$("mo").innerHTML='<option value="">All months (slower)</option>'+allMonths().reverse().map(k=>`<option value="${k}">${new Date(+k.slice(0,4),+k.slice(5,7)-1,1).toLocaleString("en-GB",{month:"long",year:"numeric"})}</option>`).join("")}
 async function setM(){const v=$("mo").value;
  if(v){$("f").value=v+"-01";$("t").value=mEnd(v);return go(1)}
@@ -857,7 +860,66 @@ function inbTab(t){
    tot:["TOTAL","","",C,HMS(S1),T(C?S1/C:0),"",""],kpis:[["Agents",ks.length,""],["Inbound calls",C,""],["Total talk time",null,HMS(S1).d],["Avg per call",null,mmss(C?S1/C:0)]],
    chart:bars(top.map(z=>m[z].n),[{label:"Inbound calls",data:top.map(z=>m[z].c),backgroundColor:col}],1),note:"Agent Stats of the Inbound Report (inbound calls answered per agent). System users VDAD / VDCL are left out. Name is shortened by the report when long."}}
 }
+// ---- Agent Pause tabs (28-31): Agent Performance Detail = call stats + pause codes (Google Sheet tabs PausePerf / PauseCodes, loaded by agent_pause_pipeline.py) ----
+const PSEL=new Set((()=>{try{return JSON.parse(localStorage.getItem("pauseSel")||"[]")}catch(e){return[]}})()),pSave=()=>{try{localStorage.setItem("pauseSel",JSON.stringify([...PSEL]))}catch(e){}},pk=n=>String(n).trim().replace(/\s+/g," ").toLowerCase(),HC=s=>({v:+(s/3600).toFixed(2),d:HR(s)}),
+ pHeat=p=>p>0?`background:rgba(239,68,68,${Math.min(.75,.06+p/40*.7).toFixed(2)})`:"",
+ pNoCode="(NO CODE)";
+function pNameList(){const x=FL(),m=new Map;X.pauseperf.forEach(r=>{const d=String(r[0]).slice(0,10);if(d>=x.f&&d<=x.t&&LM(r[2],x.l))m.set(pk(r[4]),r[4])});return[...m].sort((a,b)=>a[1].localeCompare(b[1]))}
+function pmsDraw(){const q=$("pmss").value.toLowerCase(),L=pNameList();
+ $("pmsl").innerHTML=L.filter(([k,n])=>n.toLowerCase().includes(q)).map(([k,n])=>`<label><input type="checkbox" data-k="${esc(k)}"${PSEL.has(k)?" checked":""}> ${esc(n)}</label>`).join("")||'<span style="color:#64748b">no names</span>';
+ const nm=L.filter(([k])=>PSEL.has(k)).map(([k,n])=>n.split(" ")[0]);
+ $("pmsb").textContent=PSEL.size?(nm.slice(0,2).join(", ")+(PSEL.size>2?" +"+(PSEL.size-2):"")||PSEL.size+" selected")+" ✔":"All agents";$("pmsb").title=PSEL.size?PSEL.size+" agent(s) selected - saved in this browser":""}
+$("pmsb").onclick=e=>{e.stopPropagation();$("pmsp").classList.toggle("open")};$("pmsp").onclick=e=>e.stopPropagation();addEventListener("click",()=>$("pmsp").classList.remove("open"));
+$("pmss").oninput=pmsDraw;$("pmsl").onchange=e=>{const k=e.target.dataset.k;e.target.checked?PSEL.add(k):PSEL.delete(k);pSave();pmsDraw();render()};
+$("pmsAll").onclick=()=>{const q=$("pmss").value.toLowerCase();pNameList().filter(([k,n])=>n.toLowerCase().includes(q)).forEach(([k])=>PSEL.add(k));pSave();pmsDraw();render()};
+$("pmsNone").onclick=()=>{PSEL.clear();pSave();pmsDraw();render()};
+function pRows(){const x=FL(),f=r=>{const d=String(r[0]).slice(0,10);return d>=x.f&&d<=x.t&&LM(r[2],x.l)&&(!x.q||String(r[4]).toLowerCase().includes(x.q))&&(!PSEL.size||PSEL.has(pk(r[4])))};return[X.pauseperf.filter(f),X.pausecodes.filter(f)]}
+function pgAgg(R,kf){const m={};R.forEach(r=>{const k=kf(r),a=m[k]=m[k]||{name:r[4],lob:r[2],srv:r[1],days:new Set,calls:0,wait:0,talk:0,dispo:0,dead:0,login:0,nonpause:0,pause:0};
+ a.days.add(String(r[0]).slice(0,10));a.calls+=r[6];a.wait+=r[9];a.talk+=r[10];a.dispo+=r[11];a.dead+=r[12];a.login+=r[14];a.nonpause+=r[15];a.pause+=r[16]});
+ Object.values(m).forEach(a=>{a.nd=a.days.size;a.handle=a.talk+a.dispo+a.dead});return m}
+function pauseTab(t){
+ const er=XE.pauseperf||XE.pausecodes,info=m=>({h:["Info"],rows:[[m]],kpis:[]});
+ if(er||!X.pauseperf.length)return info(er?"Agent pause data not available: "+er+" (update Code.gs, deploy a NEW version, then run agent_pause_pipeline.py)":"No agent pause rows yet - update Code.gs, then run: python agent_pause_pipeline.py");
+ pmsDraw();const[R,C]=pRows();
+ if(!R.length)return info("No agent pause data for this date range / LOB / agent selection");
+ const col=TABS[t][2],opt={responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false},
+  G=pgAgg(R,r=>pk(r[4])),Z=Object.values(G).reduce((z,a)=>{["calls","wait","handle","login","nonpause","pause","talk"].forEach(f=>z[f]=(z[f]||0)+a[f]);return z},{}),
+  cm={},cc={};C.forEach(r=>{const k=pk(r[4]);(cm[k]=cm[k]||{})[r[6]]=(cm[k][r[6]]||0)+r[7];cc[r[6]]=(cc[r[6]]||0)+r[7]});
+ const codes=Object.keys(cc).sort((a,b)=>cc[b]-cc[a]),ps=(a,b)=>b?(100*a/b).toFixed(1)+"%":"–",ks=Object.keys(G);
+ if(t==28){
+  const top=k=>{const o=cm[k]||{},c=Object.keys(o).sort((a,b)=>o[b]-o[a])[0];return c?c+" ("+HR(o[c])+")":"–"};
+  ks.sort((a,b)=>(G[b].login?G[b].pause/G[b].login:0)-(G[a].login?G[a].pause/G[a].login:0));
+  const row=(a,k)=>[a.name,a.lob,a.nd,HC(a.login),HC(a.nonpause),HC(a.pause),P(a.pause,a.login,1),HC(a.nd?a.pause/a.nd:0),a.calls,HC(a.talk),T(a.calls?a.talk/a.calls:0),HC(a.wait),PC(a.handle,a.handle+a.wait),PC(a.handle,a.login),k?top(k):"–"];
+  return{h:["Agent","LOB","Days","Login hrs","Non-pause hrs","Pause hrs","Pause %","Pause / day","Calls","Talk hrs","Avg talk","Wait hrs","Occupancy %","Utilization %","Top pause code"],
+   rows:ks.map(k=>row(G[k],k)),tot:row({name:"TOTAL",lob:"",nd:new Set(R.map(r=>String(r[0]).slice(0,10))).size,...Z}),
+   kpis:[["Agents",ks.length,""],["Login hrs",null,HR(Z.login)],["Pause hrs",null,HR(Z.pause)],["Pause % of login",null,ps(Z.pause,Z.login)],["Calls",Z.calls,""],["Occupancy %",null,ps(Z.handle,Z.handle+Z.wait)],["Top pause code",null,codes[0]?codes[0]+" ("+HR(cc[codes[0]])+")":"–"]],
+   chart:bars(ks.slice(0,15).map(k=>G[k].name),[{label:"Pause % of login",data:ks.slice(0,15).map(k=>G[k].login?+(100*G[k].pause/G[k].login).toFixed(1):0),backgroundColor:col}],1),
+   note:"Agent Performance Detail: one row per agent for the selected dates (highest pause % first). Same person with two IDs / groups is added together. Agent (multi) filter appears above."}}
+ if(t==29){
+  const mx=Math.max(1,...ks.flatMap(k=>codes.map(c=>(cm[k]||{})[c]||0)));
+  return{h:["Agent","LOB",...codes,"Total pause"],
+   rows:ks.sort((a,b)=>G[b].pause-G[a].pause).map(k=>[G[k].name,G[k].lob,...codes.map(c=>{const s=(cm[k]||{})[c]||0;return s?{v:+(s/3600).toFixed(2),d:HR(s),s:`background:rgba(245,158,11,${(.12+.6*s/mx).toFixed(2)})`}:""}),HC(G[k].pause)]),
+   tot:["TOTAL","",...codes.map(c=>HC(cc[c])),HC(Z.pause)],
+   kpis:codes.slice(0,6).map(c=>[c,null,HR(cc[c])+" hrs ("+ps(cc[c],Z.pause)+")"]),
+   chart:bars(codes,[{label:"Pause hours",data:codes.map(c=>+(cc[c]/3600).toFixed(1)),backgroundColor:col}]),
+   note:"Pause time by pause code (h:mm). "+pNoCode+" = paused without choosing a code. Darker = more time."}}
+ const D=pgAgg(R,r=>String(r[0]).slice(0,10)),ds=Object.keys(D).sort();
+ if(t==30){
+  const row=(a,d,w)=>[d,w,a.cnt,HC(a.login),HC(a.pause),P(a.pause,a.login,1),HC(a.cnt?a.pause/a.cnt:0),a.calls,PC(a.handle,a.handle+a.wait)],
+   cnt=d=>new Set(R.filter(r=>String(r[0]).slice(0,10)==d).map(r=>pk(r[4]))).size;
+  ds.forEach(d=>D[d].cnt=cnt(d));
+  return{h:["Date","Day","Agents","Login hrs","Pause hrs","Pause %","Pause / agent","Calls","Occupancy %"],
+   rows:ds.map(d=>row(D[d],d,new Date(d+"T00:00:00").toLocaleDateString("en-GB",{weekday:"long"}))),tot:row({...Z,cnt:ks.length},"TOTAL",""),
+   kpis:[["Days",ds.length,""],["Agents",ks.length,""],["Pause hrs",null,HR(Z.pause)],["Pause % of login",null,ps(Z.pause,Z.login)],["Avg pause / agent / day",null,HR(Z.pause/Math.max(1,ds.reduce((s,d)=>s+D[d].cnt,0)))]],
+   chart:()=>{chart=new Chart($("ch"),{type:"line",data:{labels:ds.map(d=>d.slice(5)),datasets:[{label:"Pause % of login",data:ds.map(d=>D[d].login?+(100*D[d].pause/D[d].login).toFixed(1):0),borderColor:"#ef4444",backgroundColor:"#ef444433",tension:.3},{label:"Occupancy %",data:ds.map(d=>D[d].handle+D[d].wait?+(100*D[d].handle/(D[d].handle+D[d].wait)).toFixed(1):0),borderColor:"#059669",backgroundColor:"#05966933",tension:.3}]},options:{...opt,scales:{y:{min:0,title:{display:true,text:"%"}}}}})},
+   note:"Day wise totals for the selected agents / LOB"}}
+ const AD=pgAgg(R,r=>pk(r[4])+"|"+String(r[0]).slice(0,10));
+ return{h:["Agent","LOB",...ds.map(d=>d.slice(5)),"Avg pause %"],
+  rows:ks.sort((a,b)=>(G[b].login?G[b].pause/G[b].login:0)-(G[a].login?G[a].pause/G[a].login:0)).map(k=>[G[k].name,G[k].lob,...ds.map(d=>{const a=AD[k+"|"+d];if(!a)return"";const p=a.login?100*a.pause/a.login:0;return{v:+p.toFixed(1),d:p.toFixed(1)+"%",s:pHeat(p)}}),(p=>({v:+p.toFixed(1),d:p.toFixed(1)+"%",s:pHeat(p)}))(G[k].login?100*G[k].pause/G[k].login:0)]),
+  kpis:[["Agents",ks.length,""],["Days",ds.length,""],["Pause % of login",null,ps(Z.pause,Z.login)]],
+  note:"Pause % of login time per agent per day (red = more pause). Blank = agent not logged in that day."}}
 function build(t){
+ if(t>=28)return pauseTab(t);
  if(t==26||t==27)return dailyTab(t==26?"BB TECH SUPPORT":"BB RENEWAL");
  if(t>=18)return inbTab(t);
  if(t==16||t==17)return mpTab(t==17);
@@ -961,7 +1023,7 @@ function render(a){
 function sheet(B){const a=[B.h,...B.rows.map(r=>r.map(raw))];if(B.tot)a.push(B.tot.map(raw));const w=XLSX.utils.aoa_to_sheet(a);
  w["!cols"]=B.h.map((_,i)=>({wch:Math.min(42,Math.max(String(B.h[i]).length,...a.slice(1,80).map(r=>String(r[i]==null?"":r[i]).length))+2)}));w["!freeze"]={ySplit:1};return w}
 async function xls(all){const x=FL(),wb=XLSX.utils.book_new(),save=tab;
- try{if(all){await ensure(monthsBetween(x.f,x.t),["summary","sla","short","customer","detail","daily","dailybb","att"]);await ensure(allMonths(),["summary","sla"])}}catch(e){alert("Load error: "+e.message);return}
+ try{if(all){await ensure(monthsBetween(x.f,x.t),["summary","sla","short","customer","detail","daily","dailybb","att","pauseperf","pausecodes"]);await ensure(allMonths(),["summary","sla"])}}catch(e){alert("Load error: "+e.message);return}
  const info=[["KCBPL Call Report"],["From",x.f],["To",x.t],["LOB",x.l?LBL(x.l):"All"],["Direction",x.d||"All"],["Short call ≤ (sec)",x.T],["Agent filter",x.q||"-"],["Generated",new Date().toLocaleString()]];
  try{if(all){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(info),"Info");TABS.forEach((t,i)=>{if((CO.includes(i)||i>=16)&&!lobOk(i,$("lob").value))return;XLSX.utils.book_append_sheet(wb,sheet(build(i)),t[0].slice(0,31))})}
  else XLSX.utils.book_append_sheet(wb,sheet(cur||build(tab)),TABS[tab][0].slice(0,31));
