@@ -306,7 +306,7 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 .mpdt button:hover:not(:disabled){transform:translateY(-2px)}.mpdt button:disabled{opacity:.35;cursor:default}
 .mpdt .mpdi{margin-left:auto;background:#ccfbf1;border-radius:99px;padding:7px 16px;color:#134e4a}
 #mpcal .mp-sub{font-weight:700;background:#ffffff33;border-radius:99px;padding:5px 14px;position:relative;z-index:2}
-.pms{position:relative}.pms>button{min-width:170px;text-align:left}.pmsp{display:none;position:absolute;z-index:60;top:100%;left:0;width:290px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px #0003;padding:8px}.pmsp.open{display:block}.pmsl{max-height:260px;overflow:auto;margin-top:6px}.pmsl label{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:13px;padding:2px 0;color:#1e293b}.pmsr{display:flex;gap:6px;margin-top:6px}
+.pms{position:relative}.pms>button{min-width:170px;text-align:left}.pmsp{display:none;position:fixed;z-index:99999;top:0;left:0;width:290px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px #0003;padding:8px}.pmsp.open{display:block}.pmsl{max-height:260px;overflow:auto;margin-top:6px}.pmsl label{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:13px;padding:2px 0;color:#1e293b}.pmsr{display:flex;gap:6px;margin-top:6px}
 </style><style>.lgo{margin-left:8px;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 2px 10px #ec489955}.lgo:hover{filter:brightness(1.12)}</style>
 <style>.lrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.lrow .lobt{flex:0 1 auto}
 .qwm{display:none;flex:1 1 260px;min-width:260px;height:27px;margin:2px 0 10px;overflow:hidden;border-radius:999px;background:#ffffff14;border:1px solid #2dd4bf55;align-items:center;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
@@ -571,7 +571,7 @@ addEventListener("click",e=>{if(!e.target.closest(".dd"))shutM()});
 addEventListener("keydown",e=>{if(e.key=="Escape")shutM()});
 // highlight the current tab; a group button also shows which of its reports is open
 function markT(){
- $("pmsw").style.display=tab>=28?"":"none";
+ $("pmsw").style.display=tab>=28?"":"none";if(tab<28)pmsShut();
  document.querySelectorAll("#tabs button[data-i]").forEach(b=>{const i=+b.dataset.i;b.className=i==tab?"on":"";b.style.display=(i==13||i>=16)&&!lobOk(i,$("lob").value)?"none":""});
  document.querySelectorAll("#tabs button[data-g]").forEach(b=>{const g=GRP[b.dataset.g];b.parentElement.style.display=g.t[0]>=16&&!lobOk(16,$("lob").value)?"none":""});
  document.querySelectorAll("#tabs button[data-g]").forEach(b=>{const g=GRP[b.dataset.g],on=g.t.includes(tab);b.className=on?"on":"";b.style.setProperty("--c",on?TABS[tab][2]:g.c);
@@ -869,7 +869,10 @@ function pmsDraw(){const q=$("pmss").value.toLowerCase(),L=pNameList();
  $("pmsl").innerHTML=L.filter(([k,n])=>n.toLowerCase().includes(q)).map(([k,n])=>`<label><input type="checkbox" data-k="${esc(k)}"${PSEL.has(k)?" checked":""}> ${esc(n)}</label>`).join("")||'<span style="color:#64748b">no names</span>';
  const nm=L.filter(([k])=>PSEL.has(k)).map(([k,n])=>n.split(" ")[0]);
  $("pmsb").textContent=PSEL.size?(nm.slice(0,2).join(", ")+(PSEL.size>2?" +"+(PSEL.size-2):"")||PSEL.size+" selected")+" ✔":"All agents";$("pmsb").title=PSEL.size?PSEL.size+" agent(s) selected - saved in this browser":""}
-$("pmsb").onclick=e=>{e.stopPropagation();$("pmsp").classList.toggle("open")};$("pmsp").onclick=e=>e.stopPropagation();addEventListener("click",()=>$("pmsp").classList.remove("open"));
+document.body.appendChild($("pmsp"));   // panel lives in <body> (fixed position) so no card / animation layer can cover it
+function pmsPos(){const r=$("pmsb").getBoundingClientRect(),p=$("pmsp"),w=Math.min(300,innerWidth-16);p.style.width=w+"px";p.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px";p.style.top=(r.bottom+4)+"px";$("pmsl").style.maxHeight=Math.max(120,innerHeight-r.bottom-120)+"px"}
+function pmsShut(){$("pmsp").classList.remove("open")}
+$("pmsb").onclick=e=>{e.stopPropagation();const o=!$("pmsp").classList.contains("open");if(o){pmsPos();$("pmsp").classList.add("open");$("pmss").focus()}else pmsShut()};$("pmsp").onclick=e=>e.stopPropagation();addEventListener("click",pmsShut);addEventListener("resize",()=>{if($("pmsp").classList.contains("open"))pmsPos()});addEventListener("keydown",e=>{if(e.key=="Escape")pmsShut()});addEventListener("scroll",()=>{if($("pmsp").classList.contains("open"))pmsPos()},{passive:true});
 $("pmss").oninput=pmsDraw;$("pmsl").onchange=e=>{const k=e.target.dataset.k;e.target.checked?PSEL.add(k):PSEL.delete(k);pSave();pmsDraw();render()};
 $("pmsAll").onclick=()=>{const q=$("pmss").value.toLowerCase();pNameList().filter(([k,n])=>n.toLowerCase().includes(q)).forEach(([k])=>PSEL.add(k));pSave();pmsDraw();render()};
 $("pmsNone").onclick=()=>{PSEL.clear();pSave();pmsDraw();render()};
@@ -898,11 +901,11 @@ function pauseTab(t){
  if(t==29){
   const mx=Math.max(1,...ks.flatMap(k=>codes.map(c=>(cm[k]||{})[c]||0)));
   return{h:["Agent","LOB",...codes,"Total pause"],
-   rows:ks.sort((a,b)=>G[b].pause-G[a].pause).map(k=>[G[k].name,G[k].lob,...codes.map(c=>{const s=(cm[k]||{})[c]||0;return s?{v:+(s/3600).toFixed(2),d:HR(s),s:`background:rgba(245,158,11,${(.12+.6*s/mx).toFixed(2)})`}:""}),HC(G[k].pause)]),
-   tot:["TOTAL","",...codes.map(c=>HC(cc[c])),HC(Z.pause)],
+   rows:ks.sort((a,b)=>G[b].pause-G[a].pause).map(k=>[G[k].name,G[k].lob,...codes.map(c=>{const s=(cm[k]||{})[c]||0;return s?{v:+(s/3600).toFixed(3),d:HMS(s).d,s:`background:rgba(245,158,11,${(.12+.6*s/mx).toFixed(2)})`}:{v:0,d:"–",s:"color:#94a3b8"}}),{v:+(G[k].pause/3600).toFixed(3),d:"<b>"+(G[k].pause?HMS(G[k].pause).d:"–")+"</b>"}]),
+   tot:["TOTAL","",...codes.map(c=>({v:+(cc[c]/3600).toFixed(3),d:HMS(cc[c]).d})),{v:+(Z.pause/3600).toFixed(3),d:HMS(Z.pause).d}],
    kpis:codes.slice(0,6).map(c=>[c,null,HR(cc[c])+" hrs ("+ps(cc[c],Z.pause)+")"]),
    chart:bars(codes,[{label:"Pause hours",data:codes.map(c=>+(cc[c]/3600).toFixed(1)),backgroundColor:col}]),
-   note:"Pause time by pause code (h:mm). "+pNoCode+" = paused without choosing a code. Darker = more time."}}
+   note:"Pause time by pause code (h:mm:ss, – = none). "+pNoCode+" = paused without choosing a code. Darker = more time."}}
  const D=pgAgg(R,r=>String(r[0]).slice(0,10)),ds=Object.keys(D).sort();
  if(t==30){
   const row=(a,d,w)=>[d,w,a.cnt,HC(a.login),HC(a.pause),P(a.pause,a.login,1),HC(a.cnt?a.pause/a.cnt:0),a.calls,PC(a.handle,a.handle+a.wait)],
