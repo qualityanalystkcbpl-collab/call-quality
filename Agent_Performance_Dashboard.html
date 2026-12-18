@@ -378,9 +378,9 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 </footer>
 <script>
 const API="https://script.google.com/macros/s/AKfycbyElQPB8yXEqwuMgb33ZBjGYX7YLHSQPJGJCSbQLoJPQp33kwc5YhYf-O_LScq9QdVC/exec", READ_KEY="KALYAN", START="2026-12-01", LOGO="logo2.png";   // logo image (keep logo2.png in the same folder as this html). If missing, the built-in K logo is shown.
-const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Answer 60/90s – LOB","🎯","#059669"],["Answer 60/90s – Group","⏳","#0891b2"],["Answer 60/90s – Date","🗓️","#6366f1"],["Customer (Mobile)","📱","#db2777"],["Call Details","🔎","#f43f5e"],["Month Wise","📆","#8b5cf6"],["Data Coverage","✅","#10b981"],["CATV Daily Summary","📋","#0ea5e9"],["Agent Login – Date","🕘","#0f766e"],["Agent Login – Monthly Avg","📈","#9333ea"],["Manpower – Hourly Count","⏱️","#0d9488"],["Manpower – Day Wise","👥","#f97316"]];
+const TABS=[["Overview","📊","#2563eb"],["Agent Report","👤","#7c3aed"],["Dispo Summary","🏷️","#f59e0b"],["Agent x Dispo","🧩","#ec4899"],["Date Wise","📅","#0d9488"],["Short Calls","⏱️","#ef4444"],["Answer 60/90s – LOB","🎯","#059669"],["Answer 60/90s – Group","⏳","#0891b2"],["Answer 60/90s – Date","🗓️","#6366f1"],["Customer (Mobile)","📱","#db2777"],["Call Details","🔎","#f43f5e"],["Month Wise","📆","#8b5cf6"],["Data Coverage","✅","#10b981"],["CATV Daily Summary","📋","#0ea5e9"],["Agent Login – Date","🕘","#0f766e"],["Agent Login – Monthly Avg","📈","#9333ea"],["Manpower – Hourly Count","⏱️","#0d9488"],["Manpower – Day Wise","👥","#f97316"],["Inbound – Summary","📞","#2563eb"],["Inbound – Date Wise","🗓️","#0891b2"],["Inbound – Time Buckets","⏳","#7c3aed"],["Inbound – 15 Min Interval","🕒","#0d9488"],["Inbound – Hangup Reason","📴","#ef4444"],["Inbound – Dispo","🏷️","#f59e0b"],["Inbound – Agent","👤","#ec4899"],["Inbound – Queue Position","🚦","#64748b"]];
 const CO=[13,14,15],lobOk=(t,l)=>t==13?l=="CATV":t>=16?true:l!="";   // CATV Daily Summary: CATV only. Agent Login tabs: CATV and the BB LOBs
-const ORD=[0,13,14,15,16,17,...TABS.map((_,i)=>i).filter(i=>i&&!CO.includes(i)&&i<16)];   // button order on screen (the tab numbers stay as they are)
+const ORD=[0,13,14,15,16,17,18,...TABS.map((_,i)=>i).filter(i=>i&&!CO.includes(i)&&i<16)];   // button order on screen (the tab numbers stay as they are)
 const LM=(v,l)=>!l||(l=="BROADBAND"?v=="BB RENEWAL"||v=="BB TECH SUPPORT":v==l),LBL=l=>l=="BROADBAND"?"Broadband LOB (BB RENEWAL + BB TECH SUPPORT)":l;   // LM = LOB match (Broadband LOB = RENEWAL + TECH SUPPORT together)
 const LOBT=[["","🌐 All LOB"],["CATV","📺 CATV LOB"],["BROADBAND","📡 Broadband LOB"],["BB RENEWAL","🔁 BB RENEWAL"],["BB TECH SUPPORT","🛠️ BB TECH SUPPORT"],["BB OTHER","📦 BB OTHER"]];
 // ---- Live view: the two real-time reports, cropped to the counts + agent table ----
@@ -531,20 +531,20 @@ const todayL=()=>new Date().toLocaleDateString("sv-SE"),
 function allMonths(){let[y,m]=START.slice(0,7).split("-").map(Number);const end=todayL().slice(0,7),o=[];for(;;){const k=y+"-"+String(m).padStart(2,"0");o.push(k);if(k>=end)break;if(++m>12){m=1;y++}}return o}
 const monthsBetween=(f,t)=>f&&t?allMonths().filter(m=>m>=f.slice(0,7)&&m<=t.slice(0,7)):[];
 // ---- month-wise loading: only the months you look at are fetched from the Google Sheet (then kept in memory) ----
-const LA={summary:[8,18],short:[7,8],sla:[3,7],customer:[6,9],detail:[10,13],daily:[1,7],att:[7,10]},LD={summary:new Set,short:new Set,sla:new Set,customer:new Set,detail:new Set,daily:new Set,att:new Set};
-const getArr=a=>({summary:S,short:SH,sla:SL,customer:CU,detail:DE,daily:DLY,att:AT})[a];
-function setArr(a,v){if(a=="summary")S=v;else if(a=="short")SH=v;else if(a=="sla")SL=v;else if(a=="daily")DLY=v;else if(a=="att")AT=v;else if(a=="customer")CU=v;else DE=v}
+const LA={summary:[8,18],short:[7,8],sla:[3,7],customer:[6,9],detail:[10,13],daily:[1,7],att:[7,10],inbsum:[3,17],inbbk:[5,6],inbhang:[4,5],inbstat:[5,7],inbagent:[5,7],inbint:[4,11]},LD={summary:new Set,short:new Set,sla:new Set,customer:new Set,detail:new Set,daily:new Set,att:new Set,inbsum:new Set,inbbk:new Set,inbhang:new Set,inbstat:new Set,inbagent:new Set,inbint:new Set},X={inbsum:[],inbbk:[],inbhang:[],inbstat:[],inbagent:[],inbint:[]},XE={};
+const getArr=a=>({summary:S,short:SH,sla:SL,customer:CU,detail:DE,daily:DLY,att:AT})[a]||X[a];
+function setArr(a,v){if(a=="summary")S=v;else if(a=="short")SH=v;else if(a=="sla")SL=v;else if(a=="daily")DLY=v;else if(a=="att")AT=v;else if(a=="customer")CU=v;else if(a=="detail")DE=v;else X[a]=v}
 async function loadA(a,m){
  try{const rows=(await get(a,{from:m+"-01",to:mEnd(m)})).rows,[lo,hi]=LA[a];rows.forEach(r=>{for(let i=lo;i<hi;i++)r[i]=+r[i];if(a=="att")for(let i=11;i<14;i++)r[i]=+r[i]||0});
   setArr(a,getArr(a).filter(r=>String(r[0]).slice(0,7)!=m).concat(rows));LD[a].add(m);
-  if(a=="sla")slErr="";else if(a=="customer")cuErr="";else if(a=="detail")deErr="";else if(a=="daily")dyErr="";else if(a=="att")atErr=""}
- catch(e){if(a=="sla")slErr=e.message;else if(a=="customer")cuErr=e.message;else if(a=="detail")deErr=e.message;else if(a=="daily")dyErr=e.message;else if(a=="att")atErr=e.message;else throw e}}
+  if(a=="sla")slErr="";else if(a=="customer")cuErr="";else if(a=="detail")deErr="";else if(a=="daily")dyErr="";else if(a=="att")atErr="";else XE[a]=""}
+ catch(e){if(a=="sla")slErr=e.message;else if(a=="customer")cuErr=e.message;else if(a=="detail")deErr=e.message;else if(a=="daily")dyErr=e.message;else if(a=="att")atErr=e.message;else XE[a]=e.message}}
 async function ensure(months,sets,force){
  const jobs=[];months.forEach(m=>sets.forEach(a=>{if(force||!LD[a].has(m))jobs.push([a,m])}));
  if(!jobs.length)return;
  const ld=$("ld");ld.querySelector("p").textContent="Loading "+(months.length>2?months.length+" months":months.map(mLab).join(", "));ld.classList.remove("off");
  try{for(let i=0;i<jobs.length;i+=4)await Promise.all(jobs.slice(i,i+4).map(([a,m])=>loadA(a,m)))}finally{ld.classList.add("off")}}
-const need=t=>t==14||t==15||t==16||t==17?["att"]:t==13?["daily"]:["summary","sla"].concat(t==5?["short"]:t==9?["customer"]:t==10?["detail"]:[]);
+const IN_NEED={18:["inbsum"],19:["inbsum"],20:["inbbk"],21:["inbint"],22:["inbhang"],23:["inbstat"],24:["inbagent"],25:["inbbk"]},need=t=>t>=18?IN_NEED[t]:t==14||t==15||t==16||t==17?["att"]:t==13?["daily"]:["summary","sla"].concat(t==5?["short"]:t==9?["customer"]:t==10?["detail"]:[]);
 async function go(a,force){
  try{const x=FL();await ensure(tab==11?allMonths():monthsBetween(x.f,x.t),need(tab),force)}catch(e){$("st").textContent="⚠ "+e.message;return}
  render(a)}
@@ -553,7 +553,7 @@ function goT(i){setLive(false);tab=i;$("ts").value="";shutM();markT();
   if(t&&t<y&&t.slice(0,7)==y.slice(0,7))$("t").value=y}
  go(1)}
 // menu bar: the tabs listed in a group go inside one dropdown button (numbers = position in TABS)
-const GRP=[{n:"Dispo",ic:"🏷️",c:"#f59e0b",t:[2,3]},{n:"60/90 Second",ic:"🎯",c:"#059669",t:[6,7,8]},{n:"Agent Login",ic:"🕘",c:"#0f766e",t:[14,15]},{n:"Manpower Count",ic:"👥",c:"#0d9488",t:[16,17]}];
+const GRP=[{n:"Dispo",ic:"🏷️",c:"#f59e0b",t:[2,3]},{n:"60/90 Second",ic:"🎯",c:"#059669",t:[6,7,8]},{n:"Agent Login",ic:"🕘",c:"#0f766e",t:[14,15]},{n:"Manpower Count",ic:"👥",c:"#0d9488",t:[16,17]},{n:"Inbound Report",ic:"📞",c:"#2563eb",t:[18,19,20,21,22,23,24,25]}];
 function drawTabs(){
  const btn=i=>{const t=TABS[i];return `<button data-i="${i}" style="--c:${t[2]}" onclick="goT(${i})">${t[1]} ${t[0]}</button>`};
  $("tabs").innerHTML=ORD.map(i=>{const k=GRP.findIndex(g=>g.t.includes(i));if(k<0)return btn(i);const g=GRP[k];
@@ -572,7 +572,7 @@ function markT(){
  document.querySelectorAll("#tabs button[data-i]").forEach(b=>{const i=+b.dataset.i;b.className=i==tab?"on":"";b.style.display=(i==13||i>=16)&&!lobOk(i,$("lob").value)?"none":""});
  document.querySelectorAll("#tabs button[data-g]").forEach(b=>{const g=GRP[b.dataset.g];b.parentElement.style.display=g.t[0]>=16&&!lobOk(16,$("lob").value)?"none":""});
  document.querySelectorAll("#tabs button[data-g]").forEach(b=>{const g=GRP[b.dataset.g],on=g.t.includes(tab);b.className=on?"on":"";b.style.setProperty("--c",on?TABS[tab][2]:g.c);
-  b.textContent=`${g.ic} ${g.n}`+(on?` : ${TABS[tab][0].replace(/^(Answer 60\/90s|Agent Login|Manpower) – /,"")}`:"")})}
+  b.textContent=`${g.ic} ${g.n}`+(on?` : ${TABS[tab][0].replace(/^(Answer 60\/90s|Agent Login|Manpower|Inbound) – /,"")}`:"")})}
 function fillM(){$("mo").innerHTML='<option value="">All months (slower)</option>'+allMonths().reverse().map(k=>`<option value="${k}">${new Date(+k.slice(0,4),+k.slice(5,7)-1,1).toLocaleString("en-GB",{month:"long",year:"numeric"})}</option>`).join("")}
 async function setM(){const v=$("mo").value;
  if(v){$("f").value=v+"-01";$("t").value=mEnd(v);return go(1)}
@@ -791,6 +791,7 @@ function drawMp(){
 // ---- Data Coverage tab: when each report is updated (daily tasks on the office PC) ----
 const DCS=[["10:00","CallReport","call_report_pipeline.py","Summary, Short, Customer, Detail, DayLog","Overview • Agent Report • Dispo Summary • Agent x Dispo • Date Wise • Short Calls • Customer (Mobile) • Call Details • Month Wise • Data Coverage","#2563eb"],
  ["10:15","AnswerSLA","answer_sla_pipeline.py","AnswerSLA (answered within 60 / 90 sec per in-group)","Answer 60/90s – LOB • Group • Date, plus the “Answered (SLA)” part of Overview and Month Wise","#059669"],
+ ["10:20","InboundStats","inbound_stats_pipeline.py","InbSummary, InbBuckets, InbHangup, InbStatus, InbAgent, InbInterval (everything on the Inbound Report page)","Inbound – Summary • Date Wise • Time Buckets • 15 Min Interval • Hangup Reason • Dispo • Agent • Queue Position","#2563eb"],
  ["10:30","DailyDashboard","daily_dashboard_pipeline.py","“Daily Summary” tab – columns C, H, J, K, O, Q of that date’s row","CATV Daily Summary (CATV only)","#f59e0b"],
  ["10:45","AgentLogin","agent_login_pipeline.py","Attendance (first login, last logout, login hours of every agent)","Agent Login – Date (with agent calendar) • Agent Login – Monthly Avg • Manpower – Hourly Count • Manpower – Day Wise","#db2777"]];
 function drawDc(){
@@ -802,7 +803,61 @@ function drawDc(){
  ${DCS.map((r,i)=>`<tr style="--r:${r[5]};animation-delay:${i*120}ms"><td><span class="dc-t">⏰ ${r[0]}</span></td><td><b>${r[1]}</b></td><td><code>${r[2]}</code></td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}
  <tr style="--r:#7c3aed"><td><span class="dc-t">📡 Live</span></td><td><b>Active Agent Live</b></td><td><code>proxy.py</code></td><td>Not stored – shown directly</td><td>Active Agent Live (real-time, refreshes every second; no daily task)</td></tr></table></div>
  <div class="dc-n"><span class="a">① Each task runs <b>once a day</b>, in the order shown above.</span><span class="b">② If the PC is off at that time, the missed task starts once when the PC is available again (network needed).</span><span class="c">③ A failed day is caught up by the next day’s run – every script back-fills the missing days.</span><span class="d">④ Agent Login, Agent Calendar and Manpower reports are updated <b>last (10:45)</b>, so they are complete only after that task finishes.</span><span class="e">⑤ Check the <b>Date / CATV / BB</b> table below to see which days are loaded or MISSING.</span></div>`}
+
+// ================= Inbound Report tabs (data of AST_CLOSERstats.php: InbSummary / InbBuckets / InbHangup / InbStatus / InbAgent / InbInterval) =================
+const BKL=["0","5","10","15","20","25","30","35","40","45","50","55","60","90","+90"],QPL=["1","2","3","4","5","6","7","8","9","10","15","20","25","+25"];
+const HMS=s=>s?{v:Math.round(s),d:Math.floor(s/3600)+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(Math.round(s%60)).padStart(2,"0")}:{v:"",d:"–"};
+const pcs=(a,b)=>b?(100*a/b).toFixed(1)+"%":"–";
+function inbAgg(R,kf){const m={};R.forEach(r=>{const k=kf(r),a=m[k]=m[k]||{t:0,a:0,d:0,ivr:0,L:0,Q:0,H:0,eq:0,QL:0,a20:0,a30:0};a.t+=r[3];a.a+=r[4];a.d+=r[5];a.ivr+=r[6];a.L+=r[7]*r[3];a.Q+=r[8]*r[4];a.H+=r[9]*r[5];a.eq+=r[12];a.QL+=r[13]*r[12];a.a20+=r[15];a.a30+=r[16]});return m}
+const INH=["Offered","Answered","Answered %","Drops","Drop %","Drop / Answered","Ans ≤20s %","Ans ≤30s %","Avg call length","Avg queue (answered)","Avg hold (drops)","Entered queue","Queue %","Avg queue (queued)","IVR"];
+const inbRow=(a,p)=>[...p,a.t,a.a,P(a.a,a.t),a.d,P(a.d,a.t,1),P(a.d,a.a),P(a.a20,a.a),P(a.a30,a.a),T(a.t?a.L/a.t:0),T(a.a?a.Q/a.a:0),T(a.d?a.H/a.d:0),a.eq,P(a.eq,a.t),T(a.eq?a.QL/a.eq:0),a.ivr];
+function inbTab(t){
+ const k=IN_NEED[t][0],A=X[k],er=XE[k];
+ if(er||!A.length)return{h:["Info"],rows:[[er?"Inbound data not available: "+er+" (update Code.gs, deploy a NEW version, then run inbound_stats_pipeline.py)":"No inbound rows yet - update Code.gs, then run: python inbound_stats_pipeline.py"]],kpis:[]};
+ const x=FL(),col=TABS[t][2],R=A.filter(r=>{const d=String(r[0]).slice(0,10);return d>=x.f&&d<=x.t&&LM(GL(r[1],r[2]),x.l)&&(t==24||!x.q||String(r[2]).toLowerCase().includes(x.q))});
+ if(!R.length)return{h:["Info"],rows:[["No inbound data for this date range / LOB / search"]],kpis:[]};
+ const dOf=r=>String(r[0]).slice(0,10),lineOpt={responsive:true,maintainAspectRatio:false,animation:ANIM?{duration:900,easing:"easeOutQuart"}:false};
+ if(t==18||t==19){
+  const m=inbAgg(R,t==18?r=>r[1]+"|"+r[2]:r=>dOf(r)+"|"+GL(r[1],r[2])),ks=Object.keys(m).sort(t==18?(a,b)=>m[b].t-m[a].t:undefined),Z=inbAgg(R,()=>"x").x,md=inbAgg(R,dOf),ds=Object.keys(md).sort();
+  const kp=[["Offered",Z.t,""],["Answered",Z.a,""],["Answered %",null,pcs(Z.a,Z.t)],["Drops",Z.d,""],["Drop %",null,pcs(Z.d,Z.t)],["Ans ≤20s % (of answered)",null,pcs(Z.a20,Z.a)],["Avg queue (answered)",null,mmss(Z.a?Z.Q/Z.a:0)]];
+  return{h:[...(t==18?["Server","Group","LOB"]:["Date","LOB"]),...INH],rows:ks.map(q=>{const p=q.split("|");return inbRow(m[q],t==18?[p[0],p[1],GL(p[0],p[1])]:[p[0],p[1]])}),tot:inbRow(Z,t==18?["TOTAL","",""]:["TOTAL",""]),kpis:kp,
+   chart:t==18?bars(ks.map(q=>q.split("|")[1]),[{label:"Answered",data:ks.map(q=>m[q].a),backgroundColor:"#059669"},{label:"Drops",data:ks.map(q=>m[q].d),backgroundColor:"#ef4444"}],1)
+    :()=>{chart=new Chart($("ch"),{type:"line",data:{labels:ds.map(d=>d.slice(5)),datasets:[{label:"Drop % of offered",data:ds.map(d=>md[d].t?+(100*md[d].d/md[d].t).toFixed(1):0),borderColor:"#ef4444",backgroundColor:"#ef444433",tension:.3},{label:"Answered ≤20s % of answered",data:ds.map(d=>md[d].a?+(100*md[d].a20/md[d].a).toFixed(1):0),borderColor:"#059669",backgroundColor:"#05966933",tension:.3}]},options:{...lineOpt,scales:{y:{min:0,max:100,title:{display:true,text:"%"}}}}})},
+   note:"Inbound Report: one row per in-group per day (CATV: eKYC, EngSupport, HinSupport, HOTLINE, support66000000 • BB: INGROUPINBOUND, RENEWAL_INGROUP)"}}
+ if(t==20||t==25){
+  const tb=t==20?[["HOLD","Hold time (all calls)"],["ANSWER","Answered time"],["DROP","Drop time"]]:[["QUEUEPOS","Initial queue position"]],L=t==20?BKL:QPL,m={},sm=tb.map(()=>L.map(()=>0));
+  R.forEach(r=>{const ti=tb.findIndex(z=>z[0]==r[3]),bi=L.indexOf(String(r[4]));if(ti<0||bi<0)return;const q=ti+"|"+r[1]+"|"+r[2];(m[q]=m[q]||L.map(()=>0))[bi]+=r[5];sm[ti][bi]+=r[5]});
+  const ks=Object.keys(m).sort((a,b)=>{const p=a.split("|"),q=b.split("|");return(+p[0]-+q[0])||(p[1]+p[2]<q[1]+q[2]?-1:1)}),S0=v=>v.reduce((a,b)=>a+b,0);
+  const kp=t==20?[["Offered (hold table)",S0(sm[0]),""],["Answered",S0(sm[1]),""],["Dropped",S0(sm[2]),""],["Waited >90s",sm[0][14],""],["Dropped >90s",sm[2][14],""]]:[["Calls",S0(sm[0]),""],["Position 1 (no queue)",sm[0][0],""],["Position 1 %",null,pcs(sm[0][0],S0(sm[0]))],["Position 5+",S0(sm[0].slice(4)),""]];
+  return{h:["Report","Server","Group","LOB",...L.map(b=>t==20?b+"s":b),"Total"],rows:ks.map(q=>{const p=q.split("|"),v=m[q],mx=Math.max(1,...v);return[tb[+p[0]][1],p[1],p[2],GL(p[1],p[2]),...v.map(n=>HM(n,mx,col)),S0(v)]}),kpis:kp,
+   chart:()=>{chart=new Chart($("ch"),{type:"bar",data:{labels:L.map(b=>t==20?b+"s":b),datasets:tb.map((z,i)=>({label:z[1],data:sm[i],backgroundColor:["#2563eb","#059669","#ef4444"][i]}))},options:{...lineOpt,scales:{y:{beginAtZero:true}}}})},
+   note:t==20?"Bucket = seconds (cumulative view: use Ans ≤20s / ≤30s % in the Summary tab). Hold table = all offered calls":"Position of the call in the queue when it entered"}}
+ if(t==21){
+  const m={},days=new Set;R.forEach(r=>{days.add(dOf(r));const a=m[r[3]]=m[r[3]]||{t:0,d:0,a:0,a20:0,a30:0,a60:0,a90:0};a.t+=r[4];a.d+=r[5];a.a+=r[6];a.a20+=r[7];a.a30+=r[8];a.a60+=r[9];a.a90+=r[10]});
+  const ks=Object.keys(m).sort(),mx=Math.max(1,...ks.map(q=>m[q].t)),nd=days.size||1,Z=ks.reduce((z,q)=>{for(const f in m[q])z[f]=(z[f]||0)+m[q][f];return z},{}),pk=ks.reduce((b,q)=>m[q].t>(m[b]?m[b].t:-1)?q:b,"");
+  const row=(a,lab)=>[lab,a.t,+(a.t/nd).toFixed(1),a.d,P(a.d,a.t,1),a.a,P(a.a20,a.a),P(a.a30,a.a),P(a.a60,a.a),P(a.a90,a.a)];
+  return{h:["15-min slot","Offered","Avg / day","Drops","Drop %","Answered","Ans ≤20s %","Ans ≤30s %","Ans ≤60s %","Ans ≤90s %"],rows:ks.map(q=>{const r=row(m[q],q);r[1]=HM(m[q].t,mx,col);return r}),tot:row(Z,"TOTAL"),
+   kpis:[["Offered",Z.t,""],["Drops",Z.d,""],["Drop %",null,pcs(Z.d,Z.t)],["Busiest slot",null,pk?pk+" ("+NF.format(m[pk].t)+")":"–"],["Days",nd,""]],
+   chart:bars(ks,[{label:"Answered",data:ks.map(q=>m[q].a),backgroundColor:"#059669"},{label:"Drops",data:ks.map(q=>m[q].d),backgroundColor:"#ef4444"}]),note:"Calls by 15-minute slot, added up over the selected days / in-groups"}}
+ if(t==22||t==23){
+  const m={},tot=R.reduce((s,r)=>s+(t==22?r[4]:r[5]),0);
+  R.forEach(r=>{const key=t==22?r[3]:r[3],c=t==22?r[4]:r[5],a=m[key]=m[key]||{n:"",c:0,s:0,l:{}};if(t==23){if(!a.n)a.n=r[4];a.s+=r[6]}a.c+=c;const l=GL(r[1],r[2]);a.l[l]=(a.l[l]||0)+c});
+  const ks=Object.keys(m).sort((a,b)=>m[b].c-m[a].c),top=ks.slice(0,12),lt=l=>R.filter(r=>GL(r[1],r[2])==l).reduce((s,r)=>s+(t==22?r[4]:r[5]),0);
+  return{h:t==22?["Hangup reason","Calls","Share",...LOBS]:["Status","Description","Calls","Share",...LOBS,"Avg time","Total time"],
+   rows:ks.map((q,i)=>{const a=m[q],c=[...(t==22?[q]:[q,a.n]),a.c,BAR(100*a.c/(tot||1),KC[i%8]),...LOBS.map(l=>a.l[l]||"")];return t==22?c:[...c,T(a.c?a.s/a.c:0),HMS(a.s)]}),
+   tot:t==22?["TOTAL",tot,"",...LOBS.map(lt)]:["TOTAL","",tot,"",...LOBS.map(lt),"",HMS(ks.reduce((s,q)=>s+m[q].s,0))],
+   kpis:t==22?ks.slice(0,6).map(q=>[q,m[q].c,""]):[["Calls (all inbound)",tot,""],["Different status",ks.length,""],["Top status",null,ks[0]+" ("+NF.format(m[ks[0]].c)+")"]],
+   chart:bars(top.map(q=>q+(t==23&&m[q].n?" – "+m[q].n:"")),[{label:"Calls",data:top.map(q=>m[q].c),backgroundColor:top.map((q,i)=>KC[i%8])}],1),note:t==22?"Why the inbound calls ended (all calls of the in-groups)":"All inbound calls of the in-groups by call status (incl. DROP / timeout)"}}
+ if(t==24){
+  const q=x.q,SYS=new Set(["VDAD","VDCL"]),m={};
+  R.filter(r=>!SYS.has(String(r[3]).toUpperCase())&&(!q||String(r[4]).toLowerCase().includes(q)||String(r[3]).toLowerCase().includes(q))).forEach(r=>{const l=GL(r[1],r[2]),key=String(r[3]).toLowerCase()+"|"+l,a=m[key]=m[key]||{n:r[4],lg:r[3],l,c:0,s:0,d:new Set};a.c+=r[5];a.s+=r[6];a.d.add(dOf(r))});
+  const ks=Object.keys(m).sort((a,b)=>m[b].c-m[a].c),mx=Math.max(1,...ks.map(z=>m[z].c)),C=ks.reduce((s,z)=>s+m[z].c,0),S1=ks.reduce((s,z)=>s+m[z].s,0),top=ks.slice(0,15);
+  return{h:["Agent","Login","LOB","Inbound calls","Total talk time","Avg per call","Days","Calls / day"],rows:ks.map(z=>{const a=m[z];return[a.n,a.lg,a.l,HM(a.c,mx,col),HMS(a.s),T(a.c?a.s/a.c:0),a.d.size,+(a.c/(a.d.size||1)).toFixed(1)]}),lim:500,
+   tot:["TOTAL","","",C,HMS(S1),T(C?S1/C:0),"",""],kpis:[["Agents",ks.length,""],["Inbound calls",C,""],["Total talk time",null,HMS(S1).d],["Avg per call",null,mmss(C?S1/C:0)]],
+   chart:bars(top.map(z=>m[z].n),[{label:"Inbound calls",data:top.map(z=>m[z].c),backgroundColor:col}],1),note:"Agent Stats of the Inbound Report (inbound calls answered per agent). System users VDAD / VDCL are left out. Name is shortened by the report when long."}}
+}
 function build(t){
+ if(t>=18)return inbTab(t);
  if(t==16||t==17)return mpTab(t==17);
  if(t==14||t==15)return attTab(t==15);
  if(t==13)return dailyTab();
