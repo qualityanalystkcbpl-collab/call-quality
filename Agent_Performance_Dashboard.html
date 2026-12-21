@@ -307,7 +307,11 @@ body.livemode .bar,body.livemode #kp,body.livemode #chc,body.livemode #tc,body.l
 .mpdt .mpdi{margin-left:auto;background:#ccfbf1;border-radius:99px;padding:7px 16px;color:#134e4a}
 #mpcal .mp-sub{font-weight:700;background:#ffffff33;border-radius:99px;padding:5px 14px;position:relative;z-index:2}
 .pms{position:relative}.pms>button{min-width:170px;text-align:left}.pmsp{display:none;position:fixed;z-index:99999;top:0;left:0;width:290px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px #0003;padding:8px}.pmsp.open{display:block}.pmsl{max-height:260px;overflow:auto;margin-top:6px}.pmsl label{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:13px;padding:2px 0;color:#1e293b}.pmsr{display:flex;gap:6px;margin-top:6px}
-</style><style>.lgo{margin-left:8px;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 2px 10px #ec489955}.lgo:hover{filter:brightness(1.12)}</style>
+</style><style>.lgo{margin-left:8px;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 2px 10px #ec489955}.lgo:hover{filter:brightness(1.12)}</style><style>/* header buttons (Home / Logout / Active Agent Live) stay above the loading screen and always work */
+#top{z-index:100}
+#top .home,#top .lgo,#aal .lv{position:relative;z-index:101;pointer-events:auto;cursor:pointer}
+body:has(#ld:not(.off)) #top .tabs,body:has(#ld:not(.off)) .lrow{pointer-events:none}   /* tabs / LOB buttons wait until the data is loaded */
+</style>
 <style>.lrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.lrow .lobt{flex:0 1 auto}
 .qwm{display:none;flex:1 1 260px;min-width:260px;height:27px;margin:2px 0 10px;overflow:hidden;border-radius:999px;background:#ffffff14;border:1px solid #2dd4bf55;align-items:center;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
 .qwt{display:inline-flex;flex:none;animation:qws 60s linear infinite;color:#fff;font-size:12px}.qwm:hover .qwt{animation-play-state:paused}
@@ -514,7 +518,10 @@ addEventListener("message",e=>{const d=e.data;if(!d||d.lv!=="h"||!(d.bottom>0&&d
 function lvSide(v){LVS=v;try{localStorage.setItem("lvSide",v?"1":"0")}catch(e){}lvDraw()}
 async function setLive(v){if(v==LV)return;LV=v;if(v)await PXP;document.body.classList.toggle("livemode",v);if(v)lvDraw();else{clearInterval(pxT);$("live").innerHTML=""}drawL()}
 addEventListener("resize",()=>{if(LV)lvDraw()});
-function drawL(){$("aal").innerHTML=`<a href="#" class="lv${LV?" on":""}" onclick="setLive(true);return false"><i></i>Active Agent Live</a>`;$("lobt").innerHTML=`<b>LOB</b>`+LOBT.map(l=>`<button class="${!LV&&$("lob").value==l[0]?"on":""}" onclick="setL('${l[0]}')">${l[1]}</button>`).join("")}
+function drawL(){$("aal").innerHTML=`<a href="#" class="lv${LV?" on":""}" onclick="setLive(true);return false"><i></i>Active Agent Live</a>`;$("lobt").innerHTML=`<b>LOB</b>`+LOBT.map(l=>`<button class="${!LV&&$("lob").value==l[0]?"on":""}" onclick="setL('${l[0]}')">${l[1]}</button>`).join("");homeL()}
+function homeL(){const a=document.querySelector("#top a.home");if(!a)return;const U="https://qualityanalystkcbpl-collab.github.io/call-quality/",D=U+"Agent_Performance_Dashboard.html";
+ a.href=LV?D:U;a.title=LV?"Back to the Dashboard page":"Back to the Call Quality home page";const hb=a.querySelector(".hb");if(hb)hb.innerHTML=LV?"<b>🏠 Back to Dashboard</b><small>Dashboard Page</small>":"<b>🏠 Back to Home</b><small>Call Quality Page</small>";
+ a.onclick=LV?function(e){if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return true;setLive(false);return false}:null}   // on the Live page this link = Dashboard page (opens the dashboard view at once, no reload)
 function setL(v){setLive(false);$("lob").value=v;drawL();if((CO.includes(tab)||tab>=16)&&!lobOk(tab,v))tab=0;go(1)}
 const KC=["#2563eb","#7c3aed","#0d9488","#f59e0b","#ec4899","#ef4444","#10b981","#0891b2"],LOBS=["CATV","BB RENEWAL","BB TECH SUPPORT","BB OTHER"];
 let _t;const dq=()=>{clearTimeout(_t);_t=setTimeout(render,250)};
