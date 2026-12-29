@@ -19320,6 +19320,8 @@ const NOTEPAD_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZkQIC
 .lcf-btn:disabled{opacity:.6;cursor:not-allowed;}
 .lcf-msg{margin-top:12px;text-align:center;font-weight:700;color:#c0392b;}
 .lcf-msg.ok{color:#15803d;}
+.lcf-q.lcf-miss{background:#fde8e8;border-left:4px solid #c0392b;}
+#lcfLcoCode{text-transform:uppercase;}
 </style>
 <script>
 // এখানে Apps Script deploy করার পর পাওয়া /exec URL বসান
@@ -19342,7 +19344,7 @@ function renderLcoFeedbackPanel(){
   const field = (id, label, readonly) => `<div><label for="${id}">${label}${readonly ? '' : ' *'}</label><input type="text" id="${id}" maxlength="80" autocomplete="off" ${readonly ? 'readonly' : 'required'}></div>`;
   const questions = key => LCF_PRODUCTS.map((p, i) => `<div class="lcf-q"><span>${p}</span>
       <label><input type="radio" name="${key}${i}" value="Yes" required> Yes / হ্যাঁ</label>
-      <label><input type="radio" name="${key}${i}" value="No"> No / না</label></div>`).join('');
+      <label><input type="radio" name="${key}${i}" value="No" required> No / না</label></div>`).join('');
   panel.innerHTML = `
     <div class="lcf-card">
       <div class="lcf-head"><img src="logo.png" alt="GTPL KCBPL Logo"><h2>LCO / LBO Feedback Form</h2></div>
@@ -19361,6 +19363,20 @@ function renderLcoFeedbackPanel(){
       </form>
     </div>`;
   lcfFillAuto();
+  lcfEl('lcfLcoCode').addEventListener('input', ev => {
+    const el = ev.target, at = el.selectionStart;
+    el.value = el.value.toUpperCase();
+    el.setSelectionRange(at, at);
+  });
+  // কোনো প্রশ্ন বাদ থাকলে লাল দাগ
+  lcfEl('lcfForm').addEventListener('invalid', ev => {
+    const row = ev.target.closest('.lcf-q');
+    if(row){ row.classList.add('lcf-miss'); lcfMsg('সব প্রশ্নে Yes অথবা No বেছে নিন। / Please select Yes or No for every question.'); }
+  }, true);
+  lcfEl('lcfForm').addEventListener('change', ev => {
+    const row = ev.target.closest('.lcf-q');
+    if(row){ row.classList.remove('lcf-miss'); if(!lcfEl('lcfForm').querySelector('.lcf-miss')) lcfMsg(''); }
+  });
   lcfEl('lcfLcoCode').addEventListener('change', lcfCheckCode);
   lcfEl('lcfForm').addEventListener('submit', lcfSubmit);
 }
