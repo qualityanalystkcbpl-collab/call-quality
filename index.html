@@ -5338,6 +5338,11 @@ body.light-theme .ny-box .ny-sub .ny-new{color:#b45309;}
       </div>
 
       <div class="nav-section">
+      <div class="nav-label">LCO / LBO</div>
+      <div class="nav-item" data-tab="LCOFEEDBACK" onclick="switchTab('LCOFEEDBACK')"><span class="dot"></span>📞 LCO/LBO Feedback Form</div>
+      </div>
+
+      <div class="nav-section">
       <div class="nav-label">REPORT ISSUE</div>
       <div class="nav-item" data-tab="WRONGDISPO" onclick="switchTab('WRONGDISPO')"><span class="dot"></span>🚨 Submit wrong dispo/any issue<span class="nav-wd-new">NEW</span></div>
       </div>
@@ -5491,6 +5496,7 @@ body.light-theme .ny-box .ny-sub .ny-new{color:#b45309;}
       <div class="panel" id="panel-LOBDATA"></div>
       <div class="panel" id="panel-LEADFORM"></div>
       <div class="panel" id="panel-WRONGDISPO"></div>
+      <div class="panel" id="panel-LCOFEEDBACK"></div>
       <div class="panel" id="panel-NOTEPAD"></div>
       <!-- Updates panel -->
       
@@ -8994,6 +9000,8 @@ async function switchTab(tab){
       await renderLobDataPanel();
     } else if (tab === 'LEADFORM') {
       renderLeadFormPanel();
+    } else if (tab === 'LCOFEEDBACK') {
+      renderLcoFeedbackPanel();
     } else if (tab === 'WRONGDISPO') {
       renderWrongDispoPanel();
     } else if (tab === 'NOTEPAD') {
@@ -19293,5 +19301,116 @@ const NOTEPAD_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZkQIC
 })();
 </script>
 
+<!-- ========== LCO/LBO FEEDBACK FORM START ========== -->
+<style>
+.lcf-card{max-width:760px;margin:0 auto;background:#fff;color:#182233;border-radius:20px;box-shadow:0 18px 50px rgba(20,10,60,.3);overflow:hidden;}
+.lcf-head{text-align:center;padding:22px 20px 16px;border-bottom:4px solid #6c5ce7;}
+.lcf-head img{max-height:80px;max-width:240px;}
+.lcf-head h2{margin:10px 0 0;font-size:21px;color:#182233;}
+.lcf-body{padding:20px 24px 26px;}
+.lcf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+.lcf-card .lcf-grid label{display:block;font-size:12px;font-weight:700;color:#4a5568;margin:0 0 4px;}
+.lcf-card input[type=text],.lcf-card textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff !important;color:#182233 !important;font:inherit;}
+.lcf-card input[readonly]{background:#eef1f7 !important;}
+.lcf-card h3{font-size:15px;margin:22px 0 8px;color:#4c3fc0;}
+.lcf-q{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #e8ecf3;font-size:14px;}
+.lcf-q span{flex:1;}
+.lcf-card .lcf-q label{display:inline-flex;align-items:center;gap:4px;margin:0;min-width:52px;color:#182233;cursor:pointer;}
+.lcf-btn{margin-top:18px;width:100%;padding:13px;border:0;border-radius:12px;background:#6c5ce7;color:#fff;font-weight:700;font-size:15px;cursor:pointer;}
+.lcf-btn:disabled{opacity:.6;cursor:not-allowed;}
+.lcf-msg{margin-top:12px;text-align:center;font-weight:700;color:#c0392b;}
+.lcf-msg.ok{color:#15803d;}
+</style>
+<script>
+// এখানে Apps Script deploy করার পর পাওয়া /exec URL বসান
+const LCO_FEEDBACK_WEB_APP_URL = "PASTE_APPS_SCRIPT_URL_HERE";
+const LCF_PRODUCTS = ['CATV + BB Combo packages','CATV + BB + OTT (Playbox) packages','ONU + BB packages','ONU + BB + OTT Watcho + Playbox','IPTV + BB combo packages','BB + IPTV + OTT (Playbox)'];
+let lcfBusy = false;
+
+function lcfEl(id){ return document.getElementById(id); }
+function lcfMsg(text, ok){ const m = lcfEl('lcfMsg'); if(!m) return; m.textContent = text; m.className = 'lcf-msg' + (ok ? ' ok' : ''); }
+
+async function lcfApi(payload){
+  if(LCO_FEEDBACK_WEB_APP_URL.indexOf('PASTE_') === 0) throw new Error('Apps Script URL এখনও বসানো হয়নি।');
+  const res = await fetch(LCO_FEEDBACK_WEB_APP_URL, { method:'POST', body: JSON.stringify(payload) });
+  return res.json();
+}
+
+function renderLcoFeedbackPanel(){
+  const panel = lcfEl('panel-LCOFEEDBACK');
+  if(!panel || lcfEl('lcfForm')) return;   // আধা ভরা ফর্ম যেন tab বদলালে না মোছে
+  const field = (id, label, readonly) => `<div><label for="${id}">${label}${readonly ? '' : ' *'}</label><input type="text" id="${id}" maxlength="80" autocomplete="off" ${readonly ? 'readonly' : 'required'}></div>`;
+  const questions = key => LCF_PRODUCTS.map((p, i) => `<div class="lcf-q"><span>${p}</span>
+      <label><input type="radio" name="${key}${i}" value="Yes" required> Yes</label>
+      <label><input type="radio" name="${key}${i}" value="No"> No</label></div>`).join('');
+  panel.innerHTML = `
+    <div class="lcf-card">
+      <div class="lcf-head"><img src="logo.png" alt="GTPL KCBPL Logo"><h2>LCO / LBO Feedback Form</h2></div>
+      <form class="lcf-body" id="lcfForm">
+        <div class="lcf-grid">
+          ${field('lcfEmpCode','Agent Emp Code',true)}${field('lcfAgent','Agent Name',true)}${field('lcfDate','Date of Calling',true)}
+          ${field('lcfLcoCode','LCO/LBO Code')}${field('lcfLcoName','LCO/LBO Name')}
+          ${field('lcfSeCode','Sales Executive Emp Code')}${field('lcfSeName','Sales Executive Emp Name')}
+        </div>
+        <h3>1. Are you aware of the following products launched? *</h3>${questions('aw')}
+        <h3>2. Do you know how to activate any of these plans? *</h3>${questions('ac')}
+        <h3>3. Comments (optional)</h3>
+        <textarea id="lcfComments" rows="3" maxlength="1000"></textarea>
+        <button type="submit" class="lcf-btn" id="lcfSubmit">Submit</button>
+        <div class="lcf-msg" id="lcfMsg" aria-live="polite"></div>
+      </form>
+    </div>`;
+  lcfFillAuto();
+  lcfEl('lcfLcoCode').addEventListener('change', lcfCheckCode);
+  lcfEl('lcfForm').addEventListener('submit', lcfSubmit);
+}
+
+function lcfFillAuto(){
+  lcfEl('lcfEmpCode').value = empEmployeeId || localStorage.getItem('qa_emp_id') || '';
+  lcfEl('lcfAgent').value = empAgentName || localStorage.getItem('qa_emp_name') || '';
+  lcfEl('lcfDate').value = new Date().toLocaleDateString('en-GB', { timeZone:'Asia/Kolkata' });
+}
+
+async function lcfCheckCode(){
+  const code = lcfEl('lcfLcoCode').value.trim();
+  lcfEl('lcfSubmit').disabled = false; lcfMsg('');
+  if(!code) return;
+  try{
+    const r = await lcfApi({ action:'check', lcoCode: code });
+    if(lcfEl('lcfLcoCode').value.trim() !== code) return;
+    if(r.duplicate){
+      lcfEl('lcfSubmit').disabled = true;
+      lcfMsg('এই LCO/LBO code-এর ফর্ম আগেই জমা হয়েছে।');
+    }else if(r.master){
+      [['lcfLcoName','lcoName'],['lcfSeCode','seCode'],['lcfSeName','seName']].forEach(([id,k]) => { if(r.master[k]) lcfEl(id).value = r.master[k]; });
+    }
+  }catch(e){ console.error('LCO code check failed', e); }
+}
+
+async function lcfSubmit(ev){
+  ev.preventDefault();
+  if(lcfBusy) return;
+  lcfFillAuto();
+  const form = lcfEl('lcfForm');
+  const pick = key => LCF_PRODUCTS.map((p, i) => form.querySelector(`input[name="${key}${i}"]:checked`)?.value || '');
+  const val = id => lcfEl(id).value.trim();
+  if(!val('lcfEmpCode') || !val('lcfAgent')){ lcfMsg('Agent login দিয়ে ঢুকে ফর্ম ভরুন।'); return; }
+  const btn = lcfEl('lcfSubmit');
+  lcfBusy = true; btn.disabled = true; btn.textContent = 'Submitting...'; lcfMsg('');
+  try{
+    const r = await lcfApi({ action:'submit', empCode: val('lcfEmpCode'), agentName: val('lcfAgent'),
+      lcoCode: val('lcfLcoCode'), lcoName: val('lcfLcoName'), seCode: val('lcfSeCode'), seName: val('lcfSeName'),
+      awareness: pick('aw'), activation: pick('ac'), comments: val('lcfComments') });
+    if(r.ok){ form.reset(); lcfFillAuto(); lcfMsg('✅ জমা হয়েছে। Sr No: ' + r.srNo, true); }
+    else lcfMsg(r.error || 'Submit হয়নি, আবার চেষ্টা করুন।');
+  }catch(e){
+    console.error('LCO feedback submit failed', e);
+    lcfMsg(e.message.indexOf('Apps Script') === 0 ? e.message : 'Submit হয়নি। একটু পরে আবার চেষ্টা করুন।');
+  }finally{
+    lcfBusy = false; btn.disabled = false; btn.textContent = 'Submit';
+  }
+}
+</script>
+<!-- ========== LCO/LBO FEEDBACK FORM END ========== -->
 </body>
 </html>
