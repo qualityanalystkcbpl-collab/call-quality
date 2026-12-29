@@ -5074,6 +5074,11 @@ body.light-theme #loginScreen .field input{background:rgba(0,0,0,.03);}\
 @media (prefers-reduced-motion:reduce){.admin-word span{animation:none;opacity:.85;transform:none;}}
 .login-support-note{display:block;}
 </style>
+<style>
+.nav-wd-new{ margin-left:6px; font-size:9px; font-weight:800; letter-spacing:.6px; color:#E0524A; vertical-align:middle; animation:wdNavBlink 1s steps(2,start) infinite; }
+@keyframes wdNavBlink{ 0%,100%{ opacity:1; } 50%{ opacity:.15; } }
+@media (prefers-reduced-motion: reduce){ .nav-wd-new{ animation:none; } }
+</style>
 </head>
 <body>
 
@@ -5482,7 +5487,7 @@ body.light-theme #loginScreen .field input{background:rgba(0,0,0,.03);}\
 
       <div class="nav-section">
       <div class="nav-label">LCO / LBO</div>
-      <div class="nav-item" data-tab="LCOFEEDBACK" onclick="switchTab('LCOFEEDBACK')"><span class="dot"></span>📞 LCO/LBO Feedback Form</div>
+      <div class="nav-item" data-tab="LCOFEEDBACK" onclick="switchTab('LCOFEEDBACK')"><span class="dot"></span>📞 LCO/LBO Feedback Form<span class="nav-wd-new">NEW</span></div>
       <div class="nav-item" data-tab="LCODASH" onclick="switchTab('LCODASH')"><span class="dot"></span>📊 Feedback Dashboard</div>
       </div>
 
