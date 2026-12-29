@@ -8955,7 +8955,7 @@ async function switchTab(tab){
   if(tab === 'AGENTREPORT' && currentRole !== 'agent' && currentRole !== 'admin'){ tab = 'HOME'; }
   if(currentTab === 'NOTEPAD' && tab !== 'NOTEPAD' && typeof npFlushIfLeaving === 'function'){ npFlushIfLeaving(); }
   currentTab = tab;
-  if(leadFormAutoLogoutPaused && tab !== 'LEADFORM' && typeof scheduleFixedAutoLogout === 'function'){
+  if(leadFormAutoLogoutPaused && tab !== 'LEADFORM' && tab !== 'LCOFEEDBACK' && typeof scheduleFixedAutoLogout === 'function'){
     leadFormAutoLogoutPaused = false;
     scheduleFixedAutoLogout(); // resume normal auto-logout enforcement now that the Lead Entry Form is closed
   }
@@ -19353,6 +19353,9 @@ async function lcfApi(payload){
 
 function renderLcoFeedbackPanel(){
   const panel = lcfEl('panel-LCOFEEDBACK');
+  // এই ফর্মের tab-এ থাকলে auto-logout বন্ধ থাকবে; অন্য tab-এ গেলে switchTab() আবার চালু করে
+  leadFormAutoLogoutPaused = true;
+  if(empInactivityTimeout){ clearTimeout(empInactivityTimeout); empInactivityTimeout = null; }
   if(!panel || lcfEl('lcfForm')) return;   // আধা ভরা ফর্ম যেন tab বদলালে না মোছে
   const field = (id, label, readonly) => `<div><label for="${id}">${label}${readonly ? '' : ' *'}</label><input type="text" id="${id}" maxlength="80" autocomplete="off" ${readonly ? 'readonly' : 'required'}></div>`;
   const questions = key => LCF_PRODUCTS.map((p, i) => `<div class="lcf-q"><span>${p}</span>
