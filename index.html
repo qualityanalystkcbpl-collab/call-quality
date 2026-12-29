@@ -1761,7 +1761,7 @@ aside
 }
 @media(max-width:600px){
   .sql-match-grid{grid-template-columns:repeat(2,minmax(105px,1fr));}
-  .sql-match-details{grid-template-columns:1fr;}
+  .sql-match-details{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));}
 }
 
 /* ============================================================
@@ -1946,7 +1946,7 @@ aside
 }
 @media(max-width:1000px){
   .sql-status-grid{grid-template-columns:repeat(2,minmax(150px,1fr));}
-  .sql-action-grid{grid-template-columns:1fr;}
+  .sql-action-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));}
 }
 @media(max-width:600px){
   .sql-status-grid{grid-template-columns:1fr 1fr;}
@@ -2622,7 +2622,7 @@ main.content{flex:1;padding:0 24px 80px 0;min-width:0;}
   text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;
 }
 @media (max-width: 900px){
-  .analysis-grid{grid-template-columns:1fr;}
+  .analysis-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));}
 }
 .chart-anim-in{
   animation:chartBoxIn .6s cubic-bezier(.22,1,.36,1);
@@ -2630,7 +2630,7 @@ main.content{flex:1;padding:0 24px 80px 0;min-width:0;}
 /* LOB Wise Data — shrink Monthly Trend & Overall Average chart boxes, single-column grid since
    Latest Month / Performance Tier Distribution charts were removed */
 .lobdata-trend-box{ height:190px; }
-.lobdata-avg-only-grid{ grid-template-columns:1fr; max-width:520px; }
+.lobdata-avg-only-grid{ grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); max-width:520px; }
 .lobdata-avg-box{ height:230px; }
 @keyframes chartBoxIn{
   0%{ opacity:0; transform:translateY(14px) scale(.97); }
@@ -4549,7 +4549,7 @@ transform:translateY(0);
 .agent-report-fail-item .fail-count{font-size:12px;font-weight:800;color:var(--need);}
 .agent-report-empty{padding:25px;text-align:center;color:var(--text-muted);border:1px dashed var(--border);border-radius:10px;}
 .agent-report-note{font-size:11px;color:var(--text-muted);margin-top:10px;}
-@media(max-width:800px){.agent-report-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.agent-report-fail-list{grid-template-columns:1fr;}}
+@media(max-width:800px){.agent-report-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.agent-report-fail-list{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));}}
 @media(max-width:520px){.agent-report-grid{grid-template-columns:1fr 1fr;}.agent-report-name{font-size:22px;}}
 </style>
 
@@ -10703,7 +10703,7 @@ function renderWrongDispoPanel(){
       @keyframes wdShine{ to{ left:140%; } }
       .wd-submit:disabled{ opacity:.6; cursor:not-allowed; }
       #wdMsg{ display:none; margin-top:14px; font-size:13.5px; font-weight:600; text-align:center; }
-      @media (max-width:640px){ .wd-grid{ grid-template-columns:1fr; } .wd-body{ padding:20px 18px 26px; } .wd-head{ padding:22px 18px 36px; } .wd-ico{ width:48px; height:48px; font-size:24px; } .wd-head h1{ font-size:19px; } }
+      @media (max-width:640px){ .wd-grid{ grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); } .wd-body{ padding:20px 18px 26px; } .wd-head{ padding:22px 18px 36px; } .wd-ico{ width:48px; height:48px; font-size:24px; } .wd-head h1{ font-size:19px; } }
       @media (prefers-reduced-motion: reduce){ .wd-card, .wd-head, .wd-bub, .wd-ico, .wd-wave, .wd-submit{ animation:none !important; } }
       @keyframes wdSpinA{ from{transform:translate(-50%,-50%) rotate(0deg);} to{transform:translate(-50%,-50%) rotate(360deg);} }
       .wd-submit{ isolation:isolate; }
@@ -19308,7 +19308,7 @@ const NOTEPAD_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZkQIC
 .lcf-head img{max-height:80px;max-width:240px;}
 .lcf-head h2{margin:10px 0 0;font-size:21px;color:#182233;}
 .lcf-body{padding:20px 24px 26px;}
-.lcf-grid{align-items:end;display:grid;grid-template-columns:1fr;gap:12px;}
+.lcf-grid{align-items:end;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;}
 .lcf-card .lcf-grid label{display:block;font-size:12px;font-weight:700;color:#4a5568;margin:0 0 4px;}
 .lcf-card input[type=text],.lcf-card textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff !important;color:#182233 !important;font:inherit;}
 .lcf-card input[readonly]{background:#eef1f7 !important;}
@@ -19320,6 +19320,11 @@ const NOTEPAD_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZkQIC
 .lcf-btn:disabled{opacity:.6;cursor:not-allowed;}
 .lcf-msg{margin-top:12px;text-align:center;font-weight:700;color:#c0392b;}
 .lcf-msg.ok{color:#15803d;}
+.lcf-box{border:1px solid #cbd5e1;border-radius:14px;padding:12px 14px;margin-bottom:12px;background:#f8faff;}
+.lcf-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:end;}
+.lcf-card .lcf-auto label{display:block;font-size:10px;font-weight:700;color:#64748b;margin:0 0 2px;}
+.lcf-card .lcf-auto input[type=text]{padding:4px 8px;font-size:12px;border-radius:7px;}
+.lcf-card #lcfDate{color:#1d4ed8 !important;font-weight:700;}
 .lcf-q.lcf-miss{background:#fde8e8;border-left:4px solid #c0392b;}
 #lcfLcoCode{text-transform:uppercase;}
 </style>
@@ -19349,8 +19354,10 @@ function renderLcoFeedbackPanel(){
     <div class="lcf-card">
       <div class="lcf-head"><img src="logo.png" alt="GTPL KCBPL Logo"><h2>LCO / LBO Feedback Form</h2></div>
       <form class="lcf-body" id="lcfForm">
-        <div class="lcf-grid">
-          ${field('lcfEmpCode','Agent Emp Code / এজেন্টের এমপ্লয়ি কোড',true)}${field('lcfAgent','Agent Name / এজেন্টের নাম',true)}${field('lcfDate','Date of Calling / কল করার তারিখ',true)}
+        <div class="lcf-box lcf-auto">
+          ${field('lcfEmpCode','Agent Emp Code / এজেন্টের এমপ্লয়ি কোড',true)}${field('lcfAgent','Agent Name / এজেন্টের নাম',true)}${field('lcfDate','Date & Time of Calling / কল করার তারিখ ও সময়',true)}
+        </div>
+        <div class="lcf-box lcf-grid">
           ${field('lcfLcoCode','LCO/LBO Code / LCO/LBO কোড')}${field('lcfLcoName','LCO/LBO Name / LCO/LBO-র নাম')}
           ${field('lcfSeCode','Sales Executive Emp Code / সেলস এক্সিকিউটিভের কোড')}${field('lcfSeName','Sales Executive Emp Name / সেলস এক্সিকিউটিভের নাম')}
         </div>
@@ -19381,10 +19388,16 @@ function renderLcoFeedbackPanel(){
   lcfEl('lcfForm').addEventListener('submit', lcfSubmit);
 }
 
+function lcfTick(){
+  const el = lcfEl('lcfDate');
+  if(el) el.value = new Date().toLocaleString('en-GB', { timeZone:'Asia/Kolkata', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true });
+}
+
 function lcfFillAuto(){
   lcfEl('lcfEmpCode').value = empEmployeeId || localStorage.getItem('qa_emp_id') || '';
   lcfEl('lcfAgent').value = empAgentName || localStorage.getItem('qa_emp_name') || '';
-  lcfEl('lcfDate').value = new Date().toLocaleDateString('en-GB', { timeZone:'Asia/Kolkata' });
+  lcfTick();
+  if(!window.lcfClock) window.lcfClock = setInterval(lcfTick, 1000);
 }
 
 async function lcfCheckCode(){
