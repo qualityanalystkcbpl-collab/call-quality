@@ -23194,6 +23194,9 @@ const NOTEPAD_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZkQIC
 .lcf-card #lcfDate{color:#1d4ed8 !important;font-weight:700;}
 .lcf-q.lcf-miss{background:#fde8e8;border-left:4px solid #c0392b;}
 #lcfLcoCode{text-transform:uppercase;}
+.lcf-card input.lcf-loading[type=text]{background:linear-gradient(90deg,#eef1f7 25%,#dcd8fb 50%,#eef1f7 75%) !important;background-size:200% 100% !important;animation:lcfShimmer 1s linear infinite;}
+.lcf-card input.lcf-loading::placeholder{color:#4c3fc0;font-weight:700;}
+@keyframes lcfShimmer{to{background-position:-200% 0;}}
 </style>
 <script>
 // এখানে Apps Script deploy করার পর পাওয়া /exec URL বসান
@@ -23256,6 +23259,9 @@ function renderLcoFeedbackPanel(){
     if(row){ row.classList.remove('lcf-miss'); if(!lcfEl('lcfForm').querySelector('.lcf-miss')) lcfMsg(''); }
   });
   lcfEl('lcfLcoCode').addEventListener('change', lcfCheckCode);
+  lcfEl('lcfLcoCode').addEventListener('keydown', ev => {
+    if(ev.key === 'Enter'){ ev.preventDefault(); lcfCheckCode(); }   // Enter চাপলে ফর্ম জমা নয়, তথ্য খোঁজা
+  });
   lcfEl('lcfForm').addEventListener('submit', lcfSubmit);
 }
 
@@ -23279,12 +23285,23 @@ function lcfClearAuto(){
   LCF_MASTER.forEach(([id]) => { const el = lcfEl(id); if(el.readOnly){ el.value = ''; el.readOnly = false; } });
 }
 
+function lcfLoading(on){
+  LCF_MASTER.forEach(([id]) => {
+    const el = lcfEl(id);
+    el.classList.toggle('lcf-loading', on);
+    el.placeholder = on ? 'Loading...' : '';
+    if(on){ el.value = ''; el.readOnly = true; }
+    else if(!el.value) el.readOnly = false;
+  });
+  lcfEl('lcfSubmit').disabled = on;
+}
+
 function lcfCodeTyped(){
   clearTimeout(lcfTimer);
   lcfChecked = '';
+  lcfLoading(false);
   lcfClearAuto();
-  lcfEl('lcfSubmit').disabled = false; lcfMsg('');
-  if(lcfEl('lcfLcoCode').value.trim().length >= 6) lcfTimer = setTimeout(lcfCheckCode, 700);
+  lcfMsg('');
 }
 
 async function lcfCheckCode(){
@@ -23292,11 +23309,14 @@ async function lcfCheckCode(){
   const code = lcfEl('lcfLcoCode').value.trim();
   if(!code || code === lcfChecked) return;
   lcfChecked = code;
+  lcfLoading(true);
   lcfMsg('তথ্য খোঁজা হচ্ছে... / Searching...', true);
   try{
     const r = await lcfApi({ action:'check', lcoCode: code });
     if(lcfEl('lcfLcoCode').value.trim() !== code) return;
+    lcfLoading(false);
     lcfMsg('');
+    if(!r.ok) throw new Error(r.error || 'check failed');
     if(r.master){
       LCF_MASTER.forEach(([id,k]) => { if(r.master[k]){ lcfEl(id).value = r.master[k]; lcfEl(id).readOnly = true; } });
     }
@@ -23308,6 +23328,8 @@ async function lcfCheckCode(){
     }
   }catch(e){
     console.error('LCO code check failed', e);
+    if(lcfEl('lcfLcoCode').value.trim() !== code) return;
+    lcfLoading(false);
     lcfChecked = ''; lcfMsg('তথ্য আনা যায়নি, হাতে লিখুন।');
   }
 }
