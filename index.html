@@ -19308,7 +19308,7 @@ const NOTEPAD_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZkQIC
 .lcf-head img{max-height:80px;max-width:240px;}
 .lcf-head h2{margin:10px 0 0;font-size:21px;color:#182233;}
 .lcf-body{padding:20px 24px 26px;}
-.lcf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+.lcf-grid{align-items:end;display:grid;grid-template-columns:1fr;gap:12px;}
 .lcf-card .lcf-grid label{display:block;font-size:12px;font-weight:700;color:#4a5568;margin:0 0 4px;}
 .lcf-card input[type=text],.lcf-card textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff !important;color:#182233 !important;font:inherit;}
 .lcf-card input[readonly]{background:#eef1f7 !important;}
@@ -19341,20 +19341,20 @@ function renderLcoFeedbackPanel(){
   if(!panel || lcfEl('lcfForm')) return;   // আধা ভরা ফর্ম যেন tab বদলালে না মোছে
   const field = (id, label, readonly) => `<div><label for="${id}">${label}${readonly ? '' : ' *'}</label><input type="text" id="${id}" maxlength="80" autocomplete="off" ${readonly ? 'readonly' : 'required'}></div>`;
   const questions = key => LCF_PRODUCTS.map((p, i) => `<div class="lcf-q"><span>${p}</span>
-      <label><input type="radio" name="${key}${i}" value="Yes" required> Yes</label>
-      <label><input type="radio" name="${key}${i}" value="No"> No</label></div>`).join('');
+      <label><input type="radio" name="${key}${i}" value="Yes" required> Yes / হ্যাঁ</label>
+      <label><input type="radio" name="${key}${i}" value="No"> No / না</label></div>`).join('');
   panel.innerHTML = `
     <div class="lcf-card">
       <div class="lcf-head"><img src="logo.png" alt="GTPL KCBPL Logo"><h2>LCO / LBO Feedback Form</h2></div>
       <form class="lcf-body" id="lcfForm">
         <div class="lcf-grid">
-          ${field('lcfEmpCode','Agent Emp Code',true)}${field('lcfAgent','Agent Name',true)}${field('lcfDate','Date of Calling',true)}
-          ${field('lcfLcoCode','LCO/LBO Code')}${field('lcfLcoName','LCO/LBO Name')}
-          ${field('lcfSeCode','Sales Executive Emp Code')}${field('lcfSeName','Sales Executive Emp Name')}
+          ${field('lcfEmpCode','Agent Emp Code / এজেন্টের এমপ্লয়ি কোড',true)}${field('lcfAgent','Agent Name / এজেন্টের নাম',true)}${field('lcfDate','Date of Calling / কল করার তারিখ',true)}
+          ${field('lcfLcoCode','LCO/LBO Code / LCO/LBO কোড')}${field('lcfLcoName','LCO/LBO Name / LCO/LBO-র নাম')}
+          ${field('lcfSeCode','Sales Executive Emp Code / সেলস এক্সিকিউটিভের কোড')}${field('lcfSeName','Sales Executive Emp Name / সেলস এক্সিকিউটিভের নাম')}
         </div>
-        <h3>1. Are you aware of the following products launched? *</h3>${questions('aw')}
-        <h3>2. Do you know how to activate any of these plans? *</h3>${questions('ac')}
-        <h3>3. Comments (optional)</h3>
+        <h3>1. Are you aware of the following products launched? *<br>নিচের যে প্রোডাক্টগুলো লঞ্চ হয়েছে, সেগুলোর কথা কি আপনি জানেন?</h3>${questions('aw')}
+        <h3>2. Do you know how to activate any of these plans? *<br>এই প্ল্যানগুলো কীভাবে অ্যাক্টিভেট করতে হয়, আপনি কি জানেন?</h3>${questions('ac')}
+        <h3>3. Comments (optional)<br>মন্তব্য (ঐচ্ছিক)</h3>
         <textarea id="lcfComments" rows="3" maxlength="1000"></textarea>
         <button type="submit" class="lcf-btn" id="lcfSubmit">Submit</button>
         <div class="lcf-msg" id="lcfMsg" aria-live="polite"></div>
