@@ -19359,8 +19359,8 @@ function renderLcoFeedbackPanel(){
   if(!panel || lcfEl('lcfForm')) return;   // আধা ভরা ফর্ম যেন tab বদলালে না মোছে
   const field = (id, label, readonly) => `<div><label for="${id}">${label}${readonly ? '' : ' *'}</label><input type="text" id="${id}" maxlength="80" autocomplete="off" ${readonly ? 'readonly' : 'required'}></div>`;
   const questions = key => LCF_PRODUCTS.map((p, i) => `<div class="lcf-q"><span>${p}</span>
-      <label><input type="radio" name="${key}${i}" value="Yes" required> Yes / হ্যাঁ</label>
-      <label><input type="radio" name="${key}${i}" value="No" required> No / না</label></div>`).join('');
+      <label><input type="radio" name="${key}${i}" value="Yes" required> Yes</label>
+      <label><input type="radio" name="${key}${i}" value="No" required> No</label></div>`).join('');
   panel.innerHTML = `
     <div class="lcf-card">
       <div class="lcf-head"><img src="logo.png" alt="GTPL KCBPL Logo"><h2>LCO / LBO Feedback Form</h2></div>
