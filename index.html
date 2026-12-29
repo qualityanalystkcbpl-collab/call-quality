@@ -5340,6 +5340,7 @@ body.light-theme .ny-box .ny-sub .ny-new{color:#b45309;}
       <div class="nav-section">
       <div class="nav-label">LCO / LBO</div>
       <div class="nav-item" data-tab="LCOFEEDBACK" onclick="switchTab('LCOFEEDBACK')"><span class="dot"></span>📞 LCO/LBO Feedback Form</div>
+      <div class="nav-item" data-tab="LCODASH" onclick="switchTab('LCODASH')"><span class="dot"></span>📊 Feedback Dashboard</div>
       </div>
 
       <div class="nav-section">
@@ -5497,6 +5498,7 @@ body.light-theme .ny-box .ny-sub .ny-new{color:#b45309;}
       <div class="panel" id="panel-LEADFORM"></div>
       <div class="panel" id="panel-WRONGDISPO"></div>
       <div class="panel" id="panel-LCOFEEDBACK"></div>
+      <div class="panel" id="panel-LCODASH"></div>
       <div class="panel" id="panel-NOTEPAD"></div>
       <!-- Updates panel -->
       
@@ -9000,6 +9002,8 @@ async function switchTab(tab){
       await renderLobDataPanel();
     } else if (tab === 'LEADFORM') {
       renderLeadFormPanel();
+    } else if (tab === 'LCODASH') {
+      await renderLcoDashPanel();
     } else if (tab === 'LCOFEEDBACK') {
       renderLcoFeedbackPanel();
     } else if (tab === 'WRONGDISPO') {
@@ -19476,5 +19480,147 @@ async function lcfSubmit(ev){
 }
 </script>
 <!-- ========== LCO/LBO FEEDBACK FORM END ========== -->
+<!-- ========== LCO/LBO FEEDBACK DASHBOARD START ========== -->
+<style>
+.lcd{color:#182233;display:flex;flex-direction:column;gap:14px;min-width:0;}
+.lcd-card{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 8px 26px rgba(15,25,45,.18);min-width:0;}
+.lcd-card h3{margin:0 0 10px;font-size:15px;color:#182233;}
+.lcd-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.lcd-bar h2{margin:0 auto 0 0;font-size:19px;color:#182233;}
+.lcd input,.lcd select{padding:8px 11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff !important;color:#182233 !important;font:inherit;font-size:13px;}
+.lcd input{flex:1;min-width:220px;}
+.lcd button{padding:8px 14px;border:0;border-radius:9px;background:#6c5ce7;color:#fff;font-weight:700;font-size:13px;cursor:pointer;}
+.lcd button.off{background:#e8e6fb;color:#4c3fc0;}
+.lcd-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
+.lcd-tile{background:#f4f6fc;border-radius:12px;padding:12px;font-size:12px;color:#526079;}
+.lcd-tile b{display:block;font-size:24px;color:#182233;}
+.lcd-legend{display:flex;gap:16px;font-size:12px;margin-bottom:8px;color:#182233;}
+.lcd-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;}
+.lcd-row{display:grid;grid-template-columns:minmax(120px,230px) 1fr;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #eef1f7;font-size:12px;}
+.lcd-track{display:flex;align-items:center;gap:6px;height:15px;margin:2px 0;font-size:11px;}
+.lcd-track span{display:block;height:11px;border-radius:0 4px 4px 0;}
+.lcd-aw{background:#2a6fdb;}.lcd-ac{background:#d9730d;}
+.lcd-scroll{overflow:auto;max-height:430px;border:1px solid #e2e8f0;border-radius:10px;}
+.lcd table{border-collapse:collapse;width:100%;font-size:12px;color:#182233;}
+.lcd th,.lcd td{padding:7px 9px;border:1px solid #e2e8f0;text-align:left;white-space:nowrap;color:#182233;}
+.lcd th{position:sticky;top:0;background:#e8e6fb;font-size:11px;}
+.lcd td.y{background:#e3f6e9;}.lcd td.n{background:#fde8e8;}
+</style>
+<script>
+let lcdRows = [], lcdHeaders = [], lcdGroup = 'lco';
+const LCD_PAGE_MAX = 500;
+
+async function renderLcoDashPanel(){
+  const panel = lcfEl('panel-LCODASH');
+  if(!panel) return;
+  if(!lcfEl('lcdRoot')){
+    panel.innerHTML = `<div class="lcd" id="lcdRoot">
+      <div class="lcd-card">
+        <div class="lcd-bar"><h2>📊 LCO / LBO Feedback Dashboard</h2><button type="button" id="lcdRefresh">⟳ Refresh</button></div>
+        <div class="lcd-bar" style="margin-top:10px">
+          <input type="search" id="lcdSearch" placeholder="Search: LCO code / name, Sales Executive, agent, date..." aria-label="Search">
+          <select id="lcdLco" aria-label="LCO/LBO"></select><select id="lcdSe" aria-label="Sales Executive"></select>
+        </div>
+        <div id="lcdMsg" style="margin-top:8px;font-weight:700;font-size:13px"></div>
+      </div>
+      <div class="lcd-card"><div class="lcd-tiles" id="lcdTiles"></div></div>
+      <div class="lcd-card"><h3>Product wise (Yes %)</h3><div id="lcdProducts"></div></div>
+      <div class="lcd-card">
+        <div class="lcd-bar"><h3 style="margin:0 auto 0 0">Group wise data</h3><button type="button" data-g="lco">LCO/LBO wise</button><button type="button" data-g="se">Sales Executive wise</button></div>
+        <div id="lcdGroupChart" style="max-height:340px;overflow:auto;margin:10px 0"></div>
+        <div class="lcd-scroll" id="lcdGroupTable"></div>
+      </div>
+      <div class="lcd-card">
+        <div class="lcd-bar"><h3 style="margin:0 auto 0 0">Raw Data</h3><button type="button" id="lcdCsv">⬇ Download CSV</button></div>
+        <div class="lcd-scroll" id="lcdRaw" style="margin-top:10px"></div>
+      </div></div>`;
+    lcfEl('lcdRefresh').addEventListener('click', lcdLoad);
+    lcfEl('lcdSearch').addEventListener('input', lcdDraw);
+    lcfEl('lcdLco').addEventListener('change', lcdDraw);
+    lcfEl('lcdSe').addEventListener('change', lcdDraw);
+    lcfEl('lcdCsv').addEventListener('click', lcdCsv);
+    panel.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { lcdGroup = b.dataset.g; lcdDraw(); }));
+  }
+  lcdDraw();
+  lcdLoad();   // await না করে — পেজ সঙ্গে সঙ্গে খুলবে, ডেটা পরে আসবে
+}
+
+async function lcdLoad(){
+  const msg = lcfEl('lcdMsg');
+  msg.style.color = '#526079'; msg.textContent = 'ডেটা লোড হচ্ছে... / Loading...';
+  try{
+    const r = await lcfApi({ action:'list' });
+    if(!r.ok) throw new Error(r.error === 'Unknown action' ? 'নতুন Code.gs দিয়ে Apps Script আবার deploy করুন।' : r.error);
+    lcdHeaders = r.headers; lcdRows = r.rows.slice().reverse();   // নতুন এন্ট্রি আগে
+    msg.textContent = '';
+    lcdFillSelect('lcdLco', 'All LCO/LBO', 5, 6);
+    lcdFillSelect('lcdSe', 'All Sales Executives', 7, 8);
+    lcdDraw();
+  }catch(e){
+    console.error('Feedback dashboard load failed', e);
+    msg.style.color = '#c0392b'; msg.textContent = 'ডেটা লোড হয়নি: ' + e.message;
+  }
+}
+
+const lcdSeKey = r => String(r[7]).trim().toUpperCase();
+
+function lcdFillSelect(id, all, codeCol, nameCol){
+  const el = lcfEl(id), old = el.value, map = new Map();
+  lcdRows.forEach(r => map.set(String(r[codeCol]).trim().toUpperCase(), r[codeCol] + ' - ' + r[nameCol]));
+  el.innerHTML = `<option value="">${all}</option>` + [...map].sort((a,b) => a[1].localeCompare(b[1])).map(([k,v]) => `<option value="${escapeAttr(k)}">${escapeHtml(v)}</option>`).join('');
+  el.value = map.has(old) ? old : '';
+}
+
+function lcdFiltered(){
+  const q = lcfEl('lcdSearch').value.trim().toLowerCase(), lco = lcfEl('lcdLco').value, se = lcfEl('lcdSe').value;
+  return lcdRows.filter(r => (!lco || String(r[5]).trim().toUpperCase() === lco) && (!se || lcdSeKey(r) === se) && (!q || r.join(' | ').toLowerCase().includes(q)));
+}
+
+const lcdPct = (yes, total) => total ? Math.round(yes * 100 / total) : 0;
+const lcdYes = (rows, col) => rows.filter(r => r[col] === 'Yes').length;
+function lcdBars(label, aw, ac){
+  const bar = (cls, name, v) => `<div class="lcd-track" title="${name}: ${v}%"><span class="${cls}" style="width:calc((100% - 45px) * ${v / 100})"></span>${v}%</div>`;
+  return `<div class="lcd-row"><div>${escapeHtml(label)}</div><div>${bar('lcd-aw','Awareness',aw)}${bar('lcd-ac','Activation',ac)}</div></div>`;
+}
+const LCD_LEGEND = '<div class="lcd-legend"><span><i class="lcd-aw"></i>Awareness</span><span><i class="lcd-ac"></i>Activation</span></div>';
+
+function lcdDraw(){
+  const rows = lcdFiltered(), n = rows.length, six = [0,1,2,3,4,5];
+  const sum = start => six.reduce((t, i) => t + lcdYes(rows, start + i), 0);
+  lcfEl('lcdTiles').innerHTML = [['Total Feedback', n], ['LCO / LBO', new Set(rows.map(r => r[5])).size], ['Sales Executives', new Set(rows.map(lcdSeKey)).size],
+    ['Awareness (Yes)', lcdPct(sum(9), n * 6) + '%'], ['Activation (Yes)', lcdPct(sum(15), n * 6) + '%']]
+    .map(([k,v]) => `<div class="lcd-tile">${k}<b>${v}</b></div>`).join('');
+  const none = '<div style="padding:12px;font-size:13px">No data</div>';
+
+  lcfEl('lcdProducts').innerHTML = n ? LCD_LEGEND + LCF_PRODUCTS.map((p, i) => lcdBars(p, lcdPct(lcdYes(rows, 9 + i), n), lcdPct(lcdYes(rows, 15 + i), n))).join('') : none;
+
+  document.querySelectorAll('#panel-LCODASH [data-g]').forEach(b => b.classList.toggle('off', b.dataset.g !== lcdGroup));
+  const [codeCol, nameCol] = lcdGroup === 'lco' ? [5, 6] : [7, 8];
+  const groups = new Map();
+  rows.forEach(r => { const k = String(r[codeCol]).trim().toUpperCase(); if(!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+  const list = [...groups.values()].sort((a,b) => b.length - a.length);
+  const label = g => g[0][codeCol] + ' - ' + g[0][nameCol];
+  const avg = (g, start) => lcdPct(six.reduce((t, i) => t + lcdYes(g, start + i), 0), g.length * 6);
+  lcfEl('lcdGroupChart').innerHTML = n ? LCD_LEGEND + list.map(g => lcdBars(`${label(g)} (${g.length})`, avg(g, 9), avg(g, 15))).join('') : none;
+  const cols = ['Awareness','Activation'].flatMap(t => LCF_PRODUCTS.map(p => `${t} - ${p}`));
+  lcfEl('lcdGroupTable').innerHTML = n ? `<table><thead><tr><th>${lcdGroup === 'lco' ? 'LCO/LBO' : 'Sales Executive'}</th><th>Feedback</th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${
+    list.map(g => `<tr><td>${escapeHtml(label(g))}</td><td>${g.length}</td>${cols.map((c, i) => { const y = lcdYes(g, 9 + i); return `<td>${y}/${g.length} (${lcdPct(y, g.length)}%)</td>`; }).join('')}</tr>`).join('')}</tbody></table>` : none;
+
+  lcfEl('lcdRaw').innerHTML = n ? `<table><thead><tr>${lcdHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${
+    rows.slice(0, LCD_PAGE_MAX).map(r => `<tr>${r.map(v => `<td${v === 'Yes' ? ' class="y"' : v === 'No' ? ' class="n"' : ''}>${escapeHtml(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>${
+    n > LCD_PAGE_MAX ? `<div style="padding:10px;font-size:12px">প্রথম ${LCD_PAGE_MAX} টা দেখানো হচ্ছে (মোট ${n})। সব পেতে CSV download করুন।</div>` : ''}` : none;
+}
+
+function lcdCsv(){
+  const cell = v => { let t = String(v); if(/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+  const csv = '\ufeff' + [lcdHeaders, ...lcdFiltered()].map(r => r.map(cell).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
+  a.download = 'LCO_LBO_Feedback.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+</script>
+<!-- ========== LCO/LBO FEEDBACK DASHBOARD END ========== -->
 </body>
 </html>
