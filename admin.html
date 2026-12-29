@@ -23163,7 +23163,7 @@ const NOTEPAD_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZkQIC
 .lcf-head h2{margin:10px 0 0;font-size:21px;color:#182233;}
 .lcf-body{padding:20px 24px 26px;}
 .lcf-grid{align-items:end;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;}
-.lcf-card .lcf-grid label{display:block;font-size:12px;font-weight:700;color:#4a5568;margin:0 0 4px;}
+.lcf-card .lcf-grid label{display:block;font-size:10px;font-weight:700;color:#4a5568;margin:0 0 4px;}
 .lcf-card input[type=text],.lcf-card textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff !important;color:#182233 !important;font:inherit;}
 .lcf-card input[readonly]{background:#eef1f7 !important;}
 .lcf-card h3{font-size:15px;margin:22px 0 8px;color:#4c3fc0;}
@@ -23223,8 +23223,8 @@ function renderLcoFeedbackPanel(){
           ${field('lcfEmpCode','Agent Emp Code / এজেন্টের এমপ্লয়ি কোড',true)}${field('lcfAgent','Agent Name / এজেন্টের নাম',true)}${field('lcfDate','Date & Time of Calling / কল করার তারিখ ও সময়',true)}
         </div>
         <div class="lcf-box lcf-grid">
-          ${field('lcfLcoCode','LCO/LBO Code / LCO/LBO কোড')}${field('lcfLcoName','LCO/LBO Name / LCO/LBO-র নাম')}
-          ${field('lcfSeCode','Sales Executive Emp Code / সেলস এক্সিকিউটিভের কোড')}${field('lcfSeName','Sales Executive Emp Name / সেলস এক্সিকিউটিভের নাম')}
+          ${field('lcfLcoCode','LCO/LBO Code')}${field('lcfLcoName','LCO/LBO Name')}
+          ${field('lcfSeCode','Sales Executive Emp Code')}${field('lcfSeName','Sales Executive Emp Name')}
         </div>
         <h3>1. Are you aware of the following products launched? *<br>নিচের যে প্রোডাক্টগুলো লঞ্চ হয়েছে, সেগুলোর কথা কি আপনি জানেন?</h3>${questions('aw')}
         <h3>2. Do you know how to activate any of these plans? *<br>এই প্ল্যানগুলো কীভাবে অ্যাক্টিভেট করতে হয়, আপনি কি জানেন?</h3>${questions('ac')}
