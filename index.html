@@ -19320,6 +19320,14 @@ const NOTEPAD_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZkQIC
 .lcf-btn:disabled{opacity:.6;cursor:not-allowed;}
 .lcf-msg{margin-top:12px;text-align:center;font-weight:700;color:#c0392b;}
 .lcf-msg.ok{color:#15803d;}
+.lcf-over{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(8,12,30,.65);overflow:hidden;}
+.lcf-pop{position:relative;z-index:1;background:#fff;color:#182233;border-radius:18px;padding:28px 34px;text-align:center;min-width:250px;font-size:18px;font-weight:700;box-shadow:0 20px 60px rgba(0,0,0,.45);}
+.lcf-pop small{display:block;margin-top:6px;font-size:13px;font-weight:600;color:#64748b;}
+.lcf-spin{width:46px;height:46px;margin:0 auto 14px;border-radius:50%;border:5px solid #ddd9fb;border-top-color:#6c5ce7;animation:lcfSpin .8s linear infinite;}
+.lcf-tick{font-size:46px;margin-bottom:8px;}
+.lcf-flower{position:absolute;top:-50px;pointer-events:none;animation:lcfFall linear forwards;}
+@keyframes lcfSpin{to{transform:rotate(360deg);}}
+@keyframes lcfFall{to{transform:translate(var(--dx),calc(100vh + 100px)) rotate(540deg);}}
 .lcf-box{border:1px solid #cbd5e1;border-radius:14px;padding:12px 14px;margin-bottom:12px;background:#f8faff;}
 .lcf-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:end;}
 .lcf-card .lcf-auto label{display:block;font-size:10px;font-weight:700;color:#64748b;margin:0 0 2px;}
@@ -19330,7 +19338,7 @@ const NOTEPAD_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZkQIC
 </style>
 <script>
 // এখানে Apps Script deploy করার পর পাওয়া /exec URL বসান
-const LCO_FEEDBACK_WEB_APP_URL = "PASTE_APPS_SCRIPT_URL_HERE";
+const LCO_FEEDBACK_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwz6j4Vg4Cd-4rPz5VgtFm-aqdXJ10hQziLZ2k59MYr8ctO-O73l6HnrBg7UbCXNXQ1hg/exec";
 const LCF_PRODUCTS = ['CATV + BB Combo packages','CATV + BB + OTT (Playbox) packages','ONU + BB packages','ONU + BB + OTT Watcho + Playbox','IPTV + BB combo packages','BB + IPTV + OTT (Playbox)'];
 let lcfBusy = false;
 
@@ -19416,6 +19424,27 @@ async function lcfCheckCode(){
   }catch(e){ console.error('LCO code check failed', e); }
 }
 
+function lcfOverlay(html){
+  let o = lcfEl('lcfOver');
+  if(!o){ o = document.createElement('div'); o.id = 'lcfOver'; o.className = 'lcf-over'; document.body.appendChild(o); }
+  o.innerHTML = `<div class="lcf-pop" role="status">${html}</div>`;
+  return o;
+}
+function lcfCloseOverlay(){ const o = lcfEl('lcfOver'); if(o) o.remove(); clearTimeout(window.lcfOverTimer); }
+
+function lcfShowDone(srNo){
+  const o = lcfOverlay(`<div class="lcf-tick">✅</div>Form Submit Done<small>ফর্ম জমা হয়েছে · Sr No: ${Number(srNo) || ''}</small>`);
+  const flowers = ['🌸','🌺','🌼','🌻','🌷','🏵️'];
+  for(let i = 0; i < 70; i++){
+    const f = document.createElement('span');
+    f.className = 'lcf-flower'; f.textContent = flowers[i % flowers.length]; f.setAttribute('aria-hidden','true');
+    f.style.cssText = `left:${Math.random()*100}%;font-size:${18+Math.random()*22}px;animation-duration:${2.5+Math.random()*2}s;animation-delay:${Math.random()*1.5}s;--dx:${Math.random()*160-80}px`;
+    o.appendChild(f);
+  }
+  o.onclick = lcfCloseOverlay;
+  window.lcfOverTimer = setTimeout(lcfCloseOverlay, 6000);
+}
+
 async function lcfSubmit(ev){
   ev.preventDefault();
   if(lcfBusy) return;
@@ -19426,14 +19455,17 @@ async function lcfSubmit(ev){
   if(!val('lcfEmpCode') || !val('lcfAgent')){ lcfMsg('Agent login দিয়ে ঢুকে ফর্ম ভরুন।'); return; }
   const btn = lcfEl('lcfSubmit');
   lcfBusy = true; btn.disabled = true; btn.textContent = 'Submitting...'; lcfMsg('');
+  lcfCloseOverlay();
+  lcfOverlay('<div class="lcf-spin"></div>Submitting...... Please Wait<small>জমা হচ্ছে, একটু অপেক্ষা করুন</small>');
   try{
     const r = await lcfApi({ action:'submit', empCode: val('lcfEmpCode'), agentName: val('lcfAgent'),
       lcoCode: val('lcfLcoCode'), lcoName: val('lcfLcoName'), seCode: val('lcfSeCode'), seName: val('lcfSeName'),
       awareness: pick('aw'), activation: pick('ac'), comments: val('lcfComments') });
-    if(r.ok){ form.reset(); lcfFillAuto(); lcfMsg('✅ জমা হয়েছে। Sr No: ' + r.srNo, true); }
-    else lcfMsg(r.error || 'Submit হয়নি, আবার চেষ্টা করুন।');
+    if(r.ok){ form.reset(); lcfFillAuto(); lcfMsg('✅ জমা হয়েছে। Sr No: ' + r.srNo, true); lcfShowDone(r.srNo); }
+    else { lcfCloseOverlay(); lcfMsg(r.error || 'Submit হয়নি, আবার চেষ্টা করুন।'); }
   }catch(e){
     console.error('LCO feedback submit failed', e);
+    lcfCloseOverlay();
     lcfMsg(e.message.indexOf('Apps Script') === 0 ? e.message : 'Submit হয়নি। একটু পরে আবার চেষ্টা করুন।');
   }finally{
     lcfBusy = false; btn.disabled = false; btn.textContent = 'Submit';
