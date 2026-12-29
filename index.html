@@ -19531,7 +19531,7 @@ async function renderLcoDashPanel(){
         <div class="lcd-scroll" id="lcdGroupTable"></div>
       </div>
       <div class="lcd-card">
-        <div class="lcd-bar"><h3 style="margin:0 auto 0 0">Raw Data</h3><button type="button" id="lcdCsv">⬇ Download CSV</button></div>
+        <div class="lcd-bar"><h3 style="margin:0 auto 0 0">Raw Data</h3><button type="button" id="lcdCsv">⬇ Download CSV</button><button type="button" id="lcdXlsx" style="background:#15803d">⬇ Download Excel</button></div>
         <div class="lcd-scroll" id="lcdRaw" style="margin-top:10px"></div>
       </div></div>`;
     lcfEl('lcdRefresh').addEventListener('click', lcdLoad);
@@ -19539,6 +19539,7 @@ async function renderLcoDashPanel(){
     lcfEl('lcdLco').addEventListener('change', lcdDraw);
     lcfEl('lcdSe').addEventListener('change', lcdDraw);
     lcfEl('lcdCsv').addEventListener('click', lcdCsv);
+    lcfEl('lcdXlsx').addEventListener('click', lcdExcel);
     panel.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { lcdGroup = b.dataset.g; lcdDraw(); }));
   }
   lcdDraw();
@@ -19609,6 +19610,15 @@ function lcdDraw(){
   lcfEl('lcdRaw').innerHTML = n ? `<table><thead><tr>${lcdHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${
     rows.slice(0, LCD_PAGE_MAX).map(r => `<tr>${r.map(v => `<td${v === 'Yes' ? ' class="y"' : v === 'No' ? ' class="n"' : ''}>${escapeHtml(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>${
     n > LCD_PAGE_MAX ? `<div style="padding:10px;font-size:12px">প্রথম ${LCD_PAGE_MAX} টা দেখানো হচ্ছে (মোট ${n})। সব পেতে CSV download করুন।</div>` : ''}` : none;
+}
+
+function lcdExcel(){
+  if(!window.XLSX){ alert('Excel library লোড হয়নি। Internet দেখে পেজ refresh করুন, অথবা CSV download করুন।'); return; }
+  const ws = XLSX.utils.aoa_to_sheet([lcdHeaders, ...lcdFiltered()]);
+  ws['!cols'] = lcdHeaders.map(h => ({ wch: Math.min(45, Math.max(12, String(h).length + 2)) }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'LCO Feedback');
+  XLSX.writeFile(wb, 'LCO_LBO_Feedback.xlsx');
 }
 
 function lcdCsv(){
