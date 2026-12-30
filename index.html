@@ -19359,10 +19359,13 @@ const NOTEPAD_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZkQIC
 .lcf-locknote[hidden]{display:none;}
 .lcf-sc{position:fixed;z-index:2147482000;display:flex;flex-direction:column;background:#fff;color:#182233;border:1px solid #6c5ce7;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.45);overflow:hidden;}
 .lcf-sc.min{height:auto !important;}
-.lcf-sc.min .lcf-sc-body,.lcf-sc.min .lcf-sc-size{display:none;}
+.lcf-sc.min .lcf-sc-langs,.lcf-sc.min .lcf-sc-body,.lcf-sc.min .lcf-sc-size{display:none;}
 .lcf-sc-head{display:flex;align-items:center;gap:4px;padding:6px 8px;background:#6c5ce7;color:#fff;cursor:move;touch-action:none;user-select:none;font-size:13px;}
 .lcf-sc-head b{margin-right:auto;}
 .lcf-sc-head button{border:0;border-radius:6px;background:rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:12px;min-width:26px;padding:3px 6px;cursor:pointer;}
+.lcf-sc-langs{display:flex;gap:6px;padding:6px 8px;background:#f1efff;border-bottom:1px solid #d9d4fb;}
+.lcf-sc-langs button{flex:1;border:1px solid #6c5ce7;border-radius:999px;background:#fff;color:#4c3fc0;font-weight:700;font-size:12px;padding:3px 6px;cursor:pointer;}
+.lcf-sc-langs button.on{background:#6c5ce7;color:#fff;}
 .lcf-sc-body{flex:1;overflow:auto;padding:10px 12px;font-size:14px;line-height:1.55;}
 .lcf-sc-body p{margin:0 0 9px;color:#182233;}
 .lcf-sc-pack{margin-bottom:6px;padding:6px 9px;border:1px solid var(--bd);background:var(--bg);border-radius:7px;}
@@ -19628,6 +19631,49 @@ const LCF_SCRIPT_INTRO = [
 ];
 const LCF_SCRIPT_PACKS = ['CATV + BB Combo Packages','CATV + BB + OTT (Playbox) Packages','ONU + BB Packages','ONU + BB + OTT (Watcho + Playbox)','IPTV + BB Combo Packages','BB + IPTV + OTT (Playbox)'];
 
+const LCF_SCRIPTS = {
+  bn: {
+    label: 'বাংলা',
+    intro: LCF_SCRIPT_INTRO,
+    ask: 'এই Package সম্পর্কে কি আপনি জানেন? এবং এটি কীভাবে Activate করতে হয়, সেটাও কি জানেন?',
+    num: '১২৩৪৫৬',
+    end: 'ধন্যবাদ স্যার/ম্যাডাম।<br>GTPL-KCBPL-এ কল করার জন্য ধন্যবাদ।'
+  },
+  hi: {
+    label: 'हिन्दी',
+    intro: [
+      'सर/मैडम, कॉल समाप्त करने से पहले हम आपसे हमारे कुछ नए Broadband और Entertainment Combo Packages के बारे में एक छोटे से Survey में भाग लेने का अनुरोध करते हैं।',
+      'इस Survey में हम जानना चाहेंगे कि हमारे नए Packages के बारे में आपको कितनी जानकारी है, और क्या आप उन्हें Activate करने का तरीका जानते हैं।',
+      'मैं आपसे कुछ प्रश्न पूछूँगा/पूछूँगी, जिनका उत्तर आपको सिर्फ़ Yes या No में देना है।',
+      'सर/मैडम, क्या आप हमारे शुरू किए गए नीचे दिए Combo Packages के बारे में जानते हैं? और क्या आपको इन्हें Activate करने का तरीका भी पता है?',
+      'मैं हर Package के लिए दो उत्तर जानना चाहूँगा/चाहूँगी।'
+    ],
+    ask: 'क्या आप इस Package के बारे में जानते हैं? और क्या आप इसे Activate करने का तरीका भी जानते हैं?',
+    num: '123456',
+    end: 'धन्यवाद सर/मैडम।<br>GTPL-KCBPL में कॉल करने के लिए धन्यवाद।'
+  },
+  en: {
+    label: 'English',
+    intro: [
+      'Sir/Madam, before we end the call, I would like to request you to take part in a short survey about some of our new Broadband and Entertainment Combo Packages.',
+      'In this survey, we would like to know how aware you are of our new packages and whether you know how to activate them.',
+      'I will ask you a few questions. You only need to answer Yes or No.',
+      'Sir/Madam, are you aware of the following Combo Packages that we have launched? And do you also know how to activate them?',
+      'I would like two answers for each package.'
+    ],
+    ask: 'Are you aware of this package? And do you know how to activate it?',
+    num: '123456',
+    end: 'Thank you, Sir/Madam.<br>Thank you for calling GTPL-KCBPL.'
+  }
+};
+
+function lcfScriptHtml(lang){
+  const t = LCF_SCRIPTS[lang];
+  return t.intro.map(x => `<p>${x}</p>`).join('')
+    + LCF_SCRIPT_PACKS.map((p, i) => `<div class="lcf-sc-pack lcf-c${i}"><b>${t.num[i]}. ${p}</b><br>${t.ask}</div>`).join('')
+    + `<p><b>${t.end}</b></p>`;
+}
+
 function lcfScriptClose(){ const w = lcfEl('lcfScript'); if(w) w.remove(); }
 
 function lcfScriptOpen(){
@@ -19639,11 +19685,8 @@ function lcfScriptOpen(){
     <div class="lcf-sc-head" title="ধরে টেনে সরান"><b>✥ Calling Script</b>
       <button type="button" data-a="small" aria-label="লেখা ছোট">A−</button><button type="button" data-a="big" aria-label="লেখা বড়">A+</button>
       <button type="button" data-a="min" aria-label="Minimize">—</button><button type="button" data-a="close" aria-label="Close">✕</button></div>
-    <div class="lcf-sc-body">
-      ${LCF_SCRIPT_INTRO.map(t => `<p>${t}</p>`).join('')}
-      ${LCF_SCRIPT_PACKS.map((p, i) => `<div class="lcf-sc-pack lcf-c${i}"><b>${'১২৩৪৫৬'[i]}. ${p}</b><br>এই Package সম্পর্কে কি আপনি জানেন? এবং এটি কীভাবে Activate করতে হয়, সেটাও কি জানেন?</div>`).join('')}
-      <p><b>ধন্যবাদ স্যার/ম্যাডাম।<br>GTPL-KCBPL-এ কল করার জন্য ধন্যবাদ।</b></p>
-    </div>
+    <div class="lcf-sc-langs">${Object.entries(LCF_SCRIPTS).map(([k,t]) => `<button type="button" data-lang="${k}">${t.label}</button>`).join('')}</div>
+    <div class="lcf-sc-body"></div>
     <div class="lcf-sc-size" title="টেনে ছোট-বড় করুন"></div>`;
   document.body.appendChild(w);
   const width = Math.min(380, innerWidth - 16);
@@ -19670,6 +19713,17 @@ function lcfScriptOpen(){
     w.style.width = clamp(box.width + dx, 230, innerWidth - box.left) + 'px';
     w.style.height = clamp(box.height + dy, 160, innerHeight - box.top) + 'px';
   });
+
+  // ভাষা বদল: প্রতিবার খুললে বাংলা
+  const setLang = lang => {
+    const body = w.querySelector('.lcf-sc-body');
+    body.innerHTML = lcfScriptHtml(lang);
+    body.lang = lang;
+    body.scrollTop = 0;
+    w.querySelectorAll('[data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
+  };
+  w.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  setLang('bn');
 
   let font = 14;
   w.querySelector('.lcf-sc-head').addEventListener('click', ev => {
