@@ -23204,12 +23204,25 @@ const NOTEPAD_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZkQIC
 .lcf-card .lcf-q label:has(input[value=No]:checked){background:#c0392b;border-color:#c0392b;color:#fff;}
 .lcf-card .lcf-q.lcf-miss{background:#fde8e8;border:1px solid #c0392b;}
 #lcfLcoCode{text-transform:uppercase;}
+.lcf-agentwarn{background:#fde8e8;border:1px solid #c0392b;border-radius:8px;padding:8px 10px;margin-bottom:12px;color:#a32116;font-weight:700;font-size:12px;text-align:center;}
+.lcf-agentwarn[hidden]{display:none;}
+.lcf-card input[type=text]:disabled{cursor:not-allowed;opacity:.5;}
 .lcf-qs{border:0;margin:0;padding:0;min-width:0;}
 .lcf-qs:disabled{opacity:.45;}
 .lcf-qs:disabled label,.lcf-qs:disabled .lcf-btn{cursor:not-allowed;}
 .lcf-locknote{margin-top:12px;text-align:center;font-weight:700;font-size:13px;color:#a32116;}
 .lcf-locknote[hidden]{display:none;}
-.lcf-top{display:flex;justify-content:flex-end;margin:-8px 0 8px;}
+.lcf-sc{position:fixed;z-index:2147482000;display:flex;flex-direction:column;background:#fff;color:#182233;border:1px solid #6c5ce7;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.45);overflow:hidden;}
+.lcf-sc.min{height:auto !important;}
+.lcf-sc.min .lcf-sc-body,.lcf-sc.min .lcf-sc-size{display:none;}
+.lcf-sc-head{display:flex;align-items:center;gap:4px;padding:6px 8px;background:#6c5ce7;color:#fff;cursor:move;touch-action:none;user-select:none;font-size:13px;}
+.lcf-sc-head b{margin-right:auto;}
+.lcf-sc-head button{border:0;border-radius:6px;background:rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:12px;min-width:26px;padding:3px 6px;cursor:pointer;}
+.lcf-sc-body{flex:1;overflow:auto;padding:10px 12px;font-size:14px;line-height:1.55;}
+.lcf-sc-body p{margin:0 0 9px;color:#182233;}
+.lcf-sc-pack{margin-bottom:6px;padding:6px 9px;border:1px solid var(--bd);background:var(--bg);border-radius:7px;}
+.lcf-sc-size{position:absolute;right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,#6c5ce7 50%);}
+.lcf-top{display:flex;gap:8px;justify-content:flex-end;margin:-8px 0 8px;}
 .lcf-btn.lcf-clear{width:auto;margin:0;padding:5px 10px;font-size:11px;border-radius:8px;background:#e8e6fb;color:#4c3fc0;}
 .lcf-dup{grid-column:1/-1;background:#fde8e8;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;color:#a32116;font-weight:800;font-size:14px;}
 .lcf-dup[hidden]{display:none;}
@@ -23248,10 +23261,11 @@ function renderLcoFeedbackPanel(){
     <div class="lcf-card">
       <div class="lcf-head"><img src="logo.png" alt="GTPL KCBPL Logo"><h2>LCO / LBO Feedback Form</h2></div>
       <form class="lcf-body" id="lcfForm">
-        <div class="lcf-top"><button type="button" class="lcf-btn lcf-clear" id="lcfClear">⟳ Refresh / Clear</button></div>
+        <div class="lcf-top"><button type="button" class="lcf-btn lcf-clear" id="lcfClear">⟳ Refresh / Clear</button><button type="button" class="lcf-btn lcf-clear" id="lcfScriptBtn">📜 Script</button></div>
         <div class="lcf-box lcf-auto">
           ${field('lcfEmpCode','Agent Emp Code / এজেন্টের এমপ্লয়ি কোড',true)}${field('lcfAgent','Agent Name / এজেন্টের নাম',true)}${field('lcfDate','Date & Time of Calling / কল করার তারিখ ও সময়',true)}
         </div>
+        <div class="lcf-agentwarn" id="lcfAgentWarn" role="alert" hidden>⛔ Agent Emp Code and Agent Name not loaded. Please login as an Agent to fill this form.</div>
         <div class="lcf-box lcf-grid">
           ${field('lcfLcoCode','LCO/LBO Code')}${field('lcfLcoName','LCO/LBO Name')}
           ${field('lcfSeCode','Sales Executive Emp Code')}${field('lcfSeName','Sales Executive Name')}
@@ -23272,6 +23286,7 @@ function renderLcoFeedbackPanel(){
   panel.querySelector('label[for="lcfLcoCode"]').textContent = 'LCO/LBO Code * (press Tab)';
   LCF_MASTER.forEach(([id]) => { lcfEl(id).readOnly = true; });   // শুধু code থেকে আসবে
   lcfEl('lcfClear').addEventListener('click', lcfClearForm);
+  lcfEl('lcfScriptBtn').addEventListener('click', lcfScriptOpen);
   lcfEl('lcfLcoCode').addEventListener('input', ev => {
     const el = ev.target, at = el.selectionStart;
     el.value = el.value.toUpperCase();
@@ -23306,10 +23321,29 @@ function lcfFillAgent(){
   };
   set('lcfEmpCode', empEmployeeId, 'qa_emp_id');
   set('lcfAgent', empAgentName, 'qa_emp_name');
+  lcfAgentGate();
+}
+
+// Agent Emp Code ও Name নিজে থেকে না এলে ফর্ম ভরা যাবে না
+function lcfAgentGate(){
+  const code = lcfEl('lcfLcoCode'), warn = lcfEl('lcfAgentWarn');
+  if(!code || !warn) return;
+  const ok = !!(lcfEl('lcfEmpCode').value.trim() && lcfEl('lcfAgent').value.trim());
+  warn.hidden = ok;
+  if(!ok){
+    code.disabled = true;
+    lcfEl('lcfQs').disabled = true;
+  }else if(code.disabled){
+    code.disabled = false;
+    lcfCodeTyped();
+  }
 }
 
 function lcfTick(){
   lcfFillAgent();
+  // অন্য tab-এ গেলে বা logout করলে script popup বন্ধ
+  const fp = lcfEl('panel-LCOFEEDBACK');
+  if(!fp.classList.contains('active') || !currentRole) lcfScriptClose();
   const el = lcfEl('lcfDate');
   if(el) el.value = new Date().toLocaleString('en-GB', { timeZone:'Asia/Kolkata', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true });
 }
@@ -23437,6 +23471,68 @@ function lcfShowDone(srNo){
   }
   o.onclick = lcfCloseOverlay;
   window.lcfOverTimer = setTimeout(lcfCloseOverlay, 6000);
+}
+
+// ========== Calling Script popup (সরানো ও ছোট-বড় করা যায়, ফর্মের সঙ্গে একসাথে ব্যবহার হয়) ==========
+const LCF_SCRIPT_INTRO = [
+  'স্যার/ম্যাডাম, কলটি শেষ করার আগে আপনাকে আমাদের কয়েকটি নতুন Broadband ও Entertainment Combo Packages সম্পর্কে ছোট্ট একটি Survey-তে অংশগ্রহণ করার অনুরোধ জানাচ্ছি।',
+  'এই Survey-তে আমাদের নতুন Packages সম্পর্কে আপনার Awareness এবং সেগুলি Activation করার পদ্ধতি সম্পর্কে আপনার ধারণা জানতে চাইব।',
+  'আমি আপনাকে কয়েকটি প্রশ্ন করব, যার উত্তর শুধু Yes অথবা No দিলেই হবে।',
+  'স্যার/ম্যাডাম, আমাদের চালু করা নিচের Combo Packages-গুলি সম্পর্কে আপনি কি জানেন? এবং এগুলি কীভাবে Activate করতে হয়, সেটাও কি আপনার জানা আছে?',
+  'আমি প্রতিটি Package-এর ক্ষেত্রে দুটি উত্তর জানতে চাই।'
+];
+const LCF_SCRIPT_PACKS = ['CATV + BB Combo Packages','CATV + BB + OTT (Playbox) Packages','ONU + BB Packages','ONU + BB + OTT (Watcho + Playbox)','IPTV + BB Combo Packages','BB + IPTV + OTT (Playbox)'];
+
+function lcfScriptClose(){ const w = lcfEl('lcfScript'); if(w) w.remove(); }
+
+function lcfScriptOpen(){
+  if(lcfEl('lcfScript')){ lcfScriptClose(); return; }
+  const w = document.createElement('div');
+  w.id = 'lcfScript'; w.className = 'lcf-sc';
+  w.setAttribute('role','dialog'); w.setAttribute('aria-label','Calling Script');
+  w.innerHTML = `
+    <div class="lcf-sc-head" title="ধরে টেনে সরান"><b>✥ Calling Script</b>
+      <button type="button" data-a="small" aria-label="লেখা ছোট">A−</button><button type="button" data-a="big" aria-label="লেখা বড়">A+</button>
+      <button type="button" data-a="min" aria-label="Minimize">—</button><button type="button" data-a="close" aria-label="Close">✕</button></div>
+    <div class="lcf-sc-body">
+      ${LCF_SCRIPT_INTRO.map(t => `<p>${t}</p>`).join('')}
+      ${LCF_SCRIPT_PACKS.map((p, i) => `<div class="lcf-sc-pack lcf-c${i}"><b>${'১২৩৪৫৬'[i]}. ${p}</b><br>এই Package সম্পর্কে কি আপনি জানেন? এবং এটি কীভাবে Activate করতে হয়, সেটাও কি জানেন?</div>`).join('')}
+      <p><b>ধন্যবাদ স্যার/ম্যাডাম।<br>GTPL-KCBPL-এ কল করার জন্য ধন্যবাদ।</b></p>
+    </div>
+    <div class="lcf-sc-size" title="টেনে ছোট-বড় করুন"></div>`;
+  document.body.appendChild(w);
+  const width = Math.min(380, innerWidth - 16);
+  w.style.width = width + 'px';
+  w.style.height = Math.min(460, innerHeight - 90) + 'px';
+  w.style.left = Math.max(8, innerWidth - width - 16) + 'px';
+  w.style.top = '70px';
+
+  // মাউস বা আঙুল দিয়ে টানা
+  const drag = (handle, move) => handle.addEventListener('pointerdown', ev => {
+    if(ev.target.closest('button')) return;
+    ev.preventDefault();
+    const x = ev.clientX, y = ev.clientY, box = w.getBoundingClientRect();
+    const onMove = e => move(e.clientX - x, e.clientY - y, box);
+    const stop = () => { removeEventListener('pointermove', onMove); removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop); };
+    addEventListener('pointermove', onMove); addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
+  });
+  const clamp = (v, min, max) => Math.max(min, Math.min(v, max));
+  drag(w.querySelector('.lcf-sc-head'), (dx, dy, box) => {
+    w.style.left = clamp(box.left + dx, 60 - box.width, innerWidth - 60) + 'px';
+    w.style.top = clamp(box.top + dy, 0, innerHeight - 40) + 'px';
+  });
+  drag(w.querySelector('.lcf-sc-size'), (dx, dy, box) => {
+    w.style.width = clamp(box.width + dx, 230, innerWidth - box.left) + 'px';
+    w.style.height = clamp(box.height + dy, 160, innerHeight - box.top) + 'px';
+  });
+
+  let font = 14;
+  w.querySelector('.lcf-sc-head').addEventListener('click', ev => {
+    const a = ev.target.dataset.a;
+    if(a === 'close') lcfScriptClose();
+    if(a === 'min') w.classList.toggle('min');
+    if(a === 'big' || a === 'small'){ font = clamp(font + (a === 'big' ? 1 : -1), 11, 24); w.querySelector('.lcf-sc-body').style.fontSize = font + 'px'; }
+  });
 }
 
 async function lcfSubmit(ev){
