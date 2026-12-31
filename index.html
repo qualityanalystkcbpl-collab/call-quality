@@ -4098,15 +4098,15 @@ transform:translateY(0);
 .nav-item.nav-leadform-glow:hover{ transform:translateX(3px); }
 /* LCO/LBO Feedback Form — Lead Entry-র মতো, তবে আরও উজ্জ্বল */
 .nav-item.nav-leadform-glow.nav-lco-glow{
-  border-width:2px;
-  background-image:linear-gradient(120deg,rgba(255,106,61,.34),rgba(168,85,247,.32),rgba(34,211,238,.28),rgba(255,106,61,.34));
-  animation:leadFormBg 4s ease-in-out infinite, lcoNavGlow 1.8s ease-in-out infinite;
+  border-width:1.5px;
+  background-image:linear-gradient(120deg,rgba(255,179,138,.20),rgba(216,180,254,.20),rgba(165,243,252,.18),rgba(255,179,138,.20));
+  animation:leadFormBg 6s ease-in-out infinite, lcoNavGlow 2.6s ease-in-out infinite;
 }
 .nav-item.nav-lco-glow .nav-leadform-text{ font-weight:800; }
 @keyframes lcoNavGlow{
-  0%,100%{ box-shadow:0 0 10px 1px rgba(255,106,61,.75), inset 0 0 10px rgba(255,106,61,.25); border-color:#ff8a3d; }
-  33%{ box-shadow:0 0 22px 3px rgba(224,86,253,.85), inset 0 0 14px rgba(224,86,253,.30); border-color:#e056fd; }
-  66%{ box-shadow:0 0 22px 3px rgba(34,211,238,.80), inset 0 0 14px rgba(34,211,238,.28); border-color:#22d3ee; }
+  0%,100%{ box-shadow:0 0 8px rgba(255,179,138,.55), inset 0 0 8px rgba(255,179,138,.14); border-color:#ffc2a1; }
+  33%{ box-shadow:0 0 12px rgba(233,190,255,.60), inset 0 0 10px rgba(233,190,255,.16); border-color:#e4c1fb; }
+  66%{ box-shadow:0 0 12px rgba(165,243,252,.55), inset 0 0 10px rgba(165,243,252,.15); border-color:#b5f0f8; }
 }
 @keyframes leadFormBg{ 0%,100%{background-position:0% 50%;} 50%{background-position:100% 50%;} }
 @keyframes leadFormText{ to{ background-position:250% 0; } }
