@@ -4168,6 +4168,18 @@ transform:translateY(0);
   pointer-events:none;
 }
 .nav-item.nav-leadform-glow:hover{ transform:translateX(3px); }
+/* LCO/LBO Feedback Form — Lead Entry-র মতো, তবে আরও উজ্জ্বল */
+.nav-item.nav-leadform-glow.nav-lco-glow{
+  border-width:2px;
+  background-image:linear-gradient(120deg,rgba(255,106,61,.34),rgba(168,85,247,.32),rgba(34,211,238,.28),rgba(255,106,61,.34));
+  animation:leadFormBg 4s ease-in-out infinite, lcoNavGlow 1.8s ease-in-out infinite;
+}
+.nav-item.nav-lco-glow .nav-leadform-text{ font-weight:800; }
+@keyframes lcoNavGlow{
+  0%,100%{ box-shadow:0 0 10px 1px rgba(255,106,61,.75), inset 0 0 10px rgba(255,106,61,.25); border-color:#ff8a3d; }
+  33%{ box-shadow:0 0 22px 3px rgba(224,86,253,.85), inset 0 0 14px rgba(224,86,253,.30); border-color:#e056fd; }
+  66%{ box-shadow:0 0 22px 3px rgba(34,211,238,.80), inset 0 0 14px rgba(34,211,238,.28); border-color:#22d3ee; }
+}
 @keyframes leadFormBg{ 0%,100%{background-position:0% 50%;} 50%{background-position:100% 50%;} }
 @keyframes leadFormText{ to{ background-position:250% 0; } }
 @keyframes leadFormGlow{
@@ -4181,6 +4193,7 @@ transform:translateY(0);
 }
 @keyframes leadFormShine{ 0%,55%{ left:-60%; } 100%{ left:140%; } }
 @media (prefers-reduced-motion:reduce){
+  .nav-item.nav-leadform-glow.nav-lco-glow,
   .nav-item.nav-leadform-glow,.nav-item.nav-leadform-glow .nav-leadform-text,
   .nav-item.nav-leadform-glow .dot,.nav-item.nav-leadform-glow::after{ animation:none; }
 }
@@ -5493,7 +5506,7 @@ body.light-theme #loginScreen .field input{background:rgba(0,0,0,.03);}\
 
       <div class="nav-section">
       <div class="nav-label">LCO / LBO</div>
-      <div class="nav-item" data-tab="LCOFEEDBACK" onclick="switchTab('LCOFEEDBACK')"><span class="dot"></span>📞 LCO/LBO Feedback Form<span class="nav-wd-new">NEW</span></div>
+      <div class="nav-item nav-leadform-glow nav-lco-glow" data-tab="LCOFEEDBACK" onclick="switchTab('LCOFEEDBACK')"><span class="dot"></span><span class="nav-leadform-text">📞 LCO/LBO Feedback Form</span><span class="nav-wd-new">NEW</span></div>
       <div class="nav-item" data-tab="LCODASH" onclick="switchTab('LCODASH')"><span class="dot"></span>📊 Feedback Dashboard</div>
       </div>
 
@@ -10083,7 +10096,10 @@ function aaAssignNavIds(){
 }
 function aaNavLabel(el){
   const t = Array.from(el.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
-  return t || el.textContent.replace(/\s+/g, ' ').trim();
+  if(t) return t;
+  const c = el.cloneNode(true);
+  c.querySelectorAll('.nav-wd-new').forEach(n => n.remove());
+  return c.textContent.replace(/\s+/g, ' ').trim();
 }
 /* every sidebar item an agent can see (built from the live sidebar, so new menu items appear here automatically) */
 function aaCatalog(){
