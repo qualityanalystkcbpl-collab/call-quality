@@ -4026,6 +4026,21 @@ transform:translateY(0);
   50%{ transform:scale(1.5); box-shadow:0 0 12px #ff8a3d, 0 0 18px #e056fd; }
 }
 @keyframes leadFormShine{ 0%,55%{ left:-60%; } 100%{ left:140%; } }
+/* LCO/LBO Feedback Form — Lead Entry-র মতো, তবে আরও উজ্জ্বল */
+.nav-item.nav-leadform-glow.nav-lco-glow{
+  border-width:1.5px;
+  background-image:linear-gradient(120deg,rgba(255,179,138,.20),rgba(216,180,254,.20),rgba(165,243,252,.18),rgba(255,179,138,.20));
+  animation:leadFormBg 6s ease-in-out infinite, lcoNavGlow 2.6s ease-in-out infinite;
+}
+.nav-item.nav-lco-glow .nav-leadform-text{ font-weight:800; }
+.nav-item.nav-leadform-glow.nav-lco-glow::after{ display:none; }   /* সাদা আলোর ঝলক বন্ধ */
+@keyframes lcoNavGlow{
+  0%,100%{ box-shadow:0 0 8px rgba(255,179,138,.55), inset 0 0 8px rgba(255,179,138,.14); border-color:#ffc2a1; }
+  33%{ box-shadow:0 0 12px rgba(233,190,255,.60), inset 0 0 10px rgba(233,190,255,.16); border-color:#e4c1fb; }
+  66%{ box-shadow:0 0 12px rgba(165,243,252,.55), inset 0 0 10px rgba(165,243,252,.15); border-color:#b5f0f8; }
+}
+.nav-wd-new{ margin-left:6px; font-size:9px; font-weight:800; letter-spacing:.6px; color:#E0524A; vertical-align:middle; animation:wdNavBlink 1s steps(2,start) infinite; }
+@keyframes wdNavBlink{ 0%,100%{ opacity:1; } 50%{ opacity:.15; } }
 @media (prefers-reduced-motion:reduce){
   .nav-item.nav-leadform-glow,.nav-item.nav-leadform-glow .nav-leadform-text,
   .nav-item.nav-leadform-glow .dot,.nav-item.nav-leadform-glow::after{ animation:none; }
@@ -5081,7 +5096,7 @@ html:not(.ma-ready)::after{ content:''; position:fixed; left:50%; top:50%; width
             <input type="checkbox" class="theme-switch-input" onchange="toggleTheme(this)">
             <span class="slider"></span>
           </label>
-          <div class="emp-autologout-countdown" id="empAutoLogoutCountdown">30:00</div>
+          <div class="emp-autologout-countdown" id="empAutoLogoutCountdown">9:00:00</div>
           <button class="emp-mini-btn danger emp-ico-btn" onclick="handleLogoutClick()" title="Logout" aria-label="Logout"><svg class="ma-pwr" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v9"/><path d="M6.3 6.2a8 8 0 1 0 11.4 0"/></svg></button>
         </div>
       </div>
@@ -5190,6 +5205,23 @@ html:not(.ma-ready)::after{ content:''; position:fixed; left:50%; top:50%; width
       <div class="nav-label">NEW LEAD</div>
       <div class="nav-item nav-leadform-glow" data-tab="LEADFORM" onclick="switchTab('LEADFORM')"><span class="dot"></span><span class="nav-leadform-text">📝 Lead Entry Form</span></div>
       </div>
+
+      <div class="nav-section">
+      <div class="nav-label">LCO / LBO</div>
+      <div class="nav-item nav-leadform-glow nav-lco-glow" data-tab="LCOFEEDBACK" onclick="switchTab('LCOFEEDBACK')"><span class="dot"></span><span class="nav-leadform-text">📞 LCO/LBO Feedback Form</span><span class="nav-wd-new">NEW</span></div>
+      <div class="nav-item" data-tab="LCODASH" onclick="switchTab('LCODASH')"><span class="dot"></span>📊 Feedback Dashboard</div>
+      </div>
+
+      <div class="nav-section">
+      <div class="nav-label">REPORT ISSUE</div>
+      <div class="nav-item" data-tab="WRONGDISPO" onclick="switchTab('WRONGDISPO')"><span class="dot"></span>🚨 Submit wrong dispo/any issue</div>
+      </div>
+
+      <div class="nav-section">
+      <div class="nav-label">NOTEPAD</div>
+      <div class="nav-item" data-tab="NOTEPAD" onclick="switchTab('NOTEPAD')"><span class="dot"></span>📒 Online notepad</div>
+      </div>
+
 
 
       <div class="nav-section">
@@ -5420,6 +5452,10 @@ html:not(.ma-ready)::after{ content:''; position:fixed; left:50%; top:50%; width
       <!-- LOB Wise Data — one Google Sheet, three LOB tabs (CATV / BB Tech Support / BB Renewal), each with a chart -->
       <div class="panel" id="panel-LOBDATA"></div>
       <div class="panel" id="panel-LEADFORM"></div>
+      <div class="panel" id="panel-LCOFEEDBACK"></div>
+      <div class="panel" id="panel-LCODASH"></div>
+      <div class="panel" id="panel-WRONGDISPO"></div>
+      <div class="panel" id="panel-NOTEPAD"></div>
       <!-- Updates panel -->
       
 <!-- ============================================================
@@ -7587,10 +7623,13 @@ const RAW_SHEET_TABS = {
 let ans3secSubTab = 'CATV';
 let fatalSubTab = 'CATV';
 let currentRole = null;
+let loginPopupFetchProc = null;
 let loginPopupFetchPromise = null; // shared fetch so the popup and admin editor don't both hit the backend separately
 function fetchLoginPopupOnce(){
-  if(!loginPopupFetchPromise){
-    loginPopupFetchPromise = storageGet('loginPopup');
+  const _pp = msgViewProc();
+  if(!loginPopupFetchPromise || loginPopupFetchProc !== _pp){
+    loginPopupFetchProc = _pp;
+    loginPopupFetchPromise = msgGet('loginPopup');
   }
   return loginPopupFetchPromise;
 }
@@ -7725,6 +7764,60 @@ function autoFormatCellValue(val, columnName) {
 /* ===================== STORAGE & TOAST LOGIC (LIVE GOOGLE SHEETS) ===================== */
 /* এই ৪টা key সরাসরি Supabase-এর `webpage_settings` টেবিল থেকে পড়া/সেভ হয় (Google Sheet / Apps Script ছাড়া)।
    বাকি সব key (helpList ইত্যাদি) আগের মতোই Apps Script (WEB_APP_URL) দিয়ে যায়। */
+
+/* ===== PROCESS-WISE MESSAGES =====
+   প্রতিটা Process-এর নিজস্ব ticker / news / banner / popup। key = base + '__' + PROCESS (যেমন ticker__CATV)।
+   Process-এর আলাদা সেভ না থাকলে Default (আগের key) দেখায়। */
+
+let msgAdminProc = '';   // Admin editor-এ বাছা Process ('' = Default / সবার জন্য)
+function msgNormProc(name){
+  const n = String(name||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!n) return '';
+  if(n.indexOf('CATV')!==-1) return 'CATV';
+  if(n.indexOf('RETENTION')!==-1) return 'BBRETENTION';
+  if(n.indexOf('RENEWAL')!==-1) return 'BBRENEWAL';
+  if(n.indexOf('TECH')!==-1) return 'BBTECH';
+  if(n==='QA' || n==='QUALITY' || n==='QUALITYASSURANCE') return 'QA';
+  if(n==='AM') return 'AM';
+  if(n==='HR') return 'HR';
+  return '';
+}
+function msgViewProc(){
+  if(currentRole === 'admin' || currentRole === 'superadmin') return msgAdminProc;
+  /* Process-এর নাম লগইন রেসপন্স → localStorage → Supabase agent list (backup) — যেটাতে আগে মেলে */
+  const cands = [];
+  try{ if(typeof empProcess !== 'undefined' && empProcess) cands.push(empProcess); }catch(e){}
+  try{ cands.push(localStorage.getItem('qa_emp_process') || ''); }catch(e){}
+  try{ if(typeof aaMyProcess !== 'undefined' && aaMyProcess) cands.push(aaMyProcess); }catch(e){}
+  for(const c of cands){ const n = msgNormProc(c); if(n) return n; }
+  return '';
+}
+/* লগইনের ঠিক পরে (Process এখনো জানা নেই) — Supabase থেকে agent-এর Process এনে নেয় */
+async function msgViewProcAsync(){
+  let p = msgViewProc();
+  if(!p && currentRole === 'agent' && typeof aaFetchMy === 'function'){
+    try{
+      const row = await aaFetchMy();
+      if(row && row.process) p = msgNormProc(String(row.process));
+    }catch(e){}
+  }
+  return p;
+}
+function msgKey(base, proc){ return proc ? base + '__' + proc : base; }
+function msgIsValid(base, d){
+  if(d === null || d === undefined) return false;
+  if(Array.isArray(d)) return d.length > 0;
+  return true;
+}
+async function msgGet(base){
+  const proc = await msgViewProcAsync();
+  console.log('[process-msg]', base, '→ process:', proc || '(Default)');
+  if(proc){
+    const d = await storageGet(msgKey(base, proc));
+    if(msgIsValid(base, d)) return d;
+  }
+  return storageGet(base);
+}
 
 async function storageGet(key){
   try{
@@ -7900,6 +7993,7 @@ async function loadHomeBannerCarousel(){
     });
     homeBannerAll = await res.json();
     if(!Array.isArray(homeBannerAll)) homeBannerAll = [];
+  { const _vp = msgViewProc(); homeBannerAll = homeBannerAll.filter(b => !b.process || msgNormProc(b.process) === _vp || b.process === _vp); }
   }catch(e){
     console.error('Banner load failed', e);
     homeBannerAll = [];
@@ -9494,6 +9588,7 @@ async function doLogin(){
   }
 }
 function doLogout(){
+  if(typeof npClosePopup === 'function'){ try{ npClosePopup(); }catch(e){} }
 localStorage.removeItem("qa_role");
     localStorage.removeItem("qa_login_time");
   currentRole = null;
@@ -9661,7 +9756,10 @@ function aaAssignNavIds(){
 }
 function aaNavLabel(el){
   const t = Array.from(el.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
-  return t || el.textContent.replace(/\s+/g, ' ').trim();
+  if(t) return t;
+  const c = el.cloneNode(true);
+  c.querySelectorAll('.nav-wd-new').forEach(n => n.remove());
+  return c.textContent.replace(/\s+/g, ' ').trim();
 }
 /* every sidebar item an agent can see (built from the live sidebar, so new menu items appear here automatically) */
 function aaCatalog(){
@@ -10072,7 +10170,7 @@ async function resetBrandText(){
 
 /* ===================== TICKER SYSTEMS ===================== */
 async function loadTicker(){
-  const data = await storageGet('ticker');
+  const data = await msgGet('ticker');
   const text = (data && data.text) ? data.text : 'CATV, BB Tech Support ও BB Renewal-এর লাইভ কোয়ালিটি কন্ট্রোল রুম ও রিয়েল-টাইম ড্যাশবোর্ড ট্র্যাকিং সিস্টেমে স্বাগতম।';
   renderTopTicker(text);
   document.getElementById('tickerInput').value = text;
@@ -10223,7 +10321,7 @@ function defaultBanners(){
   return arr;
 }
 async function loadBanners(){
-  let data = await storageGet('banners');
+  let data = await msgGet('banners');
   if(!data || !Array.isArray(data) || data.length===0) data = defaultBanners();
   renderBanners(data);
   renderBannerEditor(data);
@@ -10418,7 +10516,7 @@ function defaultNewsTicker(){
   return [];
 }
 async function loadNewsTicker(){
-  let items = await storageGet('newsTickerItems');
+  let items = await msgGet('newsTickerItems');
   if(!Array.isArray(items)) items = [];
   renderNewsTicker(items);
   renderNewsTickerEditor(items.length ? items : ['']);
@@ -10586,7 +10684,350 @@ async function saveNewsTicker(){
   }
 }
 /* ===================== NAVIGATION & TABS ===================== */
+/* ===================== SUBMIT WRONG DISPO / CALL ISSUE =====================
+   Form -> new Google Sheet + auto mail (Apps Script: wrong-dispo-apps-script.gs).
+   Deploy that script as a Web App and paste its /exec URL below. */
+const WRONGDISPO_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx7t5ugwtemtGVeJpdKY9Qpm2mQPv7HQFoDyxPG5pN4oXfKN6Ljqy7QxqeuWVQgFKsRug/exec";
+const WD_PROCESS_OPTIONS = ['CATV', 'BB TECH SUPPORT', 'BB RENEWAL'];
+let wdSubmitInFlight = false;
+let wdClockTimer = null;
+
+function wdGetProcess(){
+  let p = '';
+  try{ p = (typeof empProcess !== 'undefined' && empProcess) ? empProcess : ''; }catch(e){}
+  if(!p){ try{ p = localStorage.getItem('qa_emp_process') || ''; }catch(e){} }
+  if(!p){ try{ p = (typeof aaMyProcess !== 'undefined' && aaMyProcess) ? aaMyProcess : ''; }catch(e){} }
+  return String(p || '').replace(/\s+/g, ' ').trim();
+}
+function wdGetName(){
+  let n = '';
+  try{ n = (typeof empAgentName !== 'undefined' && empAgentName) ? empAgentName : ''; }catch(e){}
+  if(!n){ try{ n = localStorage.getItem('qa_emp_name') || ''; }catch(e){} }
+  return String(n || '').trim();
+}
+function wdIstParts(){
+  const f = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Kolkata', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
+  const o = {}; f.formatToParts(new Date()).forEach(p => { o[p.type] = p.value; });
+  if(o.hour === '24') o.hour = '00';
+  return o;
+}
+function wdSubmitStamp(){
+  const o = wdIstParts();
+  const h = Number(o.hour), ap = h >= 12 ? 'PM' : 'AM', h12 = (h % 12) || 12;
+  const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(o.month) - 1];
+  return `${o.day} ${mon} ${o.year}, ${String(h12).padStart(2,'0')}:${o.minute}:${o.second} ${ap}`;
+}
+function wdSetMsg(text, isErr){
+  const box = document.getElementById('wdMsg'); if(!box) return;
+  box.textContent = text || '';
+  box.style.color = isErr ? '#C93C34' : '#1E8A55';
+  box.style.display = text ? 'block' : 'none';
+}
+
+function renderWrongDispoPanel(){
+  const panel = document.getElementById('panel-WRONGDISPO');
+  if(!panel) return;
+  if(wdClockTimer){ clearInterval(wdClockTimer); wdClockTimer = null; }
+
+  const name = wdGetName();
+  const proc = wdGetProcess();
+  const procIsKnown = !!proc;
+  const todayIst = (() => { const o = wdIstParts(); return `${o.year}-${o.month}-${o.day}`; })();
+
+  const procField = procIsKnown
+    ? `<input type="text" id="wdProcess" value="${escapeAttr(proc)}" readonly>`
+    : `<select id="wdProcess"><option value="">-- Select process --</option>${WD_PROCESS_OPTIONS.map(p => `<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`).join('')}</select>`;
+
+  panel.innerHTML = `
+    <style>
+      .wd-card{ position:relative; background:linear-gradient(180deg,#F3F0FF 0%,#FFFFFF 34%); color:#182233; border-radius:22px;
+        box-shadow:0 18px 50px rgba(20,10,60,.35), 0 2px 8px rgba(15,25,45,.1); padding:0; max-width:720px; margin:0 auto; overflow:hidden;
+        animation:wdRise .6s ease both; }
+      @keyframes wdRise{ from{opacity:0; transform:translateY(18px);} to{opacity:1; transform:none;} }
+      .wd-head{ position:relative; overflow:hidden; color:#fff; padding:28px 30px 40px;
+        background:linear-gradient(120deg,#FF5C7A,#FF8A4C,#7C6CFF,#25C2A8,#FF5C7A); background-size:300% 300%;
+        animation:wdFlow 9s ease-in-out infinite; }
+      @keyframes wdFlow{ 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+      .wd-head::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(10,10,40,0),rgba(10,10,40,.32)); pointer-events:none; }
+      .wd-bub{ position:absolute; bottom:-80px; border-radius:50%; background:rgba(255,255,255,.16); animation:wdFloat 10s linear infinite; z-index:1; }
+      .wd-bub:nth-child(1){ width:56px; height:56px; left:6%; animation-duration:9s; }
+      .wd-bub:nth-child(2){ width:96px; height:96px; left:32%; animation-duration:13s; animation-delay:2s; }
+      .wd-bub:nth-child(3){ width:38px; height:38px; left:58%; animation-duration:8s; animation-delay:1s; }
+      .wd-bub:nth-child(4){ width:78px; height:78px; left:80%; animation-duration:12s; animation-delay:3s; }
+      @keyframes wdFloat{ 0%{transform:translateY(0) scale(1); opacity:0} 15%{opacity:1} 100%{transform:translateY(-300px) scale(1.4); opacity:0} }
+      .wd-head-in{ position:relative; z-index:2; display:flex; align-items:center; gap:16px; }
+      .wd-ico{ flex:none; width:58px; height:58px; border-radius:16px; display:grid; place-items:center; font-size:30px;
+        background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.45); animation:wdPulse 2s ease-in-out infinite; }
+      @keyframes wdPulse{ 0%,100%{transform:scale(1); box-shadow:0 0 0 0 rgba(255,255,255,.55)} 50%{transform:scale(1.07); box-shadow:0 0 0 14px rgba(255,255,255,0)} }
+      .wd-head h1{ font-family:'Space Grotesk',sans-serif; font-size:23px; line-height:1.25; margin:0 0 5px; color:#fff; text-shadow:0 2px 12px rgba(0,0,0,.3); }
+      .wd-head p{ margin:0; font-size:13px; opacity:.96; }
+      .wd-wave{ position:absolute; left:0; bottom:-1px; width:200%; height:24px; z-index:2; animation:wdSlide 7s linear infinite; }
+      @keyframes wdSlide{ to{ transform:translateX(-50%); } }
+      .wd-body{ position:relative; isolation:isolate; overflow:hidden; padding:22px 30px 30px; }
+      .wd-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
+      .wd-grid .wd-field.full{ grid-column:1 / -1; }
+      .wd-field{ margin-bottom:16px; }
+      .wd-field label{ display:block; font-size:12px; color:#5B6A9A; margin-bottom:6px; text-transform:uppercase; letter-spacing:1px; font-weight:700; }
+      .wd-field .req{ color:#FF4D6D; }
+      .wd-field input, .wd-field select, .wd-field textarea{
+        width:100%; padding:12px 14px; border:1.5px solid #DDD8F5; border-radius:12px; font-size:14px; background:#fff;
+        color:#182233; font-family:inherit; outline:none; box-sizing:border-box; transition:border-color .2s, box-shadow .2s, transform .2s; }
+      .wd-field textarea{ min-height:120px; resize:vertical; }
+      .wd-field input:hover, .wd-field select:hover, .wd-field textarea:hover{ border-color:#B9AEF5; }
+      .wd-field input:focus, .wd-field select:focus, .wd-field textarea:focus{ border-color:#7C6CFF; box-shadow:0 0 0 4px rgba(124,108,255,.18); transform:translateY(-1px); }
+      .wd-field input[readonly]{ background:linear-gradient(120deg,#F1EEFF,#EAF9F6); border-style:dashed; border-color:#CFC8F3; color:#3E4A78; font-weight:700; cursor:not-allowed; }
+      .wd-auto-tag{ display:inline-block; margin-left:6px; padding:2px 8px; border-radius:20px; background:linear-gradient(120deg,#25C2A8,#3FBF7F); color:#fff; font-size:10px; letter-spacing:.5px; font-weight:700; text-transform:uppercase; }
+      .wd-submit{ position:relative; overflow:hidden; width:100%; padding:15px; border:0; border-radius:14px; font-size:16px; font-weight:700; color:#fff; cursor:pointer;
+        font-family:'Space Grotesk',sans-serif; background:linear-gradient(120deg,#FF5C7A,#7C6CFF,#25C2A8); background-size:200% 200%;
+        animation:wdFlow 6s ease infinite; box-shadow:0 12px 26px rgba(124,108,255,.38); transition:transform .15s; }
+      .wd-submit:hover{ transform:translateY(-2px); }
+      .wd-submit:active{ transform:scale(.98); }
+      @keyframes wdShine{ to{ left:140%; } }
+      .wd-submit:disabled{ opacity:.6; cursor:not-allowed; }
+      #wdMsg{ display:none; margin-top:14px; font-size:13.5px; font-weight:600; text-align:center; }
+      @media (max-width:640px){ .wd-grid{ grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); } .wd-body{ padding:20px 18px 26px; } .wd-head{ padding:22px 18px 36px; } .wd-ico{ width:48px; height:48px; font-size:24px; } .wd-head h1{ font-size:19px; } }
+      @media (prefers-reduced-motion: reduce){ .wd-card, .wd-head, .wd-bub, .wd-ico, .wd-wave, .wd-submit{ animation:none !important; } }
+      @keyframes wdSpinA{ from{transform:translate(-50%,-50%) rotate(0deg);} to{transform:translate(-50%,-50%) rotate(360deg);} }
+      .wd-submit{ isolation:isolate; }
+      .wd-submit::before, .wd-submit::after{ content:""; position:absolute; top:50%; width:104px; height:104px; z-index:-1; pointer-events:none;
+        background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-100 -100 200 200%22 fill=%22none%22 stroke=%22%23FFFFFF%22 stroke-width=%223.2%22 stroke-linecap=%22round%22%3E%3Ccircle r=%2297%22/%3E%3Ccircle r=%2293%22 stroke-dasharray=%221 4%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(0)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(15)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(30)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(45)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(60)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(75)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(90)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(105)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(120)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(135)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(150)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(165)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(180)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(195)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(210)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(225)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(240)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(255)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(270)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(285)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(300)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(315)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(330)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(345)%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(15)%22/%3E%3Ccircle cx=%2221.7%22 cy=%22-81.1%22 r=%222.4%22 fill=%22%23FFFFFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(30)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(45)%22/%3E%3Ccircle cx=%2259.4%22 cy=%22-59.4%22 r=%222.4%22 fill=%22%23FFFFFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(60)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(75)%22/%3E%3Ccircle cx=%2281.1%22 cy=%22-21.7%22 r=%222.4%22 fill=%22%23FFFFFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(90)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(105)%22/%3E%3Ccircle cx=%2281.1%22 cy=%2221.7%22 r=%222.4%22 fill=%22%23FFFFFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(120)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(135)%22/%3E%3Ccircle cx=%2259.4%22 cy=%2259.4%22 r=%222.4%22 fill=%22%23FFFFFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(150)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(165)%22/%3E%3Ccircle cx=%2221.7%22 cy=%2281.1%22 r=%222.4%22 fill=%22%23FFFFFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(180)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(195)%22/%3E%3Ccircle cx=%22-21.7%22 cy=%2281.1%22 r=%222.4%22 fill=%22%23FFFFFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(210)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(225)%22/%3E%3Ccircle cx=%22-59.4%22 cy=%2259.4%22 r=%222.4%22 fill=%22%23FFFFFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(240)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(255)%22/%3E%3Ccircle cx=%22-81.1%22 cy=%2221.7%22 r=%222.4%22 fill=%22%23FFFFFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(270)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(285)%22/%3E%3Ccircle cx=%22-81.1%22 cy=%22-21.7%22 r=%222.4%22 fill=%22%23FFFFFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(300)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(315)%22/%3E%3Ccircle cx=%22-59.4%22 cy=%22-59.4%22 r=%222.4%22 fill=%22%23FFFFFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(330)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(345)%22/%3E%3Ccircle cx=%22-21.7%22 cy=%22-81.1%22 r=%222.4%22 fill=%22%23FFFFFF%22/%3E%3Ccircle r=%2220%22/%3E%3Ccircle r=%2214%22/%3E%3Ccircle cx=%220.0%22 cy=%22-9.0%22 r=%222.6%22 fill=%22%23FFFFFF%22/%3E%3Ccircle cx=%226.4%22 cy=%22-6.4%22 r=%222.6%22 fill=%22%23FFFFFF%22/%3E%3Ccircle cx=%229.0%22 cy=%22-0.0%22 r=%222.6%22 fill=%22%23FFFFFF%22/%3E%3Ccircle cx=%226.4%22 cy=%226.4%22 r=%222.6%22 fill=%22%23FFFFFF%22/%3E%3Ccircle cx=%220.0%22 cy=%229.0%22 r=%222.6%22 fill=%22%23FFFFFF%22/%3E%3Ccircle cx=%22-6.4%22 cy=%226.4%22 r=%222.6%22 fill=%22%23FFFFFF%22/%3E%3Ccircle cx=%22-9.0%22 cy=%220.0%22 r=%222.6%22 fill=%22%23FFFFFF%22/%3E%3Ccircle cx=%22-6.4%22 cy=%22-6.4%22 r=%222.6%22 fill=%22%23FFFFFF%22/%3E%3Ccircle r=%223.5%22 fill=%22%23FFFFFF%22/%3E%3C/svg%3E") center/contain no-repeat; opacity:.55; }
+      .wd-submit::before{ left:7%; margin:-52px 0 0 -52px; animation:wdSpinCW 22s linear infinite; }
+      .wd-submit::after{ right:7%; margin:-52px -52px 0 0; animation:wdSpinCCW 22s linear infinite; }
+      @keyframes wdSpinCW{ to{ transform:rotate(360deg); } }
+      @keyframes wdSpinCCW{ to{ transform:rotate(-360deg); } }
+      .wd-logo{ position:relative; flex:none; margin-left:auto; width:92px; height:68px; display:grid; place-items:center; border-radius:18px;
+        background:rgba(255,255,255,.93); box-shadow:0 8px 22px rgba(10,10,50,.3), 0 0 0 4px rgba(255,255,255,.25); animation:wdLogoSwing 5s ease-in-out infinite; overflow:hidden; }
+      .wd-logo img{ max-width:80px; max-height:56px; object-fit:contain; display:block; }
+      .wd-logo::after{ content:""; position:absolute; top:0; left:-70%; width:45%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent); transform:skewX(-20deg); animation:wdShine 3.6s infinite; }
+      @keyframes wdLogoSwing{ 0%,100%{ transform:perspective(600px) rotateY(-14deg) translateY(0); } 50%{ transform:perspective(600px) rotateY(14deg) translateY(-5px); } }
+      @media (max-width:640px){ .wd-logo{ width:66px; height:50px; border-radius:14px; } .wd-logo img{ max-width:56px; max-height:40px; } .wd-ico{ display:none; } }
+      @media (prefers-reduced-motion: reduce){ .wd-submit::before, .wd-submit::after, .wd-logo, .wd-logo::after{ animation:none !important; } }
+
+      .wd-done{ position:absolute; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px;
+        background:linear-gradient(160deg,#F3F0FF,#E7FAF5 60%,#FFFFFF); overflow:hidden; isolation:isolate; animation:wdDoneIn .45s ease both; }
+      .wd-done.out{ animation:wdDoneOut .35s ease forwards; }
+      @keyframes wdDoneIn{ from{opacity:0; transform:scale(1.05);} to{opacity:1; transform:none;} }
+      @keyframes wdDoneOut{ to{opacity:0; transform:scale(.97);} }
+      .wd-done::before{ content:""; position:absolute; left:50%; top:50%; width:560px; height:560px; z-index:-1; pointer-events:none;
+        background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-100 -100 200 200%22 fill=%22none%22 stroke=%22%237C6CFF%22 stroke-width=%221.5%22 stroke-linecap=%22round%22%3E%3Ccircle r=%2297%22/%3E%3Ccircle r=%2293%22 stroke-dasharray=%221 4%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(0)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(15)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(30)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(45)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(60)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(75)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(90)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(105)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(120)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(135)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(150)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(165)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(180)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(195)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(210)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(225)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(240)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(255)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(270)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(285)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(300)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(315)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(330)%22/%3E%3Cellipse cy=%22-82%22 rx=%226%22 ry=%2210%22 transform=%22rotate(345)%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(15)%22/%3E%3Ccircle cx=%2221.7%22 cy=%22-81.1%22 r=%221.8%22 fill=%22%237C6CFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(30)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(45)%22/%3E%3Ccircle cx=%2259.4%22 cy=%22-59.4%22 r=%221.8%22 fill=%22%237C6CFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(60)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(75)%22/%3E%3Ccircle cx=%2281.1%22 cy=%22-21.7%22 r=%221.8%22 fill=%22%237C6CFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(90)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(105)%22/%3E%3Ccircle cx=%2281.1%22 cy=%2221.7%22 r=%221.8%22 fill=%22%237C6CFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(120)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(135)%22/%3E%3Ccircle cx=%2259.4%22 cy=%2259.4%22 r=%221.8%22 fill=%22%237C6CFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(150)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(165)%22/%3E%3Ccircle cx=%2221.7%22 cy=%2281.1%22 r=%221.8%22 fill=%22%237C6CFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(180)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(195)%22/%3E%3Ccircle cx=%22-21.7%22 cy=%2281.1%22 r=%221.8%22 fill=%22%237C6CFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(210)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(225)%22/%3E%3Ccircle cx=%22-59.4%22 cy=%2259.4%22 r=%221.8%22 fill=%22%237C6CFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(240)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(255)%22/%3E%3Ccircle cx=%22-81.1%22 cy=%2221.7%22 r=%221.8%22 fill=%22%237C6CFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(270)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(285)%22/%3E%3Ccircle cx=%22-81.1%22 cy=%22-21.7%22 r=%221.8%22 fill=%22%237C6CFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(300)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(315)%22/%3E%3Ccircle cx=%22-59.4%22 cy=%22-59.4%22 r=%221.8%22 fill=%22%237C6CFF%22/%3E%3Cpath d=%22M0 -22C18 -45 18 -70 0 -88C-18 -70 -18 -45 0 -22Z%22 transform=%22rotate(330)%22/%3E%3Cpath d=%22M0 -24C8 -36 8 -48 0 -58C-8 -48 -8 -36 0 -24Z%22 transform=%22rotate(345)%22/%3E%3Ccircle cx=%22-21.7%22 cy=%22-81.1%22 r=%221.8%22 fill=%22%237C6CFF%22/%3E%3Ccircle r=%2220%22/%3E%3Ccircle r=%2214%22/%3E%3Ccircle cx=%220.0%22 cy=%22-9.0%22 r=%222%22 fill=%22%237C6CFF%22/%3E%3Ccircle cx=%226.4%22 cy=%22-6.4%22 r=%222%22 fill=%22%237C6CFF%22/%3E%3Ccircle cx=%229.0%22 cy=%22-0.0%22 r=%222%22 fill=%22%237C6CFF%22/%3E%3Ccircle cx=%226.4%22 cy=%226.4%22 r=%222%22 fill=%22%237C6CFF%22/%3E%3Ccircle cx=%220.0%22 cy=%229.0%22 r=%222%22 fill=%22%237C6CFF%22/%3E%3Ccircle cx=%22-6.4%22 cy=%226.4%22 r=%222%22 fill=%22%237C6CFF%22/%3E%3Ccircle cx=%22-9.0%22 cy=%220.0%22 r=%222%22 fill=%22%237C6CFF%22/%3E%3Ccircle cx=%22-6.4%22 cy=%22-6.4%22 r=%222%22 fill=%22%237C6CFF%22/%3E%3Ccircle r=%223%22 fill=%22%237C6CFF%22/%3E%3C/svg%3E") center/contain no-repeat; opacity:.14; animation:wdSpinA 60s linear infinite; }
+      .wd-tick{ position:relative; width:118px; height:118px; margin-bottom:16px; }
+      .wd-tick svg{ position:relative; width:100%; height:100%; overflow:visible; }
+      .wd-tick .disc{ transform-origin:60px 60px; animation:wdPop .6s cubic-bezier(.2,1.4,.4,1) .1s both; }
+      .wd-tick .chk{ stroke-dasharray:62; stroke-dashoffset:62; animation:wdDraw .5s ease-out .55s forwards; }
+      .wd-tick i{ position:absolute; inset:0; border-radius:50%; border:3px solid #25C2A8; opacity:0; animation:wdRingOut 1.8s ease-out .5s infinite; }
+      .wd-tick i + i{ animation-delay:1.1s; border-color:#7C6CFF; }
+      @keyframes wdPop{ from{ transform:scale(0); } to{ transform:scale(1); } }
+      @keyframes wdDraw{ to{ stroke-dashoffset:0; } }
+      @keyframes wdRingOut{ 0%{ transform:scale(.9); opacity:.8; } 100%{ transform:scale(1.9); opacity:0; } }
+      .wd-done h2{ font-family:'Space Grotesk',sans-serif; font-size:26px; margin:0 0 8px; background:linear-gradient(120deg,#FF5C7A,#7C6CFF,#25C2A8); -webkit-background-clip:text; background-clip:text; color:transparent; animation:wdUp .6s ease .7s both; }
+      .wd-done p{ margin:0 0 14px; font-size:14px; color:#44546A; max-width:420px; line-height:1.5; animation:wdUp .6s ease .85s both; }
+      .wd-ref{ display:inline-block; margin-bottom:18px; padding:8px 18px; border-radius:30px; font:700 13px 'IBM Plex Mono',monospace; letter-spacing:1px; color:#4B3FD1;
+        background:#fff; border:1.5px dashed #9B8FFF; animation:wdBadge .6s cubic-bezier(.2,1.4,.4,1) 1s both; }
+      @keyframes wdUp{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+      @keyframes wdBadge{ from{ opacity:0; transform:scale(.4); } to{ opacity:1; transform:scale(1); } }
+      .wd-done-btn{ border:0; cursor:pointer; padding:12px 30px; border-radius:30px; font:700 14px 'Space Grotesk',sans-serif; color:#fff;
+        background:linear-gradient(120deg,#FF5C7A,#7C6CFF,#25C2A8); background-size:200% 200%; animation:wdUp .6s ease 1.1s both, wdFlow 6s ease infinite; box-shadow:0 10px 22px rgba(124,108,255,.35); }
+      .wd-conf{ position:absolute; top:-18px; width:9px; height:14px; border-radius:2px; z-index:-1; opacity:0; animation:wdConf linear both; }
+      @keyframes wdConf{ 0%{ opacity:0; transform:translate3d(0,0,0) rotate(0); } 8%{ opacity:1; } 75%{ opacity:1; } 100%{ opacity:0; transform:translate3d(var(--dx),620px,0) rotate(900deg); } }
+      @media (prefers-reduced-motion: reduce){ .wd-done, .wd-done::before, .wd-tick .disc, .wd-tick i, .wd-conf{ animation:none !important; } .wd-tick .chk{ animation:none !important; stroke-dashoffset:0; } .wd-done h2,.wd-done p,.wd-ref,.wd-done-btn{ animation:none !important; opacity:1; } }
+      .wd-field{ position:relative; }
+      .wd-ok{ position:absolute; right:12px; bottom:11px; width:22px; height:22px; pointer-events:none; opacity:0; transform:scale(0) rotate(-90deg); transition:opacity .2s, transform .45s cubic-bezier(.2,1.5,.4,1); }
+      .wd-ok svg{ width:100%; height:100%; display:block; filter:drop-shadow(0 2px 4px rgba(37,194,168,.45)); }
+      .wd-ok .p{ stroke-dasharray:20; stroke-dashoffset:20; transition:stroke-dashoffset .35s ease .15s; }
+      .wd-field.ok .wd-ok{ opacity:1; transform:none; }
+      .wd-field.ok .wd-ok .p{ stroke-dashoffset:0; }
+      .wd-field.wd-tm .wd-ok, .wd-field.wd-sel .wd-ok{ right:40px; }
+      .wd-field.wd-ta .wd-ok{ bottom:auto; top:36px; }
+      .wd-field.ok input, .wd-field.ok select, .wd-field.ok textarea{ border-color:#25C2A8; background-color:#F5FFFC; }
+      .wd-field.ok input[readonly]{ border-style:solid; }
+      .wd-field.ok input:focus, .wd-field.ok select:focus, .wd-field.ok textarea:focus{ box-shadow:0 0 0 4px rgba(37,194,168,.2); }
+      @media (prefers-reduced-motion: reduce){ .wd-ok, .wd-ok .p{ transition:none !important; } }
+    </style>
+
+    <div class="wd-card">
+      <div class="wd-head">
+        <span class="wd-bub"></span><span class="wd-bub"></span><span class="wd-bub"></span><span class="wd-bub"></span>
+        <div class="wd-head-in">
+          <div class="wd-ico">🚨</div>
+          <div>
+            <h1>Submit wrong dispo or call issue</h1>
+            <p>Fill in the details below. The Quality Team and your Team Leader will be notified automatically.</p>
+          </div>
+          <div class="wd-logo"><img src="logo2.png" alt="GTPL KCBPL" decoding="async" onerror="this.parentElement.style.display='none';"></div>
+        </div>
+        <svg class="wd-wave" viewBox="0 0 1200 24" preserveAspectRatio="none"><path fill="#F3F0FF" d="M0 12 Q150 0 300 12 T600 12 T900 12 T1200 12 V24 H0Z"/></svg>
+      </div>
+      <div class="wd-body">
+        <div class="wd-grid">
+          <div class="wd-field">
+            <label>Name</label>
+            <input type="text" id="wdName" value="${escapeAttr(name)}" ${name ? 'readonly' : 'placeholder="Enter your name"'}>
+          </div>
+          <div class="wd-field">
+            <label>Process${procIsKnown ? '' : ' <span class="wd-auto-tag">select</span>'}</label>
+            ${procField}
+          </div>
+          <div class="wd-field">
+            <label>Call Date <span class="req">*</span></label>
+            <input type="date" id="wdCallDate" value="${todayIst}" max="${todayIst}">
+          </div>
+          <div class="wd-field">
+            <label>Call Time <span class="req">*</span></label>
+            <input type="time" id="wdCallTime">
+          </div>
+          <div class="wd-field full">
+            <label>Customer / LCO / LBO Mobile Number <span class="req">*</span></label>
+            <input type="tel" id="wdMobile" maxlength="10" inputmode="numeric" placeholder="10 digit mobile number" oninput="this.value=this.value.replace(/\\D/g,'')">
+          </div>
+          <div class="wd-field full">
+            <label>Submit Date &amp; Time</label>
+            <input type="text" id="wdSubmitAt" readonly>
+          </div>
+          <div class="wd-field full">
+            <label>Describe Issue <span class="req">*</span></label>
+            <textarea id="wdIssue" placeholder="Explain what went wrong (wrong dispo selected, call issue, etc.)"></textarea>
+          </div>
+        </div>
+        <button class="wd-submit" id="wdSubmitBtn" onclick="submitWrongDispo()">Submit</button>
+        <div id="wdMsg"></div>
+      </div>
+    </div>`;
+
+  const tick = () => {
+    const el = document.getElementById('wdSubmitAt');
+    if(!el){ if(wdClockTimer){ clearInterval(wdClockTimer); wdClockTimer = null; } return; }
+    el.value = wdSubmitStamp();
+  };
+  tick();
+  wdClockTimer = setInterval(tick, 1000);
+  wdInitTicks();
+}
+
+/* Green tick on each field once it is filled correctly (same rules as submit validation). */
+function wdRefreshTicks(){
+  const rules = {
+    wdName:     v => v.trim().length > 0,
+    wdProcess:  v => v.trim().length > 0,
+    wdCallDate: (v, el) => !!v && (!el.max || v <= el.max),
+    wdCallTime: v => !!v,
+    wdMobile:   v => /^\d{10}$/.test(v.trim()),
+    wdIssue:    v => v.trim().length >= 10
+  };
+  Object.keys(rules).forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    const f = el.closest('.wd-field');
+    if(f) f.classList.toggle('ok', !!rules[id](el.value || '', el));
+  });
+}
+function wdInitTicks(){
+  const svg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#25C2A8"/><path class="p" d="M7 12.5 L10.5 16 L17 8.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  ['wdName','wdProcess','wdCallDate','wdCallTime','wdMobile','wdIssue'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    const f = el.closest('.wd-field');
+    if(!f) return;
+    if(!f.querySelector('.wd-ok')){
+      const i = document.createElement('i');
+      i.className = 'wd-ok'; i.innerHTML = svg;
+      f.appendChild(i);
+    }
+    if(el.tagName === 'TEXTAREA') f.classList.add('wd-ta');
+    if(el.tagName === 'SELECT') f.classList.add('wd-sel');
+    if(el.type === 'date' || el.type === 'time') f.classList.add('wd-tm');
+    el.addEventListener('input', wdRefreshTicks);
+    el.addEventListener('change', wdRefreshTicks);
+  });
+  wdRefreshTicks();
+}
+
+function wdShowSuccess(ticketId){
+  const card = document.querySelector('#panel-WRONGDISPO .wd-card');
+  if(!card){ wdSetMsg('✅ Submitted successfully' + (ticketId ? ' (Ref: ' + ticketId + ')' : ''), false); return; }
+  const old = card.querySelector('.wd-done'); if(old) old.remove();
+  const cols = ['#FF5C7A','#FF8A4C','#E3A857','#7C6CFF','#25C2A8','#3FBF7F'];
+  let conf = '';
+  for(let i = 0; i < 34; i++){
+    const dx = Math.round(Math.random() * 160 - 80);
+    conf += '<span class="wd-conf" style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] +
+      ';--dx:' + dx + 'px;animation-duration:' + (2.2 + Math.random() * 1.8).toFixed(2) + 's;animation-delay:' + (0.15 + Math.random() * 0.9).toFixed(2) + 's"></span>';
+  }
+  const box = document.createElement('div');
+  box.className = 'wd-done';
+  box.setAttribute('role', 'status');
+  box.innerHTML = conf +
+    '<div class="wd-tick"><i></i><i></i>' +
+      '<svg viewBox="0 0 120 120"><defs><linearGradient id="wdTg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25C2A8"/><stop offset="1" stop-color="#3FBF7F"/></linearGradient></defs>' +
+      '<circle class="disc" cx="60" cy="60" r="52" fill="url(#wdTg)"/>' +
+      '<path class="chk" d="M36 62 L54 80 L86 44" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+    '<h2>Submitted Successfully!</h2>' +
+    '<p>Your issue has been recorded. The Quality Team and your Team Leader have been notified by mail.</p>' +
+    (ticketId ? '<div class="wd-ref">REF: ' + escapeHtml(ticketId) + '</div>' : '') +
+    '<button type="button" class="wd-done-btn">Done</button>';
+  const close = () => { if(!box.parentNode) return; box.classList.add('out'); setTimeout(() => box.remove(), 350); };
+  box.querySelector('.wd-done-btn').addEventListener('click', close);
+  card.appendChild(box);
+  setTimeout(close, 15000);
+}
+
+async function submitWrongDispo(){
+  if(wdSubmitInFlight) return;
+  const g = id => (document.getElementById(id) || {}).value || '';
+  const agentName = g('wdName').trim();
+  const process = g('wdProcess').trim();
+  const callDate = g('wdCallDate');
+  const callTime = g('wdCallTime');
+  const mobile = g('wdMobile').trim();
+  const issue = g('wdIssue').trim();
+  const todayIst = (() => { const o = wdIstParts(); return `${o.year}-${o.month}-${o.day}`; })();
+
+  if(!agentName){ wdSetMsg('Name is required.', true); return; }
+  if(!process){ wdSetMsg('Please select a Process.', true); return; }
+  if(!callDate){ wdSetMsg('Please select the Call Date.', true); return; }
+  if(callDate > todayIst){ wdSetMsg('Call Date cannot be in the future.', true); return; }
+  if(!callTime){ wdSetMsg('Please select the Call Time.', true); return; }
+  if(!/^\d{10}$/.test(mobile)){ wdSetMsg('Please enter a valid 10-digit mobile number.', true); return; }
+  if(issue.length < 10){ wdSetMsg('Please describe the issue (at least 10 characters).', true); return; }
+  if(!WRONGDISPO_WEB_APP_URL || WRONGDISPO_WEB_APP_URL.indexOf('PASTE_') === 0){
+    wdSetMsg('Apps Script URL is not set yet (WRONGDISPO_WEB_APP_URL).', true); return;
+  }
+
+  wdSubmitInFlight = true;
+  const btn = document.getElementById('wdSubmitBtn');
+  btn.disabled = true; btn.textContent = 'Submitting...';
+  wdSetMsg('', false);
+  try{
+    const res = await fetch(`${WRONGDISPO_WEB_APP_URL}?action=submitWrongDispo`, {
+      method: 'POST',
+      body: JSON.stringify({ agentName, process, callDate, callTime, mobile, issue })
+    });
+    const rawText = await res.text();
+    let data = null;
+    try{ data = JSON.parse(rawText); }catch(pe){
+      console.error('Wrong dispo: non-JSON response from Apps Script:', rawText.slice(0, 400));
+      btn.disabled = false; btn.textContent = 'Submit';
+      wdSetMsg('Server is temporarily unavailable, please try again shortly or contact your team leader.', true);
+      return;
+    }
+    btn.disabled = false; btn.textContent = 'Submit';
+    if(!data || data.ok !== true){
+      wdSetMsg((data && data.error) || 'Submit failed, please try again.', true);
+      return;
+    }
+    wdShowSuccess(data.ticketId);
+    ['wdCallTime','wdMobile','wdIssue'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+    wdRefreshTicks();
+  }catch(e){
+    console.error('Wrong dispo submit failed', e);
+    btn.disabled = false; btn.textContent = 'Submit';
+    wdSetMsg('Server is temporarily unavailable, please try again shortly or contact your team leader.', true);
+  }finally{
+    wdSubmitInFlight = false;
+  }
+}
+
 async function switchTab(tab){
+  if(currentTab === 'NOTEPAD' && tab !== 'NOTEPAD' && typeof npFlushIfLeaving === 'function'){ npFlushIfLeaving(); }
   // Agent-wise sidebar access (Admin Panel > Agent Access): hidden sections cannot be opened by this agent
   if(currentRole === 'agent' && aaMyHidden.has(tab)){ if(tab !== 'HOME') showToast('এই সেকশনে আপনার অ্যাক্সেস নেই।'); tab = 'HOME'; }
   if(tab === 'ADMIN' && currentRole === 'admin'){ setTimeout(aaInit, 0); }
@@ -10599,7 +11040,7 @@ async function switchTab(tab){
   if(tab === 'ADVANCEDREPORTS' && currentRole !== 'admin'){ tab = 'HOME'; }
   if(tab === 'AGENTREPORT' && currentRole !== 'agent' && currentRole !== 'admin'){ tab = 'HOME'; }
   currentTab = tab;
-  if(leadFormAutoLogoutPaused && tab !== 'LEADFORM' && typeof scheduleFixedAutoLogout === 'function'){
+  if(leadFormAutoLogoutPaused && tab !== 'LEADFORM' && tab !== 'LCOFEEDBACK' && typeof scheduleFixedAutoLogout === 'function'){
     leadFormAutoLogoutPaused = false;
     scheduleFixedAutoLogout(); // resume normal auto-logout enforcement now that the Lead Entry Form is closed
   }
@@ -10644,6 +11085,14 @@ async function switchTab(tab){
       await renderMonthDataPanel(monthDataSection);
     } else if (tab === 'LOBDATA') {
       await renderLobDataPanel();
+    } else if (tab === 'LCODASH') {
+      await renderLcoDashPanel();
+    } else if (tab === 'LCOFEEDBACK') {
+      renderLcoFeedbackPanel();
+    } else if (tab === 'WRONGDISPO') {
+      renderWrongDispoPanel();
+    } else if (tab === 'NOTEPAD') {
+      renderNotepadPanel();
     } else if (tab === 'LEADFORM') {
       renderLeadFormPanel();
         } else if (tab === 'SQLCONTROL') {
@@ -18673,7 +19122,7 @@ body.has-emp-bar header .user-block .logout-btn{ display:none; }
 const EMP_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwktIZBumwKZM7z9rUZsT6vDoj1PBsMgcZL6VyH8HejBnBsx879O3Jy1dSLaGAiOLjr/exec";
 
 const EMP_HEARTBEAT_MS = 60 * 1000;
-const EMP_AUTO_LOGOUT_MS = 30 * 60 * 1000;
+const EMP_AUTO_LOGOUT_MS = 9 * 60 * 60 * 1000; // ৯ ঘণ্টা
 
 let empSessionId = null;
 let empEmployeeId = null;
@@ -19165,9 +19614,10 @@ function tickAutoLogoutCountdown(){
   const remainingMs = leadFormAutoLogoutPaused ? rawRemainingMs : Math.max(0, rawRemainingMs);
   const negative = remainingMs < 0;
   const remainingSec = Math.ceil(Math.abs(remainingMs) / 1000);
-  const m = String(Math.floor(remainingSec / 60)).padStart(2,'0');
+  const h = Math.floor(remainingSec / 3600);
+  const m = String(Math.floor(remainingSec % 3600 / 60)).padStart(2,'0');
   const s = String(remainingSec % 60).padStart(2,'0');
-  el.textContent = `${negative ? '-' : ''}${m}:${s}`;
+  el.textContent = `${negative ? '-' : ''}${h}:${m}:${s}`;
   el.classList.toggle('warn', remainingSec <= 60 || negative);
 }
 
@@ -19178,6 +19628,7 @@ function tickAutoLogoutCountdown(){
 });
 
 async function employeeLogout(logoutType){
+  if(typeof npClosePopup === 'function'){ try{ npClosePopup(); }catch(e){} }
   try{
     if(empEmployeeId && empSessionId){
       await Promise.race([
@@ -21268,6 +21719,1567 @@ window.qxDelMsg = async function(id){
 </script>
 
 
+<!-- ========== LCO/LBO FEEDBACK FORM START ========== -->
+<style>
+.lcf-card{max-width:760px;margin:0 auto;background:#fff;color:#182233;border-radius:20px;box-shadow:0 18px 50px rgba(20,10,60,.3);overflow:hidden;}
+.lcf-head{position:relative;overflow:hidden;color:#fff;padding:28px 30px 42px;background:linear-gradient(120deg,#FF5C7A,#FF8A4C,#7C6CFF,#25C2A8,#FF5C7A);background-size:300% 300%;animation:lcfFlow 9s ease-in-out infinite;}
+.lcf-head::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,40,0),rgba(10,10,40,.32));pointer-events:none;}
+.lcf-bub{position:absolute;bottom:-80px;border-radius:50%;background:rgba(255,255,255,.16);animation:lcfFloat 10s linear infinite;z-index:1;}
+.lcf-bub:nth-child(1){width:56px;height:56px;left:6%;animation-duration:9s;}
+.lcf-bub:nth-child(2){width:96px;height:96px;left:32%;animation-duration:13s;animation-delay:2s;}
+.lcf-bub:nth-child(3){width:38px;height:38px;left:58%;animation-duration:8s;animation-delay:1s;}
+.lcf-bub:nth-child(4){width:78px;height:78px;left:80%;animation-duration:12s;animation-delay:3s;}
+.lcf-head-in{position:relative;z-index:2;display:flex;align-items:center;gap:16px;}
+.lcf-ico{flex:none;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);animation:lcfPulse 2s ease-in-out infinite;}
+.lcf-card .lcf-head h2{margin:0 0 5px;font-size:22px;line-height:1.25;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.3);}
+.lcf-card .lcf-head p{margin:0;font-size:13px;color:#fff;}
+.lcf-logo{position:relative;flex:none;margin-left:auto;width:92px;height:68px;display:grid;place-items:center;border-radius:18px;background:rgba(255,255,255,.93);box-shadow:0 8px 22px rgba(10,10,50,.3),0 0 0 4px rgba(255,255,255,.25);animation:lcfSwing 5s ease-in-out infinite;overflow:hidden;}
+.lcf-logo img{max-width:80px;max-height:56px;object-fit:contain;display:block;}
+.lcf-logo::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-20deg);animation:lcfShine 3.6s infinite;}
+.lcf-wave{position:absolute;left:0;bottom:-1px;width:200%;height:24px;z-index:2;animation:lcfSlide 7s linear infinite;}
+@keyframes lcfFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes lcfFloat{0%{transform:translateY(0) scale(1);opacity:0}15%{opacity:1}100%{transform:translateY(-300px) scale(1.4);opacity:0}}
+@keyframes lcfPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,.55)}50%{transform:scale(1.07);box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+@keyframes lcfSwing{0%,100%{transform:perspective(600px) rotateY(-14deg) translateY(0)}50%{transform:perspective(600px) rotateY(14deg) translateY(-5px)}}
+@keyframes lcfShine{to{left:140%;}}
+@keyframes lcfSlide{to{transform:translateX(-50%);}}
+@media (max-width:640px){.lcf-head{padding:22px 18px 36px;}.lcf-ico{display:none;}.lcf-logo{width:66px;height:50px;border-radius:14px;}.lcf-logo img{max-width:56px;max-height:40px;}.lcf-card .lcf-head h2{font-size:18px;}}
+@media (prefers-reduced-motion:reduce){.lcf-head,.lcf-bub,.lcf-ico,.lcf-logo,.lcf-logo::after,.lcf-wave{animation:none !important;}}
+.lcf-body{padding:20px 24px 26px;}
+.lcf-grid{align-items:end;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;}
+.lcf-card .lcf-grid input[type=text]{font-size:11px;padding:7px 8px;}
+.lcf-card .lcf-grid label{display:block;font-size:9px;font-weight:700;color:#4a5568;margin:0 0 4px;}
+.lcf-card input[type=text],.lcf-card textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff !important;color:#182233 !important;font:inherit;}
+.lcf-card input[readonly]{background:#eef1f7 !important;}
+.lcf-card h3{font-size:15px;margin:22px 0 8px;color:#4c3fc0;}
+.lcf-q{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #e8ecf3;font-size:14px;}
+.lcf-q span{flex:1;}
+.lcf-card .lcf-q label{display:inline-flex;align-items:center;gap:4px;margin:0;min-width:52px;color:#182233;cursor:pointer;}
+.lcf-btn{margin-top:18px;width:100%;padding:13px;border:0;border-radius:12px;background:#6c5ce7;color:#fff;font-weight:700;font-size:15px;cursor:pointer;}
+.lcf-btn:disabled{opacity:.6;cursor:not-allowed;}
+#lcfSubmit{display:block;width:auto;min-width:130px;margin:18px auto 6px;padding:10px 30px;border-radius:12px;font-size:13px;background:linear-gradient(180deg,#4fd195,#2fae72);box-shadow:0 4px 0 #1f7a50,0 8px 14px rgba(31,122,80,.3);text-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .08s,box-shadow .08s,filter .15s;}
+#lcfSubmit:not(:disabled):hover{filter:brightness(1.06);}
+#lcfSubmit:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #1f7a50,0 3px 6px rgba(31,122,80,.3);}
+.lcf-msg{margin-top:12px;text-align:center;font-weight:700;color:#c0392b;}
+.lcf-msg.ok{color:#15803d;}
+.lcf-over{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(8,12,30,.65);overflow:hidden;}
+.lcf-pop{position:relative;z-index:1;background:#fff;color:#182233;border-radius:18px;padding:28px 34px;text-align:center;min-width:250px;font-size:18px;font-weight:700;box-shadow:0 20px 60px rgba(0,0,0,.45);}
+.lcf-pop small{display:block;margin-top:6px;font-size:13px;font-weight:600;color:#64748b;}
+.lcf-spin{width:46px;height:46px;margin:0 auto 14px;border-radius:50%;border:5px solid #ddd9fb;border-top-color:#6c5ce7;animation:lcfSpin .8s linear infinite;}
+.lcf-tick{font-size:46px;margin-bottom:8px;}
+.lcf-flower{position:absolute;top:-50px;pointer-events:none;animation:lcfFall linear forwards;}
+@keyframes lcfSpin{to{transform:rotate(360deg);}}
+@keyframes lcfFall{to{transform:translate(var(--dx),calc(100vh + 100px)) rotate(540deg);}}
+.lcf-box{border:1px solid #cbd5e1;border-radius:14px;padding:12px 14px;margin-bottom:12px;background:#f8faff;}
+.lcf-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:end;}
+.lcf-card .lcf-auto label{display:block;font-size:10px;font-weight:700;color:#64748b;margin:0 0 2px;}
+.lcf-card .lcf-auto input[type=text]{padding:4px 8px;font-size:12px;border-radius:7px;}
+.lcf-card #lcfDate{color:#1d4ed8 !important;font-weight:700;}
+.lcf-q.lcf-miss{background:#fde8e8;border-left:4px solid #c0392b;}
+/* প্রতিটা প্রোডাক্টের আলাদা হালকা রঙের বক্স */
+.lcf-card .lcf-q{margin-bottom:4px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);padding:3px 8px;font-weight:600;font-size:11.5px;line-height:1.3;gap:6px;}
+.lcf-c0{--bg:#e8f1ff;--bd:#a9c7f5;}.lcf-c1{--bg:#e8f8ec;--bd:#a5dcb4;}.lcf-c2{--bg:#fff4e0;--bd:#f2ce8e;}
+.lcf-c3{--bg:#fdeaf3;--bd:#f0b3d0;}.lcf-c4{--bg:#f1ebff;--bd:#c6b3f3;}.lcf-c5{--bg:#e3f7f8;--bd:#9fdbe0;}
+.lcf-card .lcf-q label{justify-content:center;min-width:46px;padding:1px 7px;border:1px solid #cbd5e1;border-radius:999px;background:#fff;font-size:11px;gap:3px;}
+.lcf-card .lcf-q input[type=radio]{width:11px;height:11px;margin:0;}
+.lcf-card .lcf-q label:has(input[value=Yes]:checked){background:#15803d;border-color:#15803d;color:#fff;}
+.lcf-card .lcf-q label:has(input[value=No]:checked){background:#c0392b;border-color:#c0392b;color:#fff;}
+.lcf-card .lcf-q.lcf-miss{background:#fde8e8;border:1px solid #c0392b;}
+#lcfLcoCode{text-transform:uppercase;}
+.lcf-agentwarn{background:#fde8e8;border:1px solid #c0392b;border-radius:8px;padding:8px 10px;margin-bottom:12px;color:#a32116;font-weight:700;font-size:12px;text-align:center;}
+.lcf-agentwarn[hidden]{display:none;}
+.lcf-card input[type=text]:disabled{cursor:not-allowed;opacity:.5;}
+.lcf-qs{border:0;margin:0;padding:0;min-width:0;}
+.lcf-qs:disabled{opacity:.45;}
+.lcf-qs:disabled label,.lcf-qs:disabled .lcf-btn{cursor:not-allowed;}
+.lcf-locknote{margin-top:12px;text-align:center;font-weight:700;font-size:13px;color:#a32116;}
+.lcf-locknote[hidden]{display:none;}
+.lcf-sc{position:fixed;z-index:2147482000;display:flex;flex-direction:column;background:#fff;color:#182233;border:1px solid #6c5ce7;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.45);overflow:hidden;}
+.lcf-sc.min{height:auto !important;}
+.lcf-sc.min .lcf-sc-langs,.lcf-sc.min .lcf-sc-body,.lcf-sc.min .lcf-sc-size{display:none;}
+.lcf-sc-head{display:flex;align-items:center;gap:4px;padding:6px 8px;background:#6c5ce7;color:#fff;cursor:move;touch-action:none;user-select:none;font-size:13px;}
+.lcf-sc-head b{margin-right:auto;}
+.lcf-sc-head button{border:0;border-radius:6px;background:rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:12px;min-width:26px;padding:3px 6px;cursor:pointer;}
+.lcf-sc-langs{display:flex;gap:6px;padding:6px 8px;background:#f1efff;border-bottom:1px solid #d9d4fb;}
+.lcf-sc-langs button{flex:1;border:1px solid #6c5ce7;border-radius:999px;background:#fff;color:#4c3fc0;font-weight:700;font-size:12px;padding:3px 6px;cursor:pointer;}
+.lcf-sc-langs button.on{background:#6c5ce7;color:#fff;}
+.lcf-sc-body{flex:1;overflow:auto;padding:10px 12px;font-size:14px;line-height:1.55;}
+.lcf-sc-body p{margin:0 0 9px;color:#182233;}
+.lcf-sc-pack{margin-bottom:6px;padding:6px 9px;border:1px solid var(--bd);background:var(--bg);border-radius:7px;}
+.lcf-sc-size{position:absolute;right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,#6c5ce7 50%);}
+.lcf-top{display:flex;gap:8px;justify-content:flex-end;margin:-8px 0 8px;}
+.lcf-btn.lcf-clear{width:auto;margin:0;padding:5px 10px;font-size:11px;border-radius:8px;background:#e8e6fb;color:#4c3fc0;}
+.lcf-dup{grid-column:1/-1;background:#fde8e8;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;color:#a32116;font-weight:800;font-size:14px;}
+.lcf-dup[hidden]{display:none;}
+.lcf-card input.lcf-bad[type=text]{border:2px solid #c0392b;background:#fde8e8 !important;}
+.lcf-card input.lcf-loading[type=text]{background:linear-gradient(90deg,#eef1f7 25%,#dcd8fb 50%,#eef1f7 75%) !important;background-size:200% 100% !important;animation:lcfShimmer 1s linear infinite;}
+.lcf-card input.lcf-loading::placeholder{color:#4c3fc0;font-weight:700;}
+@keyframes lcfShimmer{to{background-position:-200% 0;}}
+</style>
+<script>
+// এখানে Apps Script deploy করার পর পাওয়া /exec URL বসান
+const LCO_FEEDBACK_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwz6j4Vg4Cd-4rPz5VgtFm-aqdXJ10hQziLZ2k59MYr8ctO-O73l6HnrBg7UbCXNXQ1hg/exec";
+const LCF_PRODUCTS = ['CATV + BB Combo packages','CATV + BB + OTT (Playbox) packages','ONU + BB packages','ONU + BB + OTT Watcho + Playbox','IPTV + BB combo packages','BB + IPTV + OTT (Playbox)'];
+let lcfBusy = false;
+
+function lcfEl(id){ return document.getElementById(id); }
+function lcfMsg(text, ok){ const m = lcfEl('lcfMsg'); if(!m) return; m.textContent = text; m.className = 'lcf-msg' + (ok ? ' ok' : ''); }
+
+async function lcfApi(payload){
+  if(LCO_FEEDBACK_WEB_APP_URL.indexOf('PASTE_') === 0) throw new Error('Apps Script URL এখনও বসানো হয়নি।');
+  const res = await fetch(LCO_FEEDBACK_WEB_APP_URL, { method:'POST', body: JSON.stringify(payload) });
+  return res.json();
+}
+
+function renderLcoFeedbackPanel(){
+  const panel = lcfEl('panel-LCOFEEDBACK');
+  // এই ফর্মের tab-এ থাকলে auto-logout বন্ধ থাকবে; অন্য tab-এ গেলে switchTab() আবার চালু করে
+  leadFormAutoLogoutPaused = true;
+  if(empInactivityTimeout){ clearTimeout(empInactivityTimeout); empInactivityTimeout = null; }
+  if(!panel) return;
+  if(lcfEl('lcfForm')){ lcfFillAuto(); return; }   // আধা ভরা ফর্ম যেন tab বদলালে না মোছে
+  const field = (id, label, readonly) => `<div><label for="${id}">${label}${readonly ? '' : ' *'}</label><input type="text" id="${id}" maxlength="80" autocomplete="off" ${readonly ? 'readonly' : 'required'}></div>`;
+  const questions = key => LCF_PRODUCTS.map((p, i) => `<div class="lcf-q lcf-c${i}"><span>${p}</span>
+      <label><input type="radio" name="${key}${i}" value="Yes" required> Yes</label>
+      <label><input type="radio" name="${key}${i}" value="No" required> No</label></div>`).join('');
+  panel.innerHTML = `
+    <div class="lcf-card">
+      <div class="lcf-head">
+        <span class="lcf-bub"></span><span class="lcf-bub"></span><span class="lcf-bub"></span><span class="lcf-bub"></span>
+        <div class="lcf-head-in">
+          <div class="lcf-ico" aria-hidden="true">📞</div>
+          <div><h2>LCO / LBO Feedback Form</h2><p>Enter the LCO/LBO Code and record their answers below.</p></div>
+          <div class="lcf-logo"><img src="logo.png" alt="GTPL KCBPL Logo"></div>
+        </div>
+        <svg class="lcf-wave" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 12 Q150 0 300 12 T600 12 T900 12 T1200 12 V24 H0Z"/></svg>
+      </div>
+      <form class="lcf-body" id="lcfForm">
+        <div class="lcf-top"><button type="button" class="lcf-btn lcf-clear" id="lcfClear">⟳ Refresh / Clear</button><button type="button" class="lcf-btn lcf-clear" id="lcfScriptBtn">📜 Script</button></div>
+        <div class="lcf-box lcf-auto">
+          ${field('lcfEmpCode','Agent Emp Code / এজেন্টের এমপ্লয়ি কোড',true)}${field('lcfAgent','Agent Name / এজেন্টের নাম',true)}${field('lcfDate','Date & Time of Calling / কল করার তারিখ ও সময়',true)}
+        </div>
+        <div class="lcf-agentwarn" id="lcfAgentWarn" role="alert" hidden>⛔ Agent Emp Code and Agent Name not loaded. Please login as an Agent to fill this form.</div>
+        <div class="lcf-box lcf-grid">
+          ${field('lcfLcoCode','LCO/LBO Code')}${field('lcfLcoName','LCO/LBO Name')}
+          ${field('lcfSeCode','Sales Executive Emp Code')}${field('lcfSeName','Sales Executive Name')}
+          <div class="lcf-dup" id="lcfDup" role="alert" hidden></div>
+        </div>
+        <div class="lcf-locknote" id="lcfLockNote">🔒 Please enter the LCO/LBO Code and load the details above before answering.</div>
+        <fieldset class="lcf-qs" id="lcfQs" disabled>
+        <h3>1. Are you aware of the following products launched? *<br>নিচের যে প্রোডাক্টগুলো লঞ্চ হয়েছে, সেগুলোর কথা কি আপনি জানেন?</h3>${questions('aw')}
+        <h3>2. Do you know how to activate any of these plans? *<br>এই প্ল্যানগুলো কীভাবে অ্যাক্টিভেট করতে হয়, আপনি কি জানেন?</h3>${questions('ac')}
+        <h3>3. Comments (optional)<br>মন্তব্য (ঐচ্ছিক)</h3>
+        <textarea id="lcfComments" rows="3" maxlength="1000"></textarea>
+        <button type="submit" class="lcf-btn" id="lcfSubmit">Submit</button>
+        </fieldset>
+        <div class="lcf-msg" id="lcfMsg" aria-live="polite"></div>
+      </form>
+    </div>`;
+  lcfFillAuto();
+  panel.querySelector('label[for="lcfLcoCode"]').textContent = 'LCO/LBO Code * (press Tab)';
+  LCF_MASTER.forEach(([id]) => { lcfEl(id).readOnly = true; });   // শুধু code থেকে আসবে
+  lcfEl('lcfClear').addEventListener('click', lcfClearForm);
+  lcfEl('lcfScriptBtn').addEventListener('click', lcfScriptOpen);
+  lcfEl('lcfLcoCode').addEventListener('input', ev => {
+    const el = ev.target, at = el.selectionStart;
+    el.value = el.value.toUpperCase();
+    el.setSelectionRange(at, at);
+    lcfCodeTyped();
+  });
+  // কোনো প্রশ্ন বাদ থাকলে লাল দাগ
+  lcfEl('lcfForm').addEventListener('invalid', ev => {
+    const row = ev.target.closest('.lcf-q');
+    if(row){ row.classList.add('lcf-miss'); lcfMsg('সব প্রশ্নে Yes অথবা No বেছে নিন। / Please select Yes or No for every question.'); }
+  }, true);
+  lcfEl('lcfForm').addEventListener('change', ev => {
+    const row = ev.target.closest('.lcf-q');
+    if(row){ row.classList.remove('lcf-miss'); if(!lcfEl('lcfForm').querySelector('.lcf-miss')) lcfMsg(''); }
+  });
+  lcfEl('lcfLcoCode').addEventListener('change', lcfCheckCode);
+  lcfEl('lcfLcoCode').addEventListener('keydown', ev => {
+    if(ev.key === 'Enter'){ ev.preventDefault(); lcfCheckCode(); }   // Enter চাপলে ফর্ম জমা নয়, তথ্য খোঁজা
+  });
+  lcfEl('lcfForm').addEventListener('submit', lcfSubmit);
+}
+
+// Agent-এর code ও নাম: প্রতি সেকেন্ডে মিলিয়ে নেওয়া হয়, তাই দেরিতে এলে বা মুছে গেলেও ভরে যায়
+function lcfFillAgent(){
+  const set = (id, live, key) => {
+    const el = lcfEl(id);
+    if(!el) return;
+    let saved = '';
+    try{ saved = localStorage.getItem(key) || ''; }catch(e){}
+    el.value = live || saved;
+    el.placeholder = 'Agent login required';
+  };
+  set('lcfEmpCode', empEmployeeId, 'qa_emp_id');
+  set('lcfAgent', empAgentName, 'qa_emp_name');
+  lcfAgentGate();
+}
+
+// Agent Emp Code ও Name নিজে থেকে না এলে ফর্ম ভরা যাবে না
+function lcfAgentGate(){
+  const code = lcfEl('lcfLcoCode'), warn = lcfEl('lcfAgentWarn');
+  if(!code || !warn) return;
+  const ok = !!(lcfEl('lcfEmpCode').value.trim() && lcfEl('lcfAgent').value.trim());
+  warn.hidden = ok;
+  if(!ok){
+    code.disabled = true;
+    lcfEl('lcfQs').disabled = true;
+  }else if(code.disabled){
+    code.disabled = false;
+    lcfCodeTyped();
+  }
+}
+
+function lcfTick(){
+  lcfFillAgent();
+  // অন্য tab-এ গেলে বা logout করলে script popup বন্ধ
+  const fp = lcfEl('panel-LCOFEEDBACK');
+  if(!fp.classList.contains('active') || !currentRole) lcfScriptClose();
+  const el = lcfEl('lcfDate');
+  if(el) el.value = new Date().toLocaleString('en-GB', { timeZone:'Asia/Kolkata', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true });
+}
+
+function lcfFillAuto(){
+  lcfFillAgent();
+  lcfTick();
+  if(!window.lcfClock) window.lcfClock = setInterval(lcfTick, 1000);
+}
+
+const LCF_MASTER = [['lcfLcoName','lcoName'],['lcfSeCode','seCode'],['lcfSeName','seName']];
+let lcfTimer = null, lcfChecked = '';
+
+// আগের auto-fill করা তথ্য মোছে (হাতে লেখা তথ্য থাকে)
+function lcfClearAuto(){
+  LCF_MASTER.forEach(([id]) => { lcfEl(id).value = ''; });
+}
+
+function lcfLoading(on){
+  LCF_MASTER.forEach(([id]) => {
+    const el = lcfEl(id);
+    el.classList.toggle('lcf-loading', on);
+    el.placeholder = on ? 'Loading...' : '';
+    if(on) el.value = '';
+  });
+  lcfEl('lcfSubmit').disabled = on;
+}
+
+// আগে জমা হওয়া code: ঘরের ঠিক নিচে লাল সতর্কবার্তা + popup
+function lcfDuplicate(code){
+  const box = lcfEl('lcfDup');
+  box.textContent = '⚠️ ' + code.toUpperCase() + ' — Already Submitted! এই LCO/LBO code-এর ফর্ম আগেই জমা হয়েছে।';
+  box.hidden = false;
+  lcfEl('lcfLcoCode').classList.add('lcf-bad');
+  lcfEl('lcfSubmit').disabled = true;
+  const o = lcfOverlay(`<div class="lcf-tick">⚠️</div>Already Submitted<small>${escapeHtml(code.toUpperCase())} — এই code-এর ফর্ম আগেই জমা হয়েছে।</small><button type="button" class="lcf-btn">OK</button>`);
+  o.querySelector('button').addEventListener('click', lcfCloseOverlay);
+  o.querySelector('button').focus();
+}
+function lcfDupReset(){
+  lcfEl('lcfDup').hidden = true;
+  lcfEl('lcfLcoCode').classList.remove('lcf-bad');
+}
+
+// LCO-র তিনটা তথ্য না আসা পর্যন্ত প্রশ্নগুলো বন্ধ
+function lcfLock(on){
+  lcfEl('lcfQs').disabled = on;
+  lcfEl('lcfLockNote').hidden = !on;
+}
+
+function lcfClearForm(){
+  if(lcfBusy) return;
+  const form = lcfEl('lcfForm');
+  form.reset();
+  form.querySelectorAll('.lcf-miss').forEach(e => e.classList.remove('lcf-miss'));
+  lcfCodeTyped();
+  lcfFillAuto();
+  lcfEl('lcfLcoCode').focus();
+}
+
+function lcfCodeTyped(){
+  lcfDupReset();
+  lcfLock(true);
+  clearTimeout(lcfTimer);
+  lcfChecked = '';
+  lcfLoading(false);
+  lcfClearAuto();
+  lcfMsg('');
+}
+
+async function lcfCheckCode(){
+  clearTimeout(lcfTimer);
+  const code = lcfEl('lcfLcoCode').value.trim();
+  if(!code || code === lcfChecked) return;
+  lcfChecked = code;
+  lcfLoading(true);
+  lcfMsg('তথ্য খোঁজা হচ্ছে... / Searching...', true);
+  try{
+    const r = await lcfApi({ action:'check', lcoCode: code });
+    if(lcfEl('lcfLcoCode').value.trim() !== code) return;
+    lcfLoading(false);
+    lcfMsg('');
+    if(!r.ok) throw new Error(r.error || 'check failed');
+    if(r.master){
+      LCF_MASTER.forEach(([id,k]) => { if(r.master[k]) lcfEl(id).value = r.master[k]; });
+      // Sales Executive-এর code ও নামের মাঝের ৩টা অক্ষর *** দেখাবে, জমা হবে আসল তথ্য
+      ['lcfSeCode','lcfSeName'].forEach(id => {
+        const el = lcfEl(id), real = el.value, n = id === 'lcfSeName' ? 6 : 3;   // নামে ৬টা, code-এ ৩টা
+        const at = Math.ceil(Math.max(real.length - n, 0) / 2);
+        el.dataset.real = real;
+        el.value = real.slice(0, at) + '*'.repeat(Math.min(n, real.length)) + real.slice(at + n);
+      });
+    }
+    if(r.duplicate){
+      lcfDuplicate(code);
+    }else if(!r.master){
+      lcfMsg('এই code তালিকায় পাওয়া যায়নি। Code মিলিয়ে দেখুন।');
+    }
+    lcfLock(r.duplicate || !LCF_MASTER.every(([id]) => lcfEl(id).value));
+    if(!r.duplicate && r.master && lcfEl('lcfQs').disabled) lcfMsg('তালিকায় এই code-এর তথ্য অসম্পূর্ণ। Sheet2 ঠিক করুন।');
+  }catch(e){
+    console.error('LCO code check failed', e);
+    if(lcfEl('lcfLcoCode').value.trim() !== code) return;
+    lcfLoading(false);
+    lcfChecked = ''; lcfMsg('তথ্য আনা যায়নি। Code-এর ঘরে গিয়ে আবার Enter চাপুন।');
+  }
+}
+
+function lcfOverlay(html){
+  let o = lcfEl('lcfOver');
+  if(!o){ o = document.createElement('div'); o.id = 'lcfOver'; o.className = 'lcf-over'; document.body.appendChild(o); }
+  o.innerHTML = `<div class="lcf-pop" role="status">${html}</div>`;
+  return o;
+}
+function lcfCloseOverlay(){ const o = lcfEl('lcfOver'); if(o) o.remove(); clearTimeout(window.lcfOverTimer); }
+
+function lcfShowDone(srNo){
+  const o = lcfOverlay(`<div class="lcf-tick">✅</div>Form Submit Done<small>ফর্ম জমা হয়েছে · Sr No: ${Number(srNo) || ''}</small>`);
+  const flowers = ['🌸','🌺','🌼','🌻','🌷','🏵️'];
+  for(let i = 0; i < 70; i++){
+    const f = document.createElement('span');
+    f.className = 'lcf-flower'; f.textContent = flowers[i % flowers.length]; f.setAttribute('aria-hidden','true');
+    f.style.cssText = `left:${Math.random()*100}%;font-size:${18+Math.random()*22}px;animation-duration:${2.5+Math.random()*2}s;animation-delay:${Math.random()*1.5}s;--dx:${Math.random()*160-80}px`;
+    o.appendChild(f);
+  }
+  o.onclick = lcfCloseOverlay;
+  window.lcfOverTimer = setTimeout(lcfCloseOverlay, 6000);
+}
+
+// ========== Calling Script popup (সরানো ও ছোট-বড় করা যায়, ফর্মের সঙ্গে একসাথে ব্যবহার হয়) ==========
+const LCF_SCRIPT_INTRO = [
+  'স্যার/ম্যাডাম, কলটি শেষ করার আগে আপনাকে আমাদের কয়েকটি নতুন Broadband ও Entertainment Combo Packages সম্পর্কে ছোট্ট একটি Survey-তে অংশগ্রহণ করার অনুরোধ জানাচ্ছি।',
+  'এই Survey-তে আমাদের নতুন Packages সম্পর্কে আপনার Awareness এবং সেগুলি Activation করার পদ্ধতি সম্পর্কে আপনার ধারণা জানতে চাইব।',
+  'আমি আপনাকে কয়েকটি প্রশ্ন করব, যার উত্তর শুধু Yes অথবা No দিলেই হবে।',
+  'স্যার/ম্যাডাম, আমাদের চালু করা নিচের Combo Packages-গুলি সম্পর্কে আপনি কি জানেন? এবং এগুলি কীভাবে Activate করতে হয়, সেটাও কি আপনার জানা আছে?',
+  'আমি প্রতিটি Package-এর ক্ষেত্রে দুটি উত্তর জানতে চাই।'
+];
+const LCF_SCRIPT_PACKS = ['CATV + BB Combo Packages','CATV + BB + OTT (Playbox) Packages','ONU + BB Packages','ONU + BB + OTT (Watcho + Playbox)','IPTV + BB Combo Packages','BB + IPTV + OTT (Playbox)'];
+
+const LCF_SCRIPTS = {
+  bn: {
+    label: 'বাংলা',
+    intro: LCF_SCRIPT_INTRO,
+    ask: 'এই Package সম্পর্কে কি আপনি জানেন? এবং এটি কীভাবে Activate করতে হয়, সেটাও কি জানেন?',
+    num: '১২৩৪৫৬',
+    end: 'ধন্যবাদ স্যার/ম্যাডাম।<br>GTPL-KCBPL-এ কল করার জন্য ধন্যবাদ।'
+  },
+  hi: {
+    label: 'हिन्दी',
+    intro: [
+      'सर/मैडम, कॉल समाप्त करने से पहले हम आपसे हमारे कुछ नए Broadband और Entertainment Combo Packages के बारे में एक छोटे से Survey में भाग लेने का अनुरोध करते हैं।',
+      'इस Survey में हम जानना चाहेंगे कि हमारे नए Packages के बारे में आपको कितनी जानकारी है, और क्या आप उन्हें Activate करने का तरीका जानते हैं।',
+      'मैं आपसे कुछ प्रश्न पूछूँगा/पूछूँगी, जिनका उत्तर आपको सिर्फ़ Yes या No में देना है।',
+      'सर/मैडम, क्या आप हमारे शुरू किए गए नीचे दिए Combo Packages के बारे में जानते हैं? और क्या आपको इन्हें Activate करने का तरीका भी पता है?',
+      'मैं हर Package के लिए दो उत्तर जानना चाहूँगा/चाहूँगी।'
+    ],
+    ask: 'क्या आप इस Package के बारे में जानते हैं? और क्या आप इसे Activate करने का तरीका भी जानते हैं?',
+    num: '123456',
+    end: 'धन्यवाद सर/मैडम।<br>GTPL-KCBPL में कॉल करने के लिए धन्यवाद।'
+  },
+  en: {
+    label: 'English',
+    intro: [
+      'Sir/Madam, before we end the call, I would like to request you to take part in a short survey about some of our new Broadband and Entertainment Combo Packages.',
+      'In this survey, we would like to know how aware you are of our new packages and whether you know how to activate them.',
+      'I will ask you a few questions. You only need to answer Yes or No.',
+      'Sir/Madam, are you aware of the following Combo Packages that we have launched? And do you also know how to activate them?',
+      'I would like two answers for each package.'
+    ],
+    ask: 'Are you aware of this package? And do you know how to activate it?',
+    num: '123456',
+    end: 'Thank you, Sir/Madam.<br>Thank you for calling GTPL-KCBPL.'
+  }
+};
+
+function lcfScriptHtml(lang){
+  const t = LCF_SCRIPTS[lang];
+  return t.intro.map(x => `<p>${x}</p>`).join('')
+    + LCF_SCRIPT_PACKS.map((p, i) => `<div class="lcf-sc-pack lcf-c${i}"><b>${t.num[i]}. ${p}</b><br>${t.ask}</div>`).join('')
+    + `<p><b>${t.end}</b></p>`;
+}
+
+function lcfScriptClose(){ const w = lcfEl('lcfScript'); if(w) w.remove(); }
+
+function lcfScriptOpen(){
+  if(lcfEl('lcfScript')){ lcfScriptClose(); return; }
+  const w = document.createElement('div');
+  w.id = 'lcfScript'; w.className = 'lcf-sc';
+  w.setAttribute('role','dialog'); w.setAttribute('aria-label','Calling Script');
+  w.innerHTML = `
+    <div class="lcf-sc-head" title="ধরে টেনে সরান"><b>✥ Calling Script</b>
+      <button type="button" data-a="small" aria-label="লেখা ছোট">A−</button><button type="button" data-a="big" aria-label="লেখা বড়">A+</button>
+      <button type="button" data-a="min" aria-label="Minimize">—</button><button type="button" data-a="close" aria-label="Close">✕</button></div>
+    <div class="lcf-sc-langs">${Object.entries(LCF_SCRIPTS).map(([k,t]) => `<button type="button" data-lang="${k}">${t.label}</button>`).join('')}</div>
+    <div class="lcf-sc-body"></div>
+    <div class="lcf-sc-size" title="টেনে ছোট-বড় করুন"></div>`;
+  document.body.appendChild(w);
+  const width = Math.min(380, innerWidth - 16);
+  w.style.width = width + 'px';
+  w.style.height = Math.min(460, innerHeight - 90) + 'px';
+  w.style.left = Math.max(8, innerWidth - width - 16) + 'px';
+  w.style.top = '70px';
+
+  // মাউস বা আঙুল দিয়ে টানা
+  const drag = (handle, move) => handle.addEventListener('pointerdown', ev => {
+    if(ev.target.closest('button')) return;
+    ev.preventDefault();
+    const x = ev.clientX, y = ev.clientY, box = w.getBoundingClientRect();
+    const onMove = e => move(e.clientX - x, e.clientY - y, box);
+    const stop = () => { removeEventListener('pointermove', onMove); removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop); };
+    addEventListener('pointermove', onMove); addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
+  });
+  const clamp = (v, min, max) => Math.max(min, Math.min(v, max));
+  drag(w.querySelector('.lcf-sc-head'), (dx, dy, box) => {
+    w.style.left = clamp(box.left + dx, 60 - box.width, innerWidth - 60) + 'px';
+    w.style.top = clamp(box.top + dy, 0, innerHeight - 40) + 'px';
+  });
+  drag(w.querySelector('.lcf-sc-size'), (dx, dy, box) => {
+    w.style.width = clamp(box.width + dx, 230, innerWidth - box.left) + 'px';
+    w.style.height = clamp(box.height + dy, 160, innerHeight - box.top) + 'px';
+  });
+
+  // ভাষা বদল: প্রতিবার খুললে বাংলা
+  const setLang = lang => {
+    const body = w.querySelector('.lcf-sc-body');
+    body.innerHTML = lcfScriptHtml(lang);
+    body.lang = lang;
+    body.scrollTop = 0;
+    w.querySelectorAll('[data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
+  };
+  w.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  setLang('bn');
+
+  let font = 14;
+  w.querySelector('.lcf-sc-head').addEventListener('click', ev => {
+    const a = ev.target.dataset.a;
+    if(a === 'close') lcfScriptClose();
+    if(a === 'min') w.classList.toggle('min');
+    if(a === 'big' || a === 'small'){ font = clamp(font + (a === 'big' ? 1 : -1), 11, 24); w.querySelector('.lcf-sc-body').style.fontSize = font + 'px'; }
+  });
+}
+
+async function lcfSubmit(ev){
+  ev.preventDefault();
+  if(lcfBusy) return;
+  lcfFillAuto();
+  const form = lcfEl('lcfForm');
+  const pick = key => LCF_PRODUCTS.map((p, i) => form.querySelector(`input[name="${key}${i}"]:checked`)?.value || '');
+  const val = id => lcfEl(id).value.trim();
+  if(!val('lcfEmpCode') || !val('lcfAgent')){ lcfMsg('Agent login দিয়ে ঢুকে ফর্ম ভরুন।'); return; }
+  const btn = lcfEl('lcfSubmit');
+  lcfBusy = true; btn.disabled = true; btn.textContent = 'Submitting...'; lcfMsg('');
+  lcfCloseOverlay();
+  lcfOverlay('<div class="lcf-spin"></div>Submitting...... Please Wait<small>জমা হচ্ছে, একটু অপেক্ষা করুন</small>');
+  try{
+    const r = await lcfApi({ action:'submit', empCode: val('lcfEmpCode'), agentName: val('lcfAgent'),
+      lcoCode: val('lcfLcoCode'), lcoName: val('lcfLcoName'), seCode: lcfEl('lcfSeCode').dataset.real || '', seName: lcfEl('lcfSeName').dataset.real || '',
+      awareness: pick('aw'), activation: pick('ac'), comments: val('lcfComments') });
+    if(r.ok){ form.reset(); lcfChecked = ''; lcfClearAuto(); lcfLock(true); lcfFillAuto(); lcfMsg('✅ জমা হয়েছে। Sr No: ' + r.srNo, true); lcfShowDone(r.srNo); }
+    else if(r.duplicate){ lcfDuplicate(val('lcfLcoCode')); }
+    else { lcfCloseOverlay(); lcfMsg(r.error || 'Submit হয়নি, আবার চেষ্টা করুন।'); }
+  }catch(e){
+    console.error('LCO feedback submit failed', e);
+    lcfCloseOverlay();
+    lcfMsg(e.message.indexOf('Apps Script') === 0 ? e.message : 'Submit হয়নি। একটু পরে আবার চেষ্টা করুন।');
+  }finally{
+    lcfBusy = false; btn.disabled = !lcfEl('lcfDup').hidden; btn.textContent = 'Submit';
+  }
+}
+</script>
+<!-- ========== LCO/LBO FEEDBACK FORM END ========== -->
+<!-- ========== LCO/LBO FEEDBACK DASHBOARD START ========== -->
+<style>
+.lcd{color:#182233;display:flex;flex-direction:column;gap:14px;min-width:0;}
+.lcd-card{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 8px 26px rgba(15,25,45,.18);min-width:0;}
+.lcd-card h3{margin:0 0 10px;font-size:15px;color:#182233;}
+.lcd-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.lcd-bar h2{margin:0 auto 0 0;font-size:19px;color:#182233;}
+.lcd input,.lcd select{padding:8px 11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff !important;color:#182233 !important;font:inherit;font-size:13px;}
+.lcd input{flex:1;min-width:220px;}
+.lcd button{padding:8px 14px;border:0;border-radius:9px;background:#6c5ce7;color:#fff;font-weight:700;font-size:13px;cursor:pointer;}
+.lcd button.off{background:#e8e6fb;color:#4c3fc0;}
+.lcd-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
+.lcd-tile{background:#f4f6fc;border-radius:12px;padding:12px;font-size:12px;color:#526079;}
+.lcd-tile b{display:block;font-size:24px;color:#182233;}
+.lcd-legend{display:flex;gap:16px;font-size:12px;margin-bottom:8px;color:#182233;}
+.lcd-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;}
+.lcd-row{display:grid;grid-template-columns:minmax(120px,230px) 1fr;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #eef1f7;font-size:12px;}
+.lcd-track{display:flex;align-items:center;gap:6px;height:15px;margin:2px 0;font-size:11px;}
+.lcd-track span{display:block;height:11px;border-radius:0 4px 4px 0;}
+.lcd-aw{background:#2a6fdb;}.lcd-ac{background:#d9730d;}
+.lcd-scroll{overflow:auto;max-height:430px;border:1px solid #e2e8f0;border-radius:10px;}
+.lcd table{border-collapse:collapse;width:100%;font-size:12px;color:#182233;}
+.lcd th,.lcd td{padding:7px 9px;border:1px solid #e2e8f0;text-align:left;white-space:nowrap;color:#182233;}
+.lcd th{position:sticky;top:0;background:#e8e6fb;font-size:11px;}
+.lcd td.y{background:#e3f6e9;}.lcd td.n{background:#fde8e8;}
+</style>
+<script>
+let lcdRows = [], lcdHeaders = [], lcdGroup = 'lco';
+const LCD_PAGE_MAX = 500;
+
+async function renderLcoDashPanel(){
+  const panel = lcfEl('panel-LCODASH');
+  if(!panel) return;
+  if(!lcfEl('lcdRoot')){
+    panel.innerHTML = `<div class="lcd" id="lcdRoot">
+      <div class="lcd-card">
+        <div class="lcd-bar"><h2>📊 LCO / LBO Feedback Dashboard</h2><button type="button" id="lcdRefresh">⟳ Refresh</button></div>
+        <div class="lcd-bar" style="margin-top:10px">
+          <input type="search" id="lcdSearch" placeholder="Search: LCO code / name, Sales Executive, agent, date..." aria-label="Search">
+          <select id="lcdLco" aria-label="LCO/LBO"></select><select id="lcdSe" aria-label="Sales Executive"></select>
+        </div>
+        <div id="lcdMsg" style="margin-top:8px;font-weight:700;font-size:13px"></div>
+      </div>
+      <div class="lcd-card"><div class="lcd-tiles" id="lcdTiles"></div></div>
+      <div class="lcd-card"><h3>Product wise (Yes %)</h3><div id="lcdProducts"></div></div>
+      <div class="lcd-card">
+        <div class="lcd-bar"><h3 style="margin:0 auto 0 0">Group wise data</h3><button type="button" data-g="lco">LCO/LBO wise</button><button type="button" data-g="se">Sales Executive wise</button></div>
+        <div id="lcdGroupChart" style="max-height:340px;overflow:auto;margin:10px 0"></div>
+        <div class="lcd-scroll" id="lcdGroupTable"></div>
+      </div>
+      <div class="lcd-card">
+        <div class="lcd-bar"><h3 style="margin:0 auto 0 0">Raw Data</h3><button type="button" id="lcdCsv">⬇ Download CSV</button><button type="button" id="lcdXlsx" style="background:#15803d">⬇ Download Excel</button></div>
+        <div class="lcd-scroll" id="lcdRaw" style="margin-top:10px"></div>
+      </div></div>`;
+    lcfEl('lcdRefresh').addEventListener('click', lcdLoad);
+    lcfEl('lcdSearch').addEventListener('input', lcdDraw);
+    lcfEl('lcdLco').addEventListener('change', lcdDraw);
+    lcfEl('lcdSe').addEventListener('change', lcdDraw);
+    lcfEl('lcdCsv').addEventListener('click', lcdCsv);
+    lcfEl('lcdXlsx').addEventListener('click', lcdExcel);
+    panel.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { lcdGroup = b.dataset.g; lcdDraw(); }));
+  }
+  lcdDraw();
+  lcdLoad();   // await না করে — পেজ সঙ্গে সঙ্গে খুলবে, ডেটা পরে আসবে
+}
+
+async function lcdLoad(){
+  const msg = lcfEl('lcdMsg');
+  msg.style.color = '#526079'; msg.textContent = 'ডেটা লোড হচ্ছে... / Loading...';
+  try{
+    const r = await lcfApi({ action:'list' });
+    if(!r.ok) throw new Error(r.error === 'Unknown action' ? 'নতুন Code.gs দিয়ে Apps Script আবার deploy করুন।' : r.error);
+    lcdHeaders = r.headers; lcdRows = r.rows.slice().reverse();   // নতুন এন্ট্রি আগে
+    msg.textContent = '';
+    lcdFillSelect('lcdLco', 'All LCO/LBO', 5, 6);
+    lcdFillSelect('lcdSe', 'All Sales Executives', 7, 8);
+    lcdDraw();
+  }catch(e){
+    console.error('Feedback dashboard load failed', e);
+    msg.style.color = '#c0392b'; msg.textContent = 'ডেটা লোড হয়নি: ' + e.message;
+  }
+}
+
+const lcdSeKey = r => String(r[7]).trim().toUpperCase();
+
+function lcdFillSelect(id, all, codeCol, nameCol){
+  const el = lcfEl(id), old = el.value, map = new Map();
+  lcdRows.forEach(r => map.set(String(r[codeCol]).trim().toUpperCase(), r[codeCol] + ' - ' + r[nameCol]));
+  el.innerHTML = `<option value="">${all}</option>` + [...map].sort((a,b) => a[1].localeCompare(b[1])).map(([k,v]) => `<option value="${escapeAttr(k)}">${escapeHtml(v)}</option>`).join('');
+  el.value = map.has(old) ? old : '';
+}
+
+function lcdFiltered(){
+  const q = lcfEl('lcdSearch').value.trim().toLowerCase(), lco = lcfEl('lcdLco').value, se = lcfEl('lcdSe').value;
+  return lcdRows.filter(r => (!lco || String(r[5]).trim().toUpperCase() === lco) && (!se || lcdSeKey(r) === se) && (!q || r.join(' | ').toLowerCase().includes(q)));
+}
+
+const lcdPct = (yes, total) => total ? Math.round(yes * 100 / total) : 0;
+const lcdYes = (rows, col) => rows.filter(r => r[col] === 'Yes').length;
+function lcdBars(label, aw, ac){
+  const bar = (cls, name, v) => `<div class="lcd-track" title="${name}: ${v}%"><span class="${cls}" style="width:calc((100% - 45px) * ${v / 100})"></span>${v}%</div>`;
+  return `<div class="lcd-row"><div>${escapeHtml(label)}</div><div>${bar('lcd-aw','Awareness',aw)}${bar('lcd-ac','Activation',ac)}</div></div>`;
+}
+const LCD_LEGEND = '<div class="lcd-legend"><span><i class="lcd-aw"></i>Awareness</span><span><i class="lcd-ac"></i>Activation</span></div>';
+
+function lcdDraw(){
+  const rows = lcdFiltered(), n = rows.length, six = [0,1,2,3,4,5];
+  const sum = start => six.reduce((t, i) => t + lcdYes(rows, start + i), 0);
+  lcfEl('lcdTiles').innerHTML = [['Total Feedback', n], ['LCO / LBO', new Set(rows.map(r => r[5])).size], ['Sales Executives', new Set(rows.map(lcdSeKey)).size],
+    ['Awareness (Yes)', lcdPct(sum(9), n * 6) + '%'], ['Activation (Yes)', lcdPct(sum(15), n * 6) + '%']]
+    .map(([k,v]) => `<div class="lcd-tile">${k}<b>${v}</b></div>`).join('');
+  const none = '<div style="padding:12px;font-size:13px">No data</div>';
+
+  lcfEl('lcdProducts').innerHTML = n ? LCD_LEGEND + LCF_PRODUCTS.map((p, i) => lcdBars(p, lcdPct(lcdYes(rows, 9 + i), n), lcdPct(lcdYes(rows, 15 + i), n))).join('') : none;
+
+  document.querySelectorAll('#panel-LCODASH [data-g]').forEach(b => b.classList.toggle('off', b.dataset.g !== lcdGroup));
+  const [codeCol, nameCol] = lcdGroup === 'lco' ? [5, 6] : [7, 8];
+  const groups = new Map();
+  rows.forEach(r => { const k = String(r[codeCol]).trim().toUpperCase(); if(!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+  const list = [...groups.values()].sort((a,b) => b.length - a.length);
+  const label = g => g[0][codeCol] + ' - ' + g[0][nameCol];
+  const avg = (g, start) => lcdPct(six.reduce((t, i) => t + lcdYes(g, start + i), 0), g.length * 6);
+  lcfEl('lcdGroupChart').innerHTML = n ? LCD_LEGEND + list.map(g => lcdBars(`${label(g)} (${g.length})`, avg(g, 9), avg(g, 15))).join('') : none;
+  const cols = ['Awareness','Activation'].flatMap(t => LCF_PRODUCTS.map(p => `${t} - ${p}`));
+  lcfEl('lcdGroupTable').innerHTML = n ? `<table><thead><tr><th>${lcdGroup === 'lco' ? 'LCO/LBO' : 'Sales Executive'}</th><th>Feedback</th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${
+    list.map(g => `<tr><td>${escapeHtml(label(g))}</td><td>${g.length}</td>${cols.map((c, i) => { const y = lcdYes(g, 9 + i); return `<td>${y}/${g.length} (${lcdPct(y, g.length)}%)</td>`; }).join('')}</tr>`).join('')}</tbody></table>` : none;
+
+  lcfEl('lcdRaw').innerHTML = n ? `<table><thead><tr>${lcdHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${
+    rows.slice(0, LCD_PAGE_MAX).map(r => `<tr>${r.map(v => `<td${v === 'Yes' ? ' class="y"' : v === 'No' ? ' class="n"' : ''}>${escapeHtml(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>${
+    n > LCD_PAGE_MAX ? `<div style="padding:10px;font-size:12px">প্রথম ${LCD_PAGE_MAX} টা দেখানো হচ্ছে (মোট ${n})। সব পেতে CSV download করুন।</div>` : ''}` : none;
+}
+
+function lcdExcel(){
+  if(!window.XLSX){ alert('Excel library লোড হয়নি। Internet দেখে পেজ refresh করুন, অথবা CSV download করুন।'); return; }
+  const ws = XLSX.utils.aoa_to_sheet([lcdHeaders, ...lcdFiltered()]);
+  ws['!cols'] = lcdHeaders.map(h => ({ wch: Math.min(45, Math.max(12, String(h).length + 2)) }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'LCO Feedback');
+  XLSX.writeFile(wb, 'LCO_LBO_Feedback.xlsx');
+}
+
+function lcdCsv(){
+  const cell = v => { let t = String(v); if(/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+  const csv = '\ufeff' + [lcdHeaders, ...lcdFiltered()].map(r => r.map(cell).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
+  a.download = 'LCO_LBO_Feedback.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+</script>
+<!-- ========== LCO/LBO FEEDBACK DASHBOARD END ========== -->
+<!-- ===================== ONLINE NOTEPAD ===================== -->
+<style>
+/* ---- Notepad: chrome follows the app theme, the paper itself always stays light ---- */
+.np-wrap{--np-paper:#FFFFFF;--np-ink:#1c1c1c;position:relative;display:flex;flex-direction:column;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.28);overflow:hidden;min-height:calc(100vh - 150px);font-family:'Inter','Noto Sans Bengali','Nirmala UI','Segoe UI',system-ui,sans-serif;}
+.np-wrap button{font-family:inherit;}
+
+/* header */
+.np-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(110deg,var(--surface-2),var(--surface) 75%);border-bottom:1px solid var(--border);border-top:3px solid var(--agent);}
+.np-logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:16px;background:linear-gradient(135deg,#33C9B0,#0E9C85);box-shadow:0 3px 10px rgba(14,156,133,.4);}
+.np-head b{font-family:'Space Grotesk','Inter',sans-serif;font-size:16px;letter-spacing:.2px;}
+.np-owner{background:var(--agent-dim);color:var(--agent);padding:3px 11px;border-radius:999px;font-weight:600;font-size:12px;}
+.np-pop{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s;}
+.np-pop:hover{background:var(--surface-3);border-color:var(--agent);}
+
+/* menu bar */
+.np-menubar{display:flex;align-items:center;gap:2px;padding:4px 8px;background:var(--surface);border-bottom:1px solid var(--border);position:relative;flex-wrap:wrap;}
+.np-menu{position:relative;}
+.np-menu>button{border:0;background:transparent;padding:6px 12px;border-radius:7px;font-size:13.5px;color:var(--text);cursor:pointer;}
+.np-menu>button:hover,.np-menu.open>button{background:var(--surface-3);}
+.np-drop{display:none;position:absolute;top:100%;left:0;min-width:230px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.35);padding:5px;z-index:70;}
+.np-menu.open .np-drop{display:block;}
+.np-drop button{display:flex;justify-content:space-between;gap:20px;width:100%;border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:6px;font-size:13px;color:var(--text);cursor:pointer;}
+.np-drop button:hover{background:var(--surface-3);}
+.np-drop button span{color:var(--text-muted);font-size:12px;}
+.np-drop hr{border:0;border-top:1px solid var(--border);margin:4px 0;}
+
+/* toolbar */
+.np-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 10px;background:var(--surface-2);border-bottom:1px solid var(--border);}
+.np-toolbar select{height:30px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-size:13px;padding:0 6px;max-width:150px;}
+.np-tb{position:relative;width:32px;height:30px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text);font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}
+.np-tb:hover{background:var(--surface-3);}
+.np-tb.on{background:rgba(51,201,176,.18);border-color:var(--agent);}
+.np-tb .np-A{font-weight:800;line-height:1;font-size:15px;margin-top:-3px;}
+.np-tb i.bar{position:absolute;left:7px;right:7px;bottom:4px;height:3px;border-radius:2px;background:#1c1c1c;}
+.np-sep{width:1px;height:20px;background:var(--border);margin:0 4px;}
+.np-save{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.np-savebtn{height:30px;padding:0 15px;border:0;border-radius:8px;background:linear-gradient(135deg,#1fb59d,#0e8f7a);color:#fff;font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(14,156,133,.35);}
+.np-savebtn:hover{filter:brightness(1.08);}
+.np-savebtn:disabled{opacity:.6;cursor:default;}
+
+/* colour palettes (custom, so the text selection is never lost) */
+.np-colwrap{position:relative;display:inline-flex;}
+.np-pal{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:80;width:184px;flex-wrap:wrap;gap:7px;padding:11px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.38);}
+.np-pal.open{display:flex;}
+.np-sw{width:24px;height:24px;padding:0;border-radius:7px;border:1px solid rgba(128,128,128,.45);cursor:pointer;transition:transform .12s;}
+.np-sw:hover{transform:scale(1.15);}
+.np-sw.none{background:linear-gradient(135deg,transparent 45%,#e0524a 45%,#e0524a 55%,transparent 55%),#fff;}
+.np-sw.custom{position:relative;overflow:hidden;background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);}
+.np-sw.custom input{position:absolute;inset:-6px;width:40px;height:40px;opacity:0;cursor:pointer;}
+.np-pal-label{width:100%;font-size:11.5px;color:var(--text-muted);font-weight:600;}
+
+/* status pill */
+.np-status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--surface-3);color:var(--text-muted);white-space:nowrap;}
+.np-status i{width:9px;height:9px;border-radius:50%;background:#9aa0a6;display:inline-block;}
+.np-status.saved{background:rgba(63,191,127,.16);color:var(--excellent);}.np-status.saved i{background:var(--excellent);}
+.np-status.saving{background:rgba(224,195,65,.18);color:var(--good);}.np-status.saving i{background:var(--good);animation:npPulse 1s infinite;}
+.np-status.unsaved{background:rgba(224,138,63,.16);color:var(--average);}.np-status.unsaved i{background:var(--average);}
+.np-status.error{background:rgba(224,82,74,.16);color:var(--need);}.np-status.error i{background:var(--need);}
+@keyframes npPulse{0%,100%{opacity:1}50%{opacity:.3}}
+.np-setup{display:none;margin:10px;padding:10px 14px;background:var(--admin-dim);border:1px solid var(--admin);color:var(--admin);border-radius:10px;font-size:13px;}
+
+/* page tabs */
+.np-tabs{display:flex;align-items:flex-end;gap:4px;padding:9px 12px 0;background:var(--surface-2);overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;}
+.np-pg{position:relative;display:flex;align-items:center;gap:6px;padding:9px 8px 8px 14px;border-radius:10px 10px 0 0;background:var(--surface-3);color:var(--text-muted);border:1px solid var(--border);border-bottom:0;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;max-width:210px;flex-shrink:0;transition:background .15s,color .15s;}
+.np-pg::before{content:'';position:absolute;left:-1px;right:-1px;top:-1px;height:3px;border-radius:10px 10px 0 0;background:var(--tc);opacity:.55;}
+.np-pg:hover{color:var(--text);}
+.np-pg.active{background:var(--np-paper);color:var(--np-ink);margin-bottom:-1px;padding-bottom:9px;}
+.np-pg.active::before{opacity:1;}
+.np-pgn{overflow:hidden;text-overflow:ellipsis;max-width:150px;}
+.np-pg input{width:120px;font:inherit;border:1px solid var(--tc);border-radius:5px;padding:1px 5px;background:#fff;color:#1c1c1c;outline:none;}
+.np-x{width:18px;height:18px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:15px;line-height:1;cursor:pointer;opacity:.55;display:grid;place-items:center;padding:0;}
+.np-x:hover{background:rgba(224,82,74,.18);color:#e0524a;opacity:1;}
+.np-add{flex-shrink:0;height:30px;margin-bottom:3px;padding:0 13px;border-radius:999px;border:1.5px dashed var(--agent);background:transparent;color:var(--agent);font-size:12.5px;font-weight:700;cursor:pointer;}
+.np-add:hover{background:var(--agent-dim);}
+
+/* paper */
+.np-pagewrap{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;background-color:var(--np-paper);
+  background-image:linear-gradient(to right,transparent 47px,#f2b4b4 47px,#f2b4b4 48px,transparent 48px),repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#e3ebf5 27px,#e3ebf5 28px);
+  background-position:0 0,0 16px;background-attachment:local;}
+.np-editor{flex:1 0 auto;min-height:60vh;padding:16px 28px 40px 66px;outline:none;font-family:'Segoe UI','Noto Sans Bengali','Nirmala UI',Arial,sans-serif;font-size:16px;line-height:28px;color:var(--np-ink);background:transparent;word-break:break-word;white-space:pre-wrap;transform-origin:top left;}
+.np-editor.nowrap{white-space:pre;word-break:normal;overflow-x:auto;}
+.np-editor:empty:before{content:attr(data-ph);color:#a0a4aa;pointer-events:none;}
+
+/* footer */
+.np-foot{display:flex;gap:18px;align-items:center;padding:6px 14px;background:var(--surface-2);border-top:1px solid var(--border);font-size:12px;color:var(--text-muted);flex-wrap:wrap;}
+.np-foot .np-grow{margin-left:auto;}
+
+/* floating (popup) window */
+.np-wrap.np-floating{position:fixed;z-index:9500;min-height:300px;min-width:min(340px,calc(100vw - 16px));resize:both;border-radius:14px;box-shadow:0 26px 70px rgba(0,0,0,.5),0 0 0 1px var(--border);}
+.np-wrap.np-floating .np-head{cursor:grab;touch-action:none;user-select:none;}
+.np-wrap.np-floating.dragging .np-head{cursor:grabbing;}
+.np-wrap.np-floating.dragging{box-shadow:0 34px 90px rgba(0,0,0,.6),0 0 0 2px var(--agent);}
+
+/* placeholder shown in the normal panel while the notepad is popped out */
+.np-ph{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:60px 20px;border:2px dashed var(--border);border-radius:16px;background:var(--surface);color:var(--text);}
+.np-ph-ic{font-size:42px;}
+.np-ph p{color:var(--text-muted);font-size:13.5px;max-width:420px;line-height:1.6;}
+.np-ph button{margin-top:6px;height:36px;padding:0 18px;border:0;border-radius:9px;background:linear-gradient(135deg,#1fb59d,#0e8f7a);color:#fff;font-weight:600;font-size:13.5px;cursor:pointer;}
+
+
+/* trash overlay + retry */
+.np-trash{position:absolute;inset:0;z-index:90;display:grid;place-items:center;background:rgba(0,0,0,.5);padding:14px;}
+.np-trash-box{width:min(520px,100%);max-height:100%;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.5);}
+.np-trash-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:15px;}
+.np-trash-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border);font-size:13px;}
+.np-trash-row .np-pgn{font-weight:600;max-width:170px;}
+.np-trash-row small{color:var(--text-muted);margin-right:auto;}
+.np-trash-btn{height:28px;padding:0 11px;border-radius:7px;border:1px solid var(--agent);background:var(--agent-dim);color:var(--agent);font-size:12px;font-weight:600;cursor:pointer;}
+.np-trash-btn.danger{border-color:var(--need);background:transparent;color:var(--need);}
+.np-trash-empty{color:var(--text-muted);padding:14px 0;text-align:center;font-size:13px;}
+.np-trash-note{margin-top:10px;font-size:12px;color:var(--text-muted);line-height:1.5;}
+.np-retry{margin-left:6px;border:0;border-radius:6px;padding:2px 8px;background:var(--need);color:#fff;font-size:12px;font-weight:600;cursor:pointer;}
+
+@media(max-width:640px){.np-owner{display:none;}.np-editor{padding:14px 14px 40px 56px;}.np-pop span{display:none;}}
+</style>
+<script>
+/* ====== ONLINE NOTEPAD — config ======
+   Apps Script /exec URL ta niche boshan. */
+const NOTEPAD_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZkQICLa4fb_FX0stgitpaxihjE9FqzMaBIWTKl6EyGcH-NhAfdprCg_KBJYDXPNt1/exec";
+
+(function(){
+  const AUTOSAVE_DELAY = 2000;   // typing thamar 2 sec por auto-save
+  const AUTOSAVE_EVERY = 15000;  // dirty thakle proti 15 sec-e abar
+  const MAX_LEN = 49000;         // proti page-er limit
+  const MAX_PAGES = 30;
+  const TAB_COLORS = ['#33C9B0','#E3A857','#E0524A','#3FBF7F','#4A7FE0','#B94AE0','#E0C341'];
+  const TEXT_COLORS = ['#1C1C1C','#6B7280','#D32F2F','#E65100','#F9A825','#2E7D32','#00897B','#1565C0','#4527A0','#AD1457','#6D4C41','#FFFFFF'];
+  const HILITES = ['#FFF59D','#FFCC80','#A5D6A7','#80DEEA','#90CAF9','#CE93D8','#F48FB1'];
+
+  let owner = '', loaded = false, dirty = false, saving = false, queued = false;
+  let version = 0, tDelay = null, tInterval = null, zoom = 100, lastSavedMs = 0;
+  let hooksReady = false, popped = false, busy = false, savedRange = null, geomTimer = null;
+  let pages = [{id:'p1', name:'Page 1'}], cur = 'p1', trash = [];
+  let lastVerifiedMs = 0, lastStaleCheck = 0, retryTimer = null;
+
+  const $ = id => document.getElementById(id);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const esc = s => (typeof escapeHtml === 'function') ? escapeHtml(s) : String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  /* Page 1 purano key-i bebohar kore (ager lekha ashol thake); baki page-er alada key */
+  const lsKey = (k, pid) => { pid = pid || cur; return 'qa_np_' + k + '_' + owner + (pid === 'p1' ? '' : '_' + pid); };
+  const backendOwner = pid => pid === 'p1' ? owner : owner + '::' + pid;
+  const metaLsKey = () => 'qa_np_meta_' + owner;
+  const curLsKey = () => 'qa_np_cur_' + owner;
+  const curPage = () => pages.find(p => p.id === cur) || pages[0];
+
+  function getOwner(){
+    let n = '';
+    try{ n = String((typeof empAgentName !== 'undefined' && empAgentName) || localStorage.getItem('qa_emp_name') || '').trim(); }catch(e){}
+    if(!n){
+      if(localStorage.getItem('qa_is_superadmin') === '1') n = 'SUPER ADMIN';
+      else n = 'ADMIN';
+    }
+    return n.replace(/\s+/g,' ').toUpperCase();
+  }
+
+  function sanitize(html){
+    const doc = new DOMParser().parseFromString('<div id="r">'+String(html||'')+'</div>', 'text/html');
+    const root = doc.getElementById('r');
+    root.querySelectorAll('script,style,iframe,object,embed,link,meta,form,input,button,textarea,select,svg,math').forEach(n=>n.remove());
+    root.querySelectorAll('*').forEach(el=>{
+      Array.from(el.attributes).forEach(a=>{
+        const nm = a.name.toLowerCase(), v = String(a.value||'').trim().toLowerCase();
+        if(nm.startsWith('on') || ((nm==='href'||nm==='src'||nm==='xlink:href') && /^(javascript|data|vbscript):/.test(v))) el.removeAttribute(a.name);
+      });
+    });
+    return root.innerHTML;
+  }
+
+  function setStatus(kind, text){
+    const el = $('npStatus'); if(!el) return;
+    el.className = 'np-status ' + kind;
+    el.innerHTML = '<i></i>' + text;
+  }
+  function fmtTime(ms){
+    const d = new Date(ms);
+    const p = n => String(n).padStart(2,'0');
+    return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  }
+  function savedLabel(){ return lastSavedMs ? 'Saved ✓ · ' + fmtTime(lastSavedMs) : 'Saved ✓'; }
+
+  function updateCounts(){
+    const ed = $('npEditor'); if(!ed) return;
+    const t = ed.innerText.replace(/\u200B/g,'');
+    const words = (t.trim().match(/\S+/g) || []).length;
+    const len = ed.innerHTML.length;
+    $('npCounts').textContent = 'অক্ষর: ' + t.replace(/\n/g,'').length + ' · শব্দ: ' + words + ' · সাইজ: ' + len + '/' + MAX_LEN;
+    $('npCounts').style.color = len > MAX_LEN ? 'var(--need)' : '';
+    const pi = $('npPageInfo'); if(pi) pi.textContent = 'পেজ ' + (pages.indexOf(curPage()) + 1) + '/' + pages.length;
+  }
+
+  /* ---------- PAGES (meta list) ---------- */
+  function validPages(a){
+    return Array.isArray(a) && a.length && a.every(p => p && typeof p.id === 'string' && typeof p.name === 'string');
+  }
+  function readLocalMeta(){
+    let m = null;
+    try{ m = JSON.parse(localStorage.getItem(metaLsKey()) || 'null'); }catch(e){}
+    pages = (m && validPages(m.pages)) ? m.pages : [{id:'p1', name:'Page 1'}];
+    trash = (m && Array.isArray(m.trash)) ? m.trash : [];
+    const saved = localStorage.getItem(curLsKey());
+    cur = pages.some(p => p.id === saved) ? saved : pages[0].id;
+  }
+  async function loadMetaFromServer(){
+    if(!NOTEPAD_APPS_SCRIPT_URL) return;
+    try{
+      const res = await fetch(NOTEPAD_APPS_SCRIPT_URL + '?action=get&owner=' + encodeURIComponent(owner + '::META') + '&_=' + Date.now());
+      const j = await res.json();
+      if(j && j.ok === true && j.exists && typeof j.content === 'string' && j.content.indexOf('NPMETA:') === 0){
+        const m = JSON.parse(decodeURIComponent(escape(atob(j.content.slice(7)))));
+        if(m && validPages(m.pages)){
+          pages = m.pages; trash = Array.isArray(m.trash) ? m.trash : trash;
+          if(!pages.some(p => p.id === cur)) cur = pages[0].id;
+          try{ localStorage.setItem(metaLsKey(), JSON.stringify({v:1, pages:pages, trash:trash})); }catch(e){}
+        }
+      }
+    }catch(e){ console.warn('Notepad meta load', e); }
+  }
+  function saveMeta(){
+    const data = {v:1, pages:pages, trash:trash};
+    try{ localStorage.setItem(metaLsKey(), JSON.stringify(data)); localStorage.setItem(curLsKey(), cur); }catch(e){}
+    if(!NOTEPAD_APPS_SCRIPT_URL) return;
+    const enc = 'NPMETA:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+    fetch(NOTEPAD_APPS_SCRIPT_URL + '?action=save', {method:'POST', body: JSON.stringify({owner: owner + '::META', content: enc, plain: ''})})
+      .then(r => r.json()).then(j => { if(!j || j.ok !== true) throw new Error('meta'); })
+      .catch(() => setStatus('error','পেজের তালিকা সার্ভারে সেভ হয়নি (এই ব্রাউজারে আছে)'));
+  }
+
+  function renderTabs(){
+    const s = $('npTabs'); if(!s) return;
+    s.innerHTML = pages.map((p,i) =>
+      '<div class="np-pg' + (p.id === cur ? ' active' : '') + '" data-pg="' + esc(p.id) + '" style="--tc:' + TAB_COLORS[i % TAB_COLORS.length] + '" title="' + (p.id === cur ? 'ডাবল-ক্লিক করে নাম বদলান' : esc(p.name)) + '">' +
+        '<span class="np-pgn">' + esc(p.name) + '</span>' +
+        (pages.length > 1 ? '<button type="button" class="np-x" data-x="' + esc(p.id) + '" title="এই পেজ মুছুন">×</button>' : '') +
+      '</div>').join('') +
+      (pages.length < MAX_PAGES ? '<button type="button" class="np-add" id="npAdd" title="নতুন পেজ (আগের লেখা যেমন আছে তেমনই থাকবে)">＋ নতুন পেজ</button>' : '');
+    const a = s.querySelector('.np-pg.active'); if(a && a.scrollIntoView) a.scrollIntoView({block:'nearest', inline:'nearest'});
+    updateCounts(); updateTrashLabel();
+  }
+
+  /* pending save shesh howar ager jonno opekkha */
+  async function waitSaving(){ let n = 0; while(saving && n < 60){ await sleep(100); n++; } }
+  async function settle(){
+    clearTimeout(tDelay);
+    await waitSaving();
+    if(dirty && loaded) await saveNow(true);
+    await waitSaving();
+  }
+
+  async function switchPage(id){
+    if(busy || id === cur || !pages.some(p => p.id === id)) return;
+    busy = true;
+    try{
+      await settle();
+      cur = id; try{ localStorage.setItem(curLsKey(), cur); }catch(e){}
+      renderTabs();
+      await loadNote();
+    }finally{ busy = false; }
+  }
+
+  async function addPage(){
+    if(busy) return;
+    if(pages.length >= MAX_PAGES){ alert('সর্বোচ্চ ' + MAX_PAGES + 'টি পেজ করা যাবে।'); return; }
+    busy = true;
+    try{
+      await settle();   // ager page-er lekha age save hoye jay — kono lekha muchhe na
+      const id = 'p' + Date.now().toString(36);
+      let n = 1; while(pages.some(p => p.name === 'Page ' + n)) n++;
+      pages.push({id:id, name:'Page ' + n});
+      cur = id;
+      saveMeta();
+      renderTabs();
+      await loadNote();
+    }finally{ busy = false; }
+  }
+
+  async function deletePage(pid){
+    if(busy || pages.length < 2) return;
+    const p = pages.find(x => x.id === pid); if(!p) return;
+    if(!confirm('"' + p.name + '" পেজটি ট্র্যাশে পাঠাবেন?\n\nলেখা মুছবে না — File ▸ মোছা পেজ থেকে যেকোনো সময় ফিরিয়ে আনতে পারবেন।')) return;
+    busy = true;
+    try{
+      if(pid === cur) await settle();           // ager lekha age save
+      const idx = pages.indexOf(p);
+      pages.splice(idx, 1);
+      trash.push({id:p.id, name:p.name, at:Date.now()});
+      if(pid === cur){
+        cur = pages[Math.min(idx, pages.length - 1)].id;
+        saveMeta(); renderTabs(); await loadNote();
+      }else{
+        saveMeta(); renderTabs();
+      }
+    }finally{ busy = false; }
+  }
+
+  function updateTrashLabel(){
+    const t = $('npTrashItem'); if(t) t.textContent = '🗑 মোছা পেজ' + (trash.length ? ' (' + trash.length + ')' : '');
+  }
+  function closeTrash(){ const o = $('npTrash'); if(o) o.remove(); }
+  function showTrash(){
+    const w = $('npWrap'); if(!w) return;
+    closeTrash();
+    const o = document.createElement('div'); o.id = 'npTrash'; o.className = 'np-trash';
+    o.innerHTML = '<div class="np-trash-box"><div class="np-trash-h"><b>🗑 মোছা পেজ</b><button type="button" class="np-x" data-close="1" title="বন্ধ করুন">×</button></div>' +
+      (trash.length ? trash.slice().reverse().map(t =>
+        '<div class="np-trash-row"><span class="np-pgn">' + esc(t.name) + '</span><small>' + fmtTime(t.at) + '</small>' +
+        '<button type="button" class="np-trash-btn" data-restore="' + esc(t.id) + '">ফিরিয়ে আনুন</button>' +
+        '<button type="button" class="np-trash-btn danger" data-forever="' + esc(t.id) + '">চিরতরে মুছুন</button></div>').join('')
+       : '<p class="np-trash-empty">ট্র্যাশ খালি।</p>') +
+      '<p class="np-trash-note">এখানকার পেজের লেখা মুছে যায়নি। শুধু আপনি "চিরতরে মুছুন" চাপলেই মুছবে।</p></div>';
+    w.appendChild(o);
+    o.addEventListener('click', async ev => {
+      if(ev.target === o || ev.target.closest('[data-close]')){ closeTrash(); return; }
+      const r = ev.target.closest('[data-restore]');
+      const f = ev.target.closest('[data-forever]');
+      if(r){
+        const t = trash.find(x => x.id === r.dataset.restore); if(!t) return;
+        trash = trash.filter(x => x !== t);
+        pages.push({id:t.id, name:t.name});
+        saveMeta(); closeTrash(); renderTabs(); await switchPage(t.id);
+      }else if(f){
+        const t = trash.find(x => x.id === f.dataset.forever); if(!t) return;
+        if(!confirm('"' + t.name + '" পেজের লেখা চিরতরে মুছে যাবে। নিশ্চিত?')) return;
+        trash = trash.filter(x => x !== t);
+        ['draft','draft_ms','dirty','saved_ms'].forEach(k => localStorage.removeItem(lsKey(k, t.id)));
+        if(NOTEPAD_APPS_SCRIPT_URL){
+          fetch(NOTEPAD_APPS_SCRIPT_URL + '?action=save', {method:'POST', body: JSON.stringify({owner: backendOwner(t.id), content:'', plain:'', allowEmpty:true})}).catch(()=>{});
+        }
+        saveMeta(); showTrash(); updateTrashLabel();
+      }
+    });
+  }
+
+  function startRename(pid){
+    const el = document.querySelector('#npTabs .np-pg[data-pg="' + pid + '"] .np-pgn'); if(!el) return;
+    const p = pages.find(x => x.id === pid); if(!p) return;
+    const inp = document.createElement('input');
+    inp.value = p.name; inp.maxLength = 40;
+    el.replaceWith(inp); inp.focus(); inp.select();
+    let done = false;
+    const finish = ok => {
+      if(done) return; done = true;
+      const v = inp.value.trim();
+      if(ok && v && v !== p.name){ p.name = v.slice(0, 40); saveMeta(); }
+      renderTabs();
+    };
+    inp.addEventListener('keydown', e => { e.stopPropagation(); if(e.key === 'Enter') finish(true); else if(e.key === 'Escape') finish(false); });
+    inp.addEventListener('blur', () => finish(true));
+    inp.addEventListener('click', e => e.stopPropagation());
+  }
+
+  /* ---------- SAVE ---------- */
+  async function keepConflictCopy(content, ms){
+    const id = 'p' + Date.now().toString(36) + 'c';
+    const d = new Date(ms || Date.now()), p2 = n => String(n).padStart(2,'0');
+    const name = 'অন্য কপি ' + p2(d.getDate()) + '/' + p2(d.getMonth()+1) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+    const plain = new DOMParser().parseFromString('<div>'+content+'</div>','text/html').body.textContent || '';
+    const res = await fetch(NOTEPAD_APPS_SCRIPT_URL + '?action=save', {method:'POST', body: JSON.stringify({owner: backendOwner(id), content: content, plain: plain})});
+    const j = await res.json();
+    if(!j || j.ok !== true) throw new Error('অন্য কপি রাখা যায়নি, তাই Save থামানো হয়েছে');
+    pages.push({id:id, name:name});
+    saveMeta(); renderTabs();
+    return name;
+  }
+
+  async function saveNow(manual){
+    clearTimeout(tDelay);
+    const ed = $('npEditor'); if(!ed || !loaded) return;
+    if(!NOTEPAD_APPS_SCRIPT_URL){ setStatus('error','Apps Script URL সেট করা নেই'); return; }
+    if(saving){ queued = true; return; }
+    if(!dirty && !manual){ return; }
+
+    const pid = cur;
+    const html = ed.innerHTML;
+    if(html.length > MAX_LEN){ setStatus('error','পেজ অনেক বড় — ' + MAX_LEN + ' অক্ষরের মধ্যে রাখুন (নতুন পেজ খুলুন)'); return; }
+    const myVersion = version;
+    saving = true; queued = false;
+    setStatus('saving','Saving...');
+    const btn = $('npSaveBtn'); if(btn){ btn.disabled = true; }
+    try{
+      /* Save-er age server-er lekha check: onno jaygay notun lekha thakle seta alada page-e rekhe dei, kichu overwrite hoy na */
+      let conflictName = '';
+      if(lastSavedMs === 0 || Date.now() - lastVerifiedMs > 60000){
+        let s = null;
+        try{
+          const r = await fetch(NOTEPAD_APPS_SCRIPT_URL + '?action=get&owner=' + encodeURIComponent(backendOwner(pid)) + '&_=' + Date.now());
+          s = await r.json();
+        }catch(e){ s = null; }
+        if(!s || s.ok !== true){
+          if(lastSavedMs === 0) throw new Error('সার্ভারের লেখা যাচাই করা যায়নি — পুরোনো লেখা বাঁচাতে Save থামানো হয়েছে');
+        }else{
+          lastVerifiedMs = Date.now();
+          const sMs = Number(s.updatedMs || 0);
+          if(s.exists && s.content && sMs > lastSavedMs + 2000 && s.content !== html){
+            conflictName = await keepConflictCopy(s.content, sMs);
+          }
+        }
+      }
+      const blank = ed.innerText.replace(/\u200B/g,'').trim() === '';
+      const res = await fetch(NOTEPAD_APPS_SCRIPT_URL + '?action=save', {
+        method:'POST',
+        body: JSON.stringify({ owner: backendOwner(pid), content: html, plain: ed.innerText.replace(/\u200B/g,''), allowEmpty: blank })
+      });
+      const j = await res.json();
+      if(!j || j.ok !== true) throw new Error((j && j.error) || 'Save failed');
+      lastSavedMs = j.savedMs || Date.now(); lastVerifiedMs = Date.now();
+      localStorage.setItem(lsKey('saved_ms', pid), String(lastSavedMs));
+      if(version === myVersion && cur === pid){
+        dirty = false; localStorage.removeItem(lsKey('dirty', pid));
+        setStatus('saved', savedLabel() + (conflictName ? ' · অন্য ডিভাইসের লেখা "' + esc(conflictName) + '" পেজে রাখা হয়েছে' : ''));
+      }else if(cur === pid){
+        setStatus('unsaved','নতুন লেখা — Save হচ্ছে...'); queued = true;
+      }
+    }catch(e){
+      console.error('Notepad save error', e);
+      setStatus('error','Save হয়নি — ' + (e.message || 'network error') + ' (লেখা এই ব্রাউজারে নিরাপদ, আবার চেষ্টা হবে)');
+      dirty = true; localStorage.setItem(lsKey('dirty', pid),'1');
+    }finally{
+      saving = false;
+      if(btn){ btn.disabled = false; }
+      if(queued && dirty){ setTimeout(()=>saveNow(false), 600); }
+    }
+  }
+
+  function onEdit(){
+    version++; dirty = true;
+    const ed = $('npEditor'); if(!ed) return;
+    try{
+      localStorage.setItem(lsKey('draft'), ed.innerHTML);
+      localStorage.setItem(lsKey('draft_ms'), String(Date.now()));
+      localStorage.setItem(lsKey('dirty'),'1');
+    }catch(e){}
+    setStatus('unsaved','Unsaved — লেখা চলছে...');
+    updateCounts();
+    clearTimeout(tDelay);
+    tDelay = setTimeout(()=>saveNow(false), AUTOSAVE_DELAY);
+  }
+
+  /* ---------- LOAD (current page) ---------- */
+  async function loadNote(){
+    const ed = $('npEditor'); if(!ed) return;
+    clearTimeout(retryTimer);
+    owner = getOwner();
+    loaded = false; dirty = false; queued = false; version++;
+    const pid = cur;
+    const draft = localStorage.getItem(lsKey('draft', pid));
+    const draftMs = Number(localStorage.getItem(lsKey('draft_ms', pid)) || 0);
+    const wasDirty = localStorage.getItem(lsKey('dirty', pid)) === '1';
+
+    if(!NOTEPAD_APPS_SCRIPT_URL){
+      $('npSetup').style.display = 'block';
+      ed.innerHTML = sanitize(draft || '');
+      loaded = true; updateCounts();
+      ed.setAttribute('contenteditable','true');
+      setStatus('error','Server যুক্ত নয় (শুধু এই ব্রাউজারে সেভ)');
+      return;
+    }
+    $('npSetup').style.display = 'none';
+    setStatus('saving','Loading ' + esc(curPage().name) + '...');
+    ed.setAttribute('contenteditable','false');
+    try{
+      const res = await fetch(NOTEPAD_APPS_SCRIPT_URL + '?action=get&owner=' + encodeURIComponent(backendOwner(pid)) + '&_=' + Date.now());
+      const j = await res.json();
+      if(!j || j.ok !== true) throw new Error((j && j.error) || 'Load failed');
+      if(pid !== cur) return;
+      const serverMs = Number(j.updatedMs || 0);
+      lastSavedMs = serverMs; lastVerifiedMs = Date.now();
+      if(wasDirty && draft != null && draftMs > serverMs){
+        ed.innerHTML = sanitize(draft); loaded = true; dirty = true; version++;
+        setStatus('unsaved','আগের Unsaved লেখা ফিরে এসেছে — Save হচ্ছে...');
+        setTimeout(()=>saveNow(true), 400);
+      }else{
+        ed.innerHTML = sanitize(j.content || '');
+        loaded = true; dirty = false; localStorage.removeItem(lsKey('dirty', pid));
+        setStatus(j.exists ? 'saved' : 'unsaved', j.exists ? savedLabel() : 'নতুন পেজ — লিখতে শুরু করুন');
+      }
+    }catch(e){
+      console.error('Notepad load error', e);
+      if(pid !== cur) return;
+      lastSavedMs = 0;
+      if(draft){
+        /* browser-er lekha dekhai; server-er lekha jachai na kore Save hobe na (save-er age check hoy) */
+        ed.innerHTML = sanitize(draft); loaded = true; dirty = true;
+        setStatus('error','Load হয়নি — এই ব্রাউজারের লেখা দেখানো হচ্ছে। সার্ভারের লেখা যাচাই না করে Save হবে না');
+      }else{
+        /* kichu na dekhiye khali editor-e lekhar sujog dilei server-er lekha overwrite hoye jeto — tai lock */
+        ed.innerHTML = ''; loaded = false;
+        setStatus('error','Load হয়নি — আপনার লেখা সার্ভারে নিরাপদ আছে, Save বন্ধ রাখা হয়েছে <button type="button" class="np-retry">↻ আবার চেষ্টা</button>');
+        retryTimer = setTimeout(()=>{ if(!loaded && pid === cur) loadNote(); }, 8000);
+      }
+    }finally{
+      if(loaded){ ed.setAttribute('contenteditable','true'); try{ ed.focus(); }catch(e){} }
+      updateCounts();
+    }
+  }
+
+  /* onno device/tab theke notun lekha thakle (ar ekhane kichu likhi ni), chupchap notun ta dekhai — purano diye overwrite hoy na */
+  async function refreshIfStale(){
+    if(!NOTEPAD_APPS_SCRIPT_URL || !loaded || dirty || saving || busy || Date.now() - lastStaleCheck < 15000) return;
+    lastStaleCheck = Date.now();
+    const pid = cur;
+    try{
+      const r = await fetch(NOTEPAD_APPS_SCRIPT_URL + '?action=get&owner=' + encodeURIComponent(backendOwner(pid)) + '&_=' + Date.now());
+      const s = await r.json();
+      if(s && s.ok === true && s.exists && pid === cur && !dirty && !saving && Number(s.updatedMs || 0) > lastSavedMs + 2000) await loadNote();
+    }catch(e){}
+  }
+
+
+  /* Click-and-type: lekhar niche kagoj-er je kono line-e click korle sekhane-i cursor boshe (dorkar hole khali line toiri hoy) */
+  function bindClickAnywhere(){
+    const pw = document.querySelector('#npWrap .np-pagewrap'); if(!pw) return;
+    pw.addEventListener('mousedown', ev=>{
+      const ed = $('npEditor');
+      if(ev.button !== 0 || !ed || ed.getAttribute('contenteditable') !== 'true') return;
+      if(ev.target !== ed && ev.target !== pw) return;
+      const pr = pw.getBoundingClientRect();
+      if(ev.clientX > pr.left + pw.clientWidth || ev.clientY > pr.top + pw.clientHeight) return;   // scrollbar
+      const z = zoom / 100, lineH = 28 * z;
+      /* lekha ekhon porjonto kotodur */
+      let bottom = ed.getBoundingClientRect().top + 16 * z;
+      const rg = document.createRange();
+      ed.childNodes.forEach(n=>{
+        let r = null;
+        if(n.nodeType === 1) r = n.getBoundingClientRect();
+        else if(n.nodeType === 3 && n.textContent.length){ rg.selectNodeContents(n); const rs = rg.getClientRects(); if(rs.length) r = rs[rs.length - 1]; }
+        if(r && r.height && r.bottom > bottom) bottom = r.bottom;
+      });
+      if(ev.clientY <= bottom) return;     // lekhar vitore click — browser nijei thik jaygay cursor boshabe
+      ev.preventDefault();
+      let n = Math.min(300, Math.max(1, Math.ceil((ev.clientY - bottom) / lineH)));
+      let last = null;
+      for(let i = 0; i < n; i++){
+        last = document.createElement('div'); last.appendChild(document.createElement('br')); ed.appendChild(last);
+      }
+      ed.focus();
+      const sel = window.getSelection(), r2 = document.createRange();
+      r2.setStart(last, 0); r2.collapse(true);
+      sel.removeAllRanges(); sel.addRange(r2);
+      onEdit();
+    });
+  }
+
+  /* ---------- FORMATTING ---------- */
+  function restoreSel(){
+    const ed = $('npEditor'); if(!ed) return false;
+    ed.focus();
+    const sel = window.getSelection();
+    if(savedRange && ed.contains(savedRange.commonAncestorContainer)){
+      sel.removeAllRanges(); sel.addRange(savedRange);
+    }
+    return true;
+  }
+  function wrapSelection(prop, val){
+    if(!restoreSel()) return;
+    const ed = $('npEditor');
+    const sel = window.getSelection(); if(!sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    if(!ed.contains(range.commonAncestorContainer)) return;
+    const span = document.createElement('span'); span.style[prop] = val;
+    if(range.collapsed){
+      span.appendChild(document.createTextNode('\u200B'));
+      range.insertNode(span);
+      const r = document.createRange(); r.setStart(span.firstChild, 1); r.collapse(true);
+      sel.removeAllRanges(); sel.addRange(r);
+    }else{
+      const frag = range.extractContents();
+      frag.querySelectorAll && frag.querySelectorAll('span').forEach(s=>{ if(s.style[prop]) s.style[prop] = ''; });
+      span.appendChild(frag); range.insertNode(span);
+      const r = document.createRange(); r.selectNodeContents(span);
+      sel.removeAllRanges(); sel.addRange(r);
+    }
+    onEdit();
+  }
+  /* text color / highlight — execCommand (selection thik thake) */
+  function applyColor(kind, color){
+    if(!restoreSel()) return;
+    try{ document.execCommand('styleWithCSS', false, true); }catch(e){}
+    if(kind === 'text'){
+      document.execCommand('foreColor', false, color);
+      const bar = $('npColBar'); if(bar) bar.style.background = color;
+    }else{
+      document.execCommand('hiliteColor', false, color);
+    }
+    onEdit(); refreshToolbar();
+  }
+  function cmd(c, v){ restoreSel(); document.execCommand(c, false, v||null); onEdit(); refreshToolbar(); }
+
+  function refreshToolbar(){
+    const ed = $('npEditor'); if(!ed) return;
+    ['bold','italic','underline','strikeThrough'].forEach(c=>{
+      const b = document.querySelector('#npWrap [data-np-cmd="'+c+'"]');
+      if(b){ let on = false; try{ on = document.queryCommandState(c); }catch(e){} b.classList.toggle('on', !!on); }
+    });
+    const sel = window.getSelection();
+    if(sel && sel.anchorNode && ed.contains(sel.anchorNode)){
+      const el = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
+      if(el){
+        const cs = getComputedStyle(el);
+        const size = Math.round(parseFloat(cs.fontSize));
+        const sz = $('npSize'); if(sz){ if(![...sz.options].some(o=>o.value==size)){ const o=document.createElement('option'); o.value=size; o.textContent=size; sz.appendChild(o); } sz.value = String(size); }
+        const ff = cs.fontFamily.split(',')[0].replace(/["']/g,'').trim();
+        const fs = $('npFont'); if(fs){ const m=[...fs.options].find(o=>o.value.split(',')[0].replace(/["']/g,'').trim().toLowerCase()===ff.toLowerCase()); if(m) fs.value = m.value; }
+        const bar = $('npColBar'); if(bar) bar.style.background = cs.color;
+      }
+    }
+  }
+
+  function setZoom(z){
+    zoom = Math.max(50, Math.min(300, z));
+    const ed = $('npEditor'); if(!ed) return;
+    ed.style.zoom = (zoom/100);
+    const zl = $('npZoom'); if(zl) zl.textContent = zoom + '%';
+  }
+
+  function download(name, text, type){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], {type: type||'text/plain;charset=utf-8'}));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  const fileBase = () => 'notepad_' + owner.replace(/\s+/g,'_') + '_' + curPage().name.replace(/[^\w\u0980-\u09FF-]+/g,'_');
+
+  function closeMenus(){
+    document.querySelectorAll('#npWrap .np-menu').forEach(m=>m.classList.remove('open'));
+    document.querySelectorAll('#npWrap .np-pal').forEach(m=>m.classList.remove('open'));
+  }
+
+  function menuAction(a){
+    const ed = $('npEditor');
+    closeMenus();
+    if(a==='save'){ saveNow(true); }
+    else if(a==='new'){ addPage(); }
+    else if(a==='rename'){ startRename(cur); }
+    else if(a==='trash'){ showTrash(); }
+    else if(a==='clear'){
+      if(ed.innerText.trim() && !confirm('এই পেজের পুরো লেখা মুছে খালি করবেন? (অন্য পেজ ঠিক থাকবে)')) return;
+      ed.innerHTML=''; onEdit(); saveNow(true);
+    }
+    else if(a==='txt'){ download(fileBase()+'.txt', ed.innerText.replace(/\u200B/g,'')); }
+    else if(a==='html'){ download(fileBase()+'.html','<meta charset="utf-8">'+ed.innerHTML,'text/html;charset=utf-8'); }
+    else if(a==='print'){
+      const w = window.open('','_blank'); if(!w) return;
+      w.document.write('<meta charset="utf-8"><title>Notepad</title><body style="font-family:Segoe UI,Arial;white-space:pre-wrap">'+ed.innerHTML+'</body>'); w.document.close(); w.focus(); w.print();
+    }
+    else if(a==='undo'){ cmd('undo'); } else if(a==='redo'){ cmd('redo'); }
+    else if(a==='cut'){ cmd('cut'); } else if(a==='copy'){ restoreSel(); document.execCommand('copy'); }
+    else if(a==='selall'){ ed.focus(); document.execCommand('selectAll'); }
+    else if(a==='clearfmt'){ cmd('removeFormat'); }
+    else if(a==='datetime'){ restoreSel(); document.execCommand('insertText', false, new Date().toLocaleString('en-IN')); onEdit(); }
+    else if(a==='zin'){ setZoom(zoom+10); } else if(a==='zout'){ setZoom(zoom-10); } else if(a==='zreset'){ setZoom(100); }
+    else if(a==='wrap'){ ed.classList.toggle('nowrap'); }
+    else if(a==='statusbar'){ const f=$('npFoot'); f.style.display = f.style.display==='none' ? '' : 'none'; }
+  }
+
+  /* ---------- POPUP (floating, draggable window) ---------- */
+  function geomLoad(){ try{ return JSON.parse(localStorage.getItem('qa_np_float') || 'null') || {}; }catch(e){ return {}; } }
+  function geomSave(){
+    const w = $('npWrap'); if(!w || !popped) return;
+    const r = w.getBoundingClientRect();
+    try{ localStorage.setItem('qa_np_float', JSON.stringify({l:Math.round(r.left), t:Math.round(r.top), w:Math.round(r.width), h:Math.round(r.height)})); }catch(e){}
+  }
+  function clampGeom(w){
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const r = w.getBoundingClientRect();
+    const W = Math.min(r.width, vw - 16), H = Math.min(r.height, vh - 16);
+    w.style.width = W + 'px'; w.style.height = H + 'px';
+    w.style.left = Math.min(Math.max(8, r.left), Math.max(8, vw - W - 8)) + 'px';
+    w.style.top  = Math.min(Math.max(8, r.top),  Math.max(8, vh - 56)) + 'px';
+  }
+  function applyGeom(w){
+    const g = geomLoad(), vw = window.innerWidth, vh = window.innerHeight;
+    const W = Math.min(g.w || 720, vw - 16), H = Math.min(g.h || 560, vh - 16);
+    w.style.width = W + 'px'; w.style.height = H + 'px';
+    w.style.left = (g.l != null ? g.l : vw - W - 24) + 'px';
+    w.style.top  = (g.t != null ? g.t : 72) + 'px';
+    clampGeom(w);
+  }
+  function bindDrag(w){
+    const h = w.querySelector('.np-head');
+    let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    h.addEventListener('pointerdown', e=>{
+      if(!popped || e.button > 0 || e.target.closest('button')) return;
+      drag = true; const r = w.getBoundingClientRect(); ox = r.left; oy = r.top; sx = e.clientX; sy = e.clientY;
+      try{ h.setPointerCapture(e.pointerId); }catch(_){}
+      w.classList.add('dragging'); e.preventDefault();
+    });
+    h.addEventListener('pointermove', e=>{
+      if(!drag) return;
+      const r = w.getBoundingClientRect();
+      const L = Math.min(Math.max(80 - r.width, ox + e.clientX - sx), window.innerWidth - 80);
+      const T = Math.min(Math.max(0, oy + e.clientY - sy), window.innerHeight - 44);
+      w.style.left = L + 'px'; w.style.top = T + 'px';
+    });
+    const end = e=>{ if(!drag) return; drag = false; w.classList.remove('dragging'); try{ h.releasePointerCapture(e.pointerId); }catch(_){} geomSave(); };
+    h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+    if(window.ResizeObserver){
+      new ResizeObserver(()=>{ if(!popped) return; clearTimeout(geomTimer); geomTimer = setTimeout(geomSave, 300); }).observe(w);
+    }
+  }
+  function placeholderHtml(){
+    return '<div class="np-ph"><div class="np-ph-ic">📒</div><b>Notepad এখন পপআপে খোলা আছে</b>' +
+      '<p>বাম মেনু থেকে যেকোনো পেজে যান — notepad ভেসে থাকবে। উপরের বার ধরে টেনে যেখানে খুশি সরান, কোণা ধরে বড়-ছোট করুন।</p>' +
+      '<button type="button" id="npDockBtn">⇱ আবার এখানে ফিরিয়ে আনুন</button></div>';
+  }
+  function popOut(){
+    const w = $('npWrap'); if(!w || popped) return;
+    popped = true;
+    document.body.appendChild(w);
+    w.classList.add('np-floating');
+    applyGeom(w);
+    const b = $('npPop'); if(b){ b.innerHTML = '⇱ <span>Dock</span>'; b.title = 'আবার মূল পেজে ফিরিয়ে আনুন'; }
+    const panel = $('panel-NOTEPAD');
+    if(panel){ panel.innerHTML = placeholderHtml(); const d = $('npDockBtn'); if(d) d.onclick = dock; }
+    try{ $('npEditor').focus(); }catch(e){}
+  }
+  async function dock(){
+    const w = $('npWrap'); if(!w || !popped) return;
+    await settle();
+    popped = false; w.remove();
+    if(typeof switchTab === 'function') switchTab('NOTEPAD'); else window.renderNotepadPanel();
+  }
+  window.npClosePopup = function(){
+    if(!popped) return;
+    popped = false;
+    const w = $('npWrap');
+    Promise.resolve(dirty ? saveNow(false) : null).finally(()=>{ if(w) w.remove(); });
+  };
+
+  /* ---------- RENDER ---------- */
+  function buildPalette(id, label, colors, kind, withNone){
+    return '<div class="np-pal" id="' + id + '"><div class="np-pal-label">' + label + '</div>' +
+      (withNone ? '<button type="button" class="np-sw none" data-hl="transparent" title="হাইলাইট বাদ দিন"></button>' : '') +
+      colors.map(c => '<button type="button" class="np-sw" data-' + kind + '="' + c + '" style="background:' + c + '" title="' + c + '"></button>').join('') +
+      '<label class="np-sw custom" title="নিজের পছন্দের রং"><input type="color" data-custom="' + kind + '" value="#1c1c1c"></label></div>';
+  }
+
+  window.renderNotepadPanel = function(){
+    const panel = $('panel-NOTEPAD'); if(!panel) return;
+    if(popped && $('npWrap')){
+      panel.innerHTML = placeholderHtml();
+      const d = $('npDockBtn'); if(d) d.onclick = dock;
+      return;
+    }
+    popped = false;
+    owner = getOwner();
+    panel.innerHTML = `
+    <div class="np-wrap" id="npWrap">
+      <div class="np-head" id="npHead"><span class="np-logo">📒</span><b>Online notepad</b><span class="np-owner" id="npOwner">${esc(owner)}</span>
+        <button type="button" class="np-pop" id="npPop" title="Notepad ভাসমান উইন্ডোতে খুলুন — টেনে সরানো যাবে, অন্য পেজেও থাকবে">⧉ <span>Popup</span></button></div>
+      <div class="np-menubar" id="npMenubar">
+        <div class="np-menu"><button type="button">File</button><div class="np-drop">
+          <button data-np-act="new">নতুন পেজ (New page)</button>
+          <button data-np-act="save">Save<span>Ctrl+S</span></button>
+          <button data-np-act="rename">পেজের নাম বদলান</button>
+          <button data-np-act="clear">এই পেজ খালি করুন</button>
+          <button data-np-act="trash" id="npTrashItem">🗑 মোছা পেজ</button>
+          <hr><button data-np-act="txt">Download (.txt)</button><button data-np-act="html">Download (.html)</button>
+          <hr><button data-np-act="print">Print</button></div></div>
+        <div class="np-menu"><button type="button">Edit</button><div class="np-drop">
+          <button data-np-act="undo">Undo<span>Ctrl+Z</span></button><button data-np-act="redo">Redo<span>Ctrl+Y</span></button><hr>
+          <button data-np-act="cut">Cut<span>Ctrl+X</span></button><button data-np-act="copy">Copy<span>Ctrl+C</span></button>
+          <button data-np-act="selall">Select all<span>Ctrl+A</span></button><hr>
+          <button data-np-act="datetime">Time / Date</button><button data-np-act="clearfmt">Clear formatting</button></div></div>
+        <div class="np-menu"><button type="button">View</button><div class="np-drop">
+          <button data-np-act="zin">Zoom in</button><button data-np-act="zout">Zoom out</button>
+          <button data-np-act="zreset">Restore default zoom</button><hr>
+          <button data-np-act="wrap">Word wrap on / off</button><button data-np-act="statusbar">Status bar show / hide</button></div></div>
+      </div>
+      <div class="np-toolbar">
+        <select id="npFont" title="Font">
+          <option value="'Segoe UI',Arial,sans-serif">Segoe UI</option><option value="Arial,Helvetica,sans-serif">Arial</option>
+          <option value="'Times New Roman',serif">Times New Roman</option><option value="'Courier New',monospace">Courier New</option>
+          <option value="Consolas,monospace">Consolas</option><option value="Verdana,sans-serif">Verdana</option>
+          <option value="Tahoma,sans-serif">Tahoma</option><option value="Georgia,serif">Georgia</option>
+          <option value="'Trebuchet MS',sans-serif">Trebuchet MS</option><option value="'Comic Sans MS',cursive">Comic Sans MS</option>
+          <option value="'Noto Sans Bengali','Nirmala UI',sans-serif">Bangla (Nirmala UI)</option>
+        </select>
+        <select id="npSize" title="Font size">${[10,11,12,13,14,16,18,20,24,28,32,40,48,64].map(n=>`<option value="${n}"${n===16?' selected':''}>${n}</option>`).join('')}</select>
+        <span class="np-sep"></span>
+        <button type="button" class="np-tb" data-np-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button type="button" class="np-tb" data-np-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button type="button" class="np-tb" data-np-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+        <button type="button" class="np-tb" data-np-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+        <span class="np-sep"></span>
+        <div class="np-colwrap"><button type="button" class="np-tb" id="npColBtn" title="লেখার রং (Text color)"><span class="np-A">A</span><i class="bar" id="npColBar"></i></button>${buildPalette('npPalText','লেখার রং',TEXT_COLORS,'tc',false)}</div>
+        <div class="np-colwrap"><button type="button" class="np-tb" id="npHlBtn" title="হাইলাইট (Highlight)">🖍</button>${buildPalette('npPalHl','হাইলাইট',HILITES,'hl',true)}</div>
+        <span class="np-sep"></span>
+        <button type="button" class="np-tb" data-np-cmd="insertUnorderedList" title="Bullet list">•≡</button>
+        <button type="button" class="np-tb" data-np-cmd="insertOrderedList" title="Numbered list">1≡</button>
+        <div class="np-save">
+          <span class="np-status" id="npStatus"><i></i>Loading...</span>
+          <button type="button" class="np-savebtn" id="npSaveBtn">💾 Save</button>
+        </div>
+      </div>
+      <div class="np-setup" id="npSetup">⚠️ Notepad এখনো সংযুক্ত করা হয়নি। ততক্ষণ লেখা শুধু এই ব্রাউজারে জমা থাকবে।</div>
+      <div class="np-tabs" id="npTabs"></div>
+      <div class="np-pagewrap"><div class="np-editor" id="npEditor" contenteditable="true" spellcheck="false" data-ph="এখানে লিখুন... (নিজে থেকে Save হবে)"></div></div>
+      <div class="np-foot" id="npFoot"><span id="npCounts"></span><span id="npPageInfo"></span><span class="np-grow">Zoom: <span id="npZoom">100%</span></span><span>Auto-save: ON</span></div>
+    </div>`;
+
+    const wrap = $('npWrap');
+    const ed = $('npEditor');
+    ed.addEventListener('input', onEdit);
+    ed.addEventListener('keyup', refreshToolbar);
+    ed.addEventListener('mouseup', refreshToolbar);
+    ed.addEventListener('blur', ()=>{ if(dirty) saveNow(false); });
+    ed.addEventListener('paste', ev=>{
+      ev.preventDefault();
+      const t = (ev.clipboardData || window.clipboardData).getData('text/plain');
+      document.execCommand('insertText', false, t);
+    });
+    ed.addEventListener('keydown', ev=>{
+      if((ev.ctrlKey||ev.metaKey) && ev.key.toLowerCase()==='s'){ ev.preventDefault(); saveNow(true); }
+    });
+    $('npSaveBtn').addEventListener('click', ()=>saveNow(true));
+    $('npStatus').addEventListener('click', ev=>{ if(ev.target.closest('.np-retry')) loadNote(); });
+    $('npPop').addEventListener('click', ()=>{ if(popped) dock(); else popOut(); });
+    $('npFont').addEventListener('change', e=>wrapSelection('fontFamily', e.target.value));
+    $('npSize').addEventListener('change', e=>wrapSelection('fontSize', e.target.value + 'px'));
+
+    /* page tabs */
+    const tabs = $('npTabs');
+    tabs.addEventListener('click', ev=>{
+      const x = ev.target.closest('.np-x');
+      if(x){ ev.stopPropagation(); deletePage(x.dataset.x); return; }
+      if(ev.target.closest('.np-add')){ addPage(); return; }
+      if(ev.target.tagName === 'INPUT') return;
+      const pg = ev.target.closest('.np-pg'); if(pg) switchPage(pg.dataset.pg);
+    });
+    tabs.addEventListener('dblclick', ev=>{
+      const pg = ev.target.closest('.np-pg'); if(pg && pg.dataset.pg === cur && ev.target.tagName !== 'INPUT') startRename(cur);
+    });
+
+    /* colour palettes — mousedown preventDefault => selection kept */
+    const togglePal = (palId, ev)=>{
+      ev.stopPropagation();
+      const p = $(palId), was = p.classList.contains('open');
+      closeMenus(); if(!was) p.classList.add('open');
+    };
+    $('npColBtn').addEventListener('mousedown', ev=>ev.preventDefault());
+    $('npHlBtn').addEventListener('mousedown', ev=>ev.preventDefault());
+    $('npColBtn').addEventListener('click', ev=>togglePal('npPalText', ev));
+    $('npHlBtn').addEventListener('click', ev=>togglePal('npPalHl', ev));
+    wrap.querySelectorAll('.np-pal').forEach(p=>{
+      p.addEventListener('click', ev=>ev.stopPropagation());
+      p.querySelectorAll('button.np-sw').forEach(b=>{
+        b.addEventListener('mousedown', ev=>ev.preventDefault());
+        b.addEventListener('click', ()=>{
+          if(b.dataset.tc) applyColor('text', b.dataset.tc); else applyColor('hl', b.dataset.hl);
+          p.classList.remove('open');
+        });
+      });
+      p.querySelectorAll('input[data-custom]').forEach(inp=>{
+        inp.addEventListener('change', ()=>{
+          applyColor(inp.dataset.custom === 'tc' ? 'text' : 'hl', inp.value);
+          p.classList.remove('open');
+        });
+      });
+    });
+
+    wrap.querySelectorAll('[data-np-cmd]').forEach(b=>{
+      b.addEventListener('mousedown', ev=>ev.preventDefault());
+      b.addEventListener('click', ()=>cmd(b.dataset.npCmd));
+    });
+    wrap.querySelectorAll('.np-menu>button').forEach(b=>{
+      b.addEventListener('click', ev=>{
+        ev.stopPropagation();
+        const m = b.parentElement, was = m.classList.contains('open');
+        closeMenus();
+        if(!was) m.classList.add('open');
+      });
+    });
+    wrap.querySelectorAll('[data-np-act]').forEach(b=>{
+      b.addEventListener('mousedown', ev=>ev.preventDefault());
+      b.addEventListener('click', ()=>menuAction(b.dataset.npAct));
+    });
+    bindDrag(wrap);
+    bindClickAnywhere();
+
+    if(!hooksReady){
+      hooksReady = true;
+      document.addEventListener('click', ()=>closeMenus());
+      document.addEventListener('selectionchange', ()=>{
+        const e = $('npEditor'); if(!e) return;
+        const s = window.getSelection();
+        if(s && s.rangeCount && e.contains(s.anchorNode)){
+          savedRange = s.getRangeAt(0).cloneRange();
+          if(document.activeElement && document.activeElement.id==='npEditor') refreshToolbar();
+        }
+      });
+      document.addEventListener('visibilitychange', ()=>{ if(document.hidden){ if(dirty) saveNow(false); } else refreshIfStale(); });
+      window.addEventListener('focus', refreshIfStale);
+      window.addEventListener('resize', ()=>{ const w = $('npWrap'); if(popped && w) clampGeom(w); });
+      window.addEventListener('pagehide', ()=>{
+        if(dirty && loaded && NOTEPAD_APPS_SCRIPT_URL && $('npEditor')){
+          try{ fetch(NOTEPAD_APPS_SCRIPT_URL + '?action=save', {method:'POST', keepalive:true, body: JSON.stringify({owner:backendOwner(cur), content:$('npEditor').innerHTML, plain:$('npEditor').innerText})}); }catch(e){}
+        }
+      });
+      window.addEventListener('beforeunload', ev=>{ if(dirty){ ev.preventDefault(); ev.returnValue=''; } });
+    }
+    clearInterval(tInterval);
+    tInterval = setInterval(()=>{ if(dirty && !saving) saveNow(false); }, AUTOSAVE_EVERY);
+    setZoom(100);
+
+    (async function init(){
+      readLocalMeta(); renderTabs();
+      setStatus('saving','Loading notepad...');
+      await loadMetaFromServer();
+      renderTabs();
+      await loadNote();
+    })();
+  };
+
+  /* tab chhare gele (onno tab-e gele) pending save kore dei */
+  window.npFlushIfLeaving = function(){ if(dirty && !saving) saveNow(false); };
+  window.npIsDirty = function(){ return !!(dirty || saving); };
+  window.npIsPopped = function(){ return !!popped; };
+})();
+</script>
 <!-- ===================== MOBILE APP SHELL (added layer; original logic untouched) ===================== -->
 <style id="mobileAppShellCss">
 :root{ --ma-nav-h:62px; --ma-top-h:52px; --ma-sat:env(safe-area-inset-top,0px); --ma-sab:env(safe-area-inset-bottom,0px); }
