@@ -5179,7 +5179,7 @@ body.light-theme .ny-box .ny-sub .ny-new{color:#b45309;}
           <button class="emp-mini-btn" onclick="openChangePasswordModal()">Change Pass</button>
           <button class="emp-mini-btn danger" onclick="handleLogoutClick()">⏻ Logout</button>
         </div>
-        <div class="emp-autologout-countdown" id="empAutoLogoutCountdown">Auto-logout in 30:00</div>
+        <div class="emp-autologout-countdown" id="empAutoLogoutCountdown">Auto-logout in 9:00:00</div>
       </div>
     </div>
     
@@ -15939,7 +15939,7 @@ body.has-emp-bar header .user-block .logout-btn{ display:none; }
 const EMP_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwktIZBumwKZM7z9rUZsT6vDoj1PBsMgcZL6VyH8HejBnBsx879O3Jy1dSLaGAiOLjr/exec";
 
 const EMP_HEARTBEAT_MS = 60 * 1000;
-const EMP_AUTO_LOGOUT_MS = 30 * 60 * 1000;
+const EMP_AUTO_LOGOUT_MS = 9 * 60 * 60 * 1000; // ৯ ঘণ্টা
 
 let empSessionId = null;
 let empEmployeeId = null;
@@ -16286,7 +16286,7 @@ async function sendEmpHeartbeat(){
   }catch(e){ console.error('Heartbeat failed', e); }
 }
 
-/* ---------- Inactivity + auto logout (30 min / tab close) ---------- */
+/* ---------- Inactivity + auto logout (9 hr / tab close) ---------- */
 function setupInactivityWatch(){
   scheduleFixedAutoLogout();
 
@@ -16312,9 +16312,10 @@ function tickAutoLogoutCountdown(){
   const remainingMs = leadFormAutoLogoutPaused ? rawRemainingMs : Math.max(0, rawRemainingMs);
   const negative = remainingMs < 0;
   const remainingSec = Math.ceil(Math.abs(remainingMs) / 1000);
-  const m = String(Math.floor(remainingSec / 60)).padStart(2,'0');
+  const h = Math.floor(remainingSec / 3600);
+  const m = String(Math.floor(remainingSec % 3600 / 60)).padStart(2,'0');
   const s = String(remainingSec % 60).padStart(2,'0');
-  el.textContent = `Auto-logout in ${negative ? '-' : ''}${m}:${s}`;
+  el.textContent = `Auto-logout in ${negative ? '-' : ''}${h}:${m}:${s}`;
   el.classList.toggle('warn', remainingSec <= 60 || negative);
 }
 
